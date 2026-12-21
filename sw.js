@@ -1,5 +1,5 @@
 // Service worker: app shell precached; PDFs cached the first time they are opened.
-const VER = "arh-pharm-2026-12-21h";
+const VER = "arh-pharm-2026-12-21i";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "vendor/pdf.min.js", "vendor/pdf.worker.min.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/icon-32.png"];
 self.addEventListener("install", e => {
