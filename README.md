@@ -14,4 +14,4 @@
 - `manifest.webmanifest`, `icons/` ข้อมูลแอปและไอคอน
 - `docs/` เอกสาร PDF, `vendor/` pdf.js 3.11.174
 
-© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH งานผลิต). All rights reserved.
+© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.

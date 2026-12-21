@@ -124,10 +124,10 @@ pre,.scroll{overflow-x:auto}
 .pt .over{color:var(--acc)}
 .pt .mx{color:var(--acc);font-size:13px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.pt tr.sec td{padding-inline-start:8px}.pt tr.sec td::before{display:none}}
-.mix{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.mix{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .mix:first-of-type{border-top:0}.mix b{font-size:17px}.mix small{display:block;color:var(--mute);font-size:13px}
 .mix .v{font-size:20px;font-weight:800;color:var(--brand2)}.mix.no{opacity:.55}.mix.best{background:var(--soft);border-radius:12px;padding-inline:10px}
-@media(max-width:560px){.mix{grid-template-columns:repeat(3,minmax(0,1fr))}.mix>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){.mix{grid-template-columns:repeat(2,minmax(0,1fr))}.mix>div:first-child{grid-column:1/-1}}
 .star{flex:none;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:10px}
 .star[aria-pressed=true]{color:#e0a100}
 .cat li{display:flex;align-items:center}.cat li>a,.cat li>.na{flex:1}
@@ -337,10 +337,10 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
     </form>
     <div class="panel" id="sres" aria-live="polite"></div>
   </div>
-  <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>ผสมเฉพาะสารน้ำตั้งต้น + 50% Glucose (ไม่ใช้ 3% NaCl) · %Dextrose ได้ตรงเป้าหมาย ส่วน NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
+  <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>ผสมเฉพาะสารน้ำตั้งต้น + 50% Glucose (ไม่ใช้ 3% NaCl) · %Dextrose ได้ตรงเป้าหมาย ส่วน NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
 </div></main>
-<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ออกแบบตามโทนเว็บไซต์โรงพยาบาลอรัญประเทศ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH งานผลิต). All rights reserved.</span></div></footer>
+<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ออกแบบตามโทนเว็บไซต์โรงพยาบาลอรัญประเทศ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -451,14 +451,15 @@ function renderSaline(){
  const D=+$("sd").value,N=+$("sn").value,V=+$("sv").value,G=+$("sg").value;
  if(!(V>0&&G>0&&D>=0)){$("sres").innerHTML=`<p class="empty">กรอกค่าให้ครบเพื่อคำนวณ</p>`;return}
  // 2 ส่วนผสม: Vb + Vg = V และ b·Vb + G·Vg = D·V  →  Vg = V(D−b)/(G−b)
- const res=BASES.map(([n,b,c])=>{const Vg=G>b?V*(D-b)/(G-b):NaN,Vb=V-Vg,Nr=c*Vb/V;
-  return{n,b,c,Vb,Vg,Nr,ok:Number.isFinite(Vg)&&Vg>=-0.005&&Vb>=-0.005,match:Math.abs(c-N)<0.0005}});
+ const res=BASES.map(([n,b,c])=>{const Vg=G>b?V*(D-b)/(G-b):NaN,Vb=V-Vg,Nr=c*Vb/V,os=D*50.5+Nr*342;
+  return{n,b,c,Vb,Vg,Nr,os,ok:Number.isFinite(Vg)&&Vg>=-0.005&&Vb>=-0.005,match:Math.abs(c-N)<0.0005}});
  res.sort((x,y)=>(y.ok&&y.match)-(x.ok&&x.match)||y.ok-x.ok);
  $("sres").innerHTML=`<p style="margin:0 0 4px;color:var(--mute);font-size:14px">เป้าหมาย ${f(D)}% Dextrose ปริมาตร ${f(V,0)} mL · ★ = สารน้ำตั้งต้นที่มี NaCl ${f(N,3)}% ตรงที่ต้องการ</p>`+
  res.map(r=>r.ok?`<div class="mix${r.match?" best":""}"><div><b>${r.match?"★ ":""}${r.n}</b><small>สารน้ำตั้งต้น</small></div>
   <div><small>${r.n}</small><span class="v">${f(Math.max(0,r.Vb),1)}</span> mL</div>
   <div><small>${f(G,0)}% Glucose</small><span class="v">${f(Math.max(0,r.Vg),1)}</span> mL</div>
-  <div><small>ได้ NaCl</small><span class="v">${f(r.Nr,3)}</span> %</div></div>`
+  <div><small>ได้ NaCl</small><span class="v">${f(r.Nr,3)}</span> %</div>
+  <div><small>Osmolarity โดยประมาณ</small><span class="v"${r.os>900?' style="color:var(--acc)"':''}>${f(r.os,0)}</span> mOsm/L${r.os>900?'<small style="color:var(--acc)">เกิน 900 ควรให้ทาง central line</small>':''}</div></div>`
   :`<div class="mix no"><div><b>${r.n}</b><small>ใช้ไม่ได้: %Dextrose เป้าหมายต่ำกว่าสารตั้งต้น</small></div></div>`).join("");
 }
 // ---- Requisition forms ----
