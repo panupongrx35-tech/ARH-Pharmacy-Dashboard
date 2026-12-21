@@ -302,7 +302,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
   </div>
 </section>
 <section id="v-docs" hidden>
-  <div class="seg dtab" id="dtab" role="tablist" hidden><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button></div>
+  <div class="seg dtab" id="dtab" role="tablist" hidden><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button><button type="button" data-k="pl">บันทึกการผลิตยา</button></div>
   <div id="dbody" class="dbody"></div>
 </section>
 <section id="v-sop" hidden>
@@ -665,7 +665,7 @@ $("sopd").addEventListener("click",async()=>{
 });
 
 // ---- เอกสาร/แบบฟอร์ม (lazy modules) ----
-const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js"};
+const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js",pl:"forms/prodlog.js"};
 window.ARHF=window.ARHF||{};
 let fmP=null;const modP={},mounted={};let DK=null;
 function getFormulary(){if(fmP)return fmP;fmP=(async()=>{try{const c=JSON.parse(localStorage.getItem(FKEY)||"null");if(c&&c.v===FMV&&Array.isArray(c.d))return c}catch{}
@@ -699,7 +699,7 @@ function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.theme=b.dataset.m;save();applyTheme()});
 applyTheme();
 // ---- grouped navigation ----
-const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["sop","SOP / คู่มือ"]]]];
+const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["sop","SOP / คู่มือ"]]]];
 ST.gl=ST.gl||{};
 const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
 function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;
