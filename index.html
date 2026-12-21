@@ -32,8 +32,6 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){addEventListener(
 
 <title>รวมงานผลิตยา รพ.อรัญประเทศ</title>
 <meta name="claude:search" content="ศูนย์รวมลิงก์งานผลิตยาและงานเภสัชกรรมของโรงพยาบาล จัดหมวดเป็นชีตบันทึก โฟลเดอร์เอกสาร ระบบเครือข่าย และแนวทางการผลิต พร้อมเครื่องคำนวณขนาดยา ARV น้ำเชื่อมสำหรับเด็กตามน้ำหนัก และตารางค้นหาการเจือจางยาฉีดสำหรับเด็ก โทนสีม่วงแบบเว็บโรงพยาบาล ฟอนต์ Sarabun คล้ายพอร์ทัลอินทราเน็ตของหน่วยงาน">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"THSarabunX";src:local("TH SarabunPSK"),local("TH Sarabun PSK"),local("TH Sarabun New"),local("THSarabunNew");font-weight:400;font-display:swap}@font-face{font-family:"THSarabunX";src:local("TH SarabunPSK Bold"),local("TH Sarabun PSK Bold"),local("TH Sarabun New Bold"),local("THSarabunNew-Bold");font-weight:600 900;font-display:swap}
 :root{color-scheme:light dark;
@@ -205,6 +203,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .thm{display:flex;margin-inline-start:8px;border:1px solid rgba(255,255,255,.45);border-radius:999px;overflow:hidden;flex:none}.thm button{font:inherit;font-size:14px;background:none;color:#fff;border:0;padding:4px 12px;min-height:36px;cursor:pointer}.thm button[aria-pressed=true]{background:#fff;color:#633974;font-weight:700}
 @media (max-width:640px){.status{display:none}.thm{margin-inline-start:auto}}
 .copy-r{display:block;margin-top:4px}
+.talert{display:flex;gap:10px;align-items:center;margin:16px 0 4px;padding:12px 16px;border-radius:14px;background:light-dark(#fde8e8,#3a1418);color:light-dark(#9b1c1c,#fca5a5);border:1px solid light-dark(#f5b5b5,#7f1d1d);font-weight:700;text-decoration:none}.talert[hidden]{display:none}
+.dtab{margin:4px 0 14px}.dbody{min-height:120px}.dload{padding:28px;text-align:center;color:var(--mute);font-size:17px}
 </style>
 </head>
 <body>
@@ -222,6 +222,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
   <a href="#peds" data-v="peds"><svg class="i" aria-hidden="true"><use href="#i-baby"/></svg>ขนาดยาเด็ก</a>
   <a href="#req" data-v="req"><svg class="i" aria-hidden="true"><use href="#i-req"/></svg>ใบเบิก</a>
   <a href="#sop" data-v="sop"><svg class="i" aria-hidden="true"><use href="#i-sop"/></svg>SOP / คู่มือ</a>
+  <a href="#docs" data-v="docs"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>เอกสาร/แบบฟอร์ม</a>
   <a href="#saline" data-v="saline"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg>คำนวณน้ำเกลือ</a>
 </div></nav>
 
@@ -234,6 +235,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </div>
 
 <main><div class="wrap">
+<a class="talert" id="talert" href="#docs/tp" hidden></a>
 <section id="v-links">
   <h2>ลิงก์งานแยกตามหมวด</h2>
   <p class="lead">จัดหมวดจากแท็บ “รวมลิงค์งาน” อัตโนมัติ กดรูปดาวเพื่อปักหมุดลิงก์ที่ใช้บ่อยไว้ด้านบน (จำไว้ในเครื่องนี้)</p>
@@ -305,6 +307,12 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
    </div>
    <p class="saved" id="rmsg" aria-live="polite">กดพิมพ์แล้วจะได้ไฟล์ .html เปิดไฟล์ในเบราว์เซอร์บนคอมพิวเตอร์ หน้าต่างพิมพ์จะเด้งขึ้นเอง (บน iPhone ให้กดแชร์ › พิมพ์) เลือกเครื่องพิมพ์ ตั้งขนาดกระดาษให้ตรง (A4 หรือขนาดสติกเกอร์) และตั้ง Scale 100%</p>
   </div>
+</section>
+<section id="v-docs" hidden>
+  <h2>เอกสาร / แบบฟอร์ม</h2>
+  <p class="lead">บัญชียาโรงพยาบาลและแบบฟอร์มของ รพ. กรอกแล้วพิมพ์ A4 ได้ ค่าที่กรอกจำไว้ในเครื่องนี้ แต่ละส่วนโหลดเมื่อเปิดใช้เท่านั้น</p>
+  <div class="seg dtab" id="dtab" role="tablist"><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button></div>
+  <div id="dbody" class="dbody"></div>
 </section>
 <section id="v-sop" hidden>
   <h2>SOP และคู่มือ</h2>
@@ -665,13 +673,45 @@ $("sopd").addEventListener("click",async()=>{
  try{const b=await (await fetch(d[0])).blob();await dl.save({filename:d[0].split("/")[1].replace(".pdf","")+"-"+d[1].split(" ")[0]+".pdf",data:b});m.textContent="บันทึกไฟล์แล้ว เปิดไฟล์แล้วสั่งพิมพ์ (บน iPhone เลือกพิมพ์จากเมนูแชร์)"}
  catch(e){m.textContent=e&&e.code==="declined"?"ยกเลิกการบันทึกไฟล์แล้ว":e&&e.code==="rate_limited"?"มีหน้าต่างยืนยันค้างอยู่ ลองใหม่อีกครั้ง":"บันทึกไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง"}
 });
+
+// ---- เอกสาร/แบบฟอร์ม (lazy modules) ----
+const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js"};
+window.ARHF=window.ARHF||{};
+let fmP=null;const modP={},mounted={};let DK=null;
+function getFormulary(){if(fmP)return fmP;fmP=(async()=>{try{const c=JSON.parse(localStorage.getItem(FKEY)||"null");if(c&&c.v===FMV&&Array.isArray(c.d))return c}catch{}
+ const r=await fetch("data/formulary.json");if(!r.ok)throw new Error("fm");const j=await r.json();try{localStorage.setItem(FKEY,JSON.stringify(j))}catch{}return j})();fmP.catch(()=>{fmP=null});return fmP}
+function loadMod(k){if(modP[k])return modP[k];modP[k]=new Promise((ok,no)=>{if(window.ARHF[k])return ok(window.ARHF[k]);const sc=document.createElement("script");sc.src=FMODS[k];sc.onload=()=>window.ARHF[k]?ok(window.ARHF[k]):no(new Error("mod"));sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)});modP[k].catch(()=>{delete modP[k]});return modP[k]}
+async function printDocTo(doc,msg){
+ if(doc.empty){msg.textContent="ยังไม่มีข้อมูลให้พิมพ์";return}
+ let dl=null;try{dl=await claude.use("downloads")}catch{}
+ if(dl){try{await dl.save({filename:doc.name,data:doc.html});msg.textContent=`บันทึกไฟล์ ${doc.name} แล้ว เปิดไฟล์ในเบราว์เซอร์บนคอมพิวเตอร์ หน้าต่างพิมพ์จะขึ้นเอง (บน iPhone ให้กดแชร์ › พิมพ์)`;return}catch(e){if(e&&e.code==="declined"){msg.textContent="ยกเลิกการบันทึกไฟล์แล้ว";return}if(e&&e.code==="rate_limited"){msg.textContent="มีหน้าต่างยืนยันค้างอยู่ ลองใหม่อีกครั้ง";return}}}
+ try{await navigator.clipboard.writeText(doc.html);msg.textContent="ดาวน์โหลดไม่ได้ในหน้าจอนี้ คัดลอกไฟล์พิมพ์ไว้ในคลิปบอร์ดแล้ว ให้วางในไฟล์ .html แล้วเปิดในเบราว์เซอร์"}catch{msg.textContent="พิมพ์จากหน้าจอนี้ไม่ได้ ลองเปิดหน้านี้ผ่านบัญชี Claude"}
+}
+const TLOC={fridge:{n:"ตู้เย็นเก็บยา",lo:2,hi:8},room:{n:"ห้องยา",lo:20,hi:30}};
+function tempOut(){const T=ST.temp||{},ym=todayISO().slice(0,7),r={fridge:0,room:0,last:null};
+ for(const k of ["fridge","room"]){const c=Object.assign({},TLOC[k],(T.cfg||{})[k]||{}),v=(T.v||{})[k+"|"+ym]||{};for(const [slot,x] of Object.entries(v)){const n=parseFloat(x);if(Number.isFinite(n)&&(n<c.lo||n>c.hi)){r[k]++;r.last=r.last||{k,slot,n}}}}return r}
+function refreshAlerts(){const o=tempOut(),n=o.fridge+o.room,el=$("talert");if(!n){el.hidden=true;return}
+ el.hidden=false;el.textContent=`⚠ อุณหภูมินอกช่วงเดือนนี้ ${n} ครั้ง (${[o.fridge?`ตู้เย็น ${o.fridge}`:"",o.room?`ห้องยา ${o.room}`:""].filter(Boolean).join(" · ")}) กดเพื่อดูแบบบันทึกอุณหภูมิ`}
+window.ARH={get ST(){return ST},save,esc,$,PCSS,PJS,thDate,todayISO,nv,money,f,printDocTo,getFormulary,refreshAlerts,TLOC};
+async function openDocTab(k){
+ if(!FMODS[k])k="fm";DK=k;ST.dk=k;save();
+ for(const b of $("dtab").children)b.setAttribute("aria-pressed",String(b.dataset.k===k));
+ const body=$("dbody");for(const el of body.children)el.hidden=el.dataset.k!==k;
+ if(mounted[k])return;
+ let el=document.createElement("div");el.dataset.k=k;el.innerHTML='<p class="dload">กำลังโหลด…</p>';body.appendChild(el);mounted[k]=el;
+ try{const m=await loadMod(k);el.innerHTML="";await m.mount(el,window.ARH)}catch(e){el.innerHTML='<p class="dload">โหลดส่วนนี้ไม่สำเร็จ ลองใหม่อีกครั้ง <button type="button" class="btn ghost">ลองใหม่</button></p>';el.querySelector("button").onclick=()=>{el.remove();delete mounted[k];openDocTab(k)}}
+}
+$("dtab").addEventListener("click",e=>{const b=e.target.closest("button");if(b){history.replaceState(null,"","#docs/"+b.dataset.k);openDocTab(b.dataset.k)}});
+refreshAlerts();
+addEventListener("load",()=>setTimeout(()=>{const go=()=>{for(const u of Object.values(FMODS)){const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)}};"requestIdleCallback" in window?requestIdleCallback(go,{timeout:4000}):go()},2500));
 // ---- theme ----
 function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto";if(m==="auto")document.documentElement.removeAttribute("data-ut");else document.documentElement.setAttribute("data-ut",m);for(const b of $("thm").children)b.setAttribute("aria-pressed",String(b.dataset.m===m))}
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.theme=b.dataset.m;save();applyTheme()});
 applyTheme();
 function route(){
- const V=["links","arv","dilute","peds","req","sop","saline"],v=V.includes(location.hash.slice(1))?location.hash.slice(1):"links";
+ const V=["links","arv","dilute","peds","req","sop","docs","saline"],h=location.hash.slice(1),hv=h.split("/")[0],v=V.includes(hv)?hv:"links";
  for(const s of V)$("v-"+s).hidden=s!==v;
+ if(v==="docs")openDocTab(h.split("/")[1]||DK||ST.dk||"fm");
  if(v==="sop"&&sopCur<0)openSop(Math.min(SOPS.length-1,Math.max(0,+ST.sop||0)));
  document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===v)||a.dataset.v===v&&a.setAttribute("aria-current","page"));
 }
