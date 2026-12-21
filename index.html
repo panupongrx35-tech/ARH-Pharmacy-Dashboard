@@ -226,6 +226,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .fact{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .fprint{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;position:sticky;bottom:10px;z-index:3;box-shadow:0 6px 20px #0002}
 .fmode{display:flex;gap:16px;flex-wrap:wrap;align-items:center}.fmode .ck{margin:0}@media (max-width:900px){.fprint{position:static}.fdet{position:static;max-height:none}.flist{max-height:none;overflow:visible}}.fprint{padding:12px 18px}.fprint .saved{flex-basis:100%;margin:0}.fprint .saved:empty{display:none}
+#fpbox{display:none}
+@media print{@page{size:A4;margin:0}html.fprinting body>*:not(#fpbox){display:none!important}html.fprinting body{background:#fff;margin:0}html.fprinting #fpbox{display:block}#fpbox img{display:block;width:210mm;height:296.5mm;break-inside:avoid}#fpbox img+img{break-before:page}}
 </style>
 </head>
 <body>
@@ -353,7 +355,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
     <label class="ck"><input type="radio" name="fmode" value="l"> สติกเกอร์</label>
     <label class="ck"><input type="radio" name="fmode" value="b"> ทั้งสองอย่าง</label>
    </div>
-   <button type="button" class="btn" id="fgo"><svg class="i"><use href="#i-print"/></svg>สร้างไฟล์พิมพ์</button>
+   <button type="button" class="btn" id="fgo"><svg class="i"><use href="#i-print"/></svg>พิมพ์</button>
+   <button type="button" class="btn ghost" id="fpdf">บันทึก PDF</button>
    <p class="saved" id="fmsg" aria-live="polite"></p>
   </div>
 </section>
@@ -734,7 +737,7 @@ function renderForm(){
  fCount();
  for(const r of document.querySelectorAll('input[name=fmode]'))r.checked=r.value===ST.fmode;
 }
-function fCount(){const n=ST.fsel.length;$("fcount").textContent=n?`เลือกแล้ว ${n} สูตร`:"ยังไม่ได้เลือก";$("fgo").disabled=!n}
+function fCount(){const n=ST.fsel.length;$("fcount").textContent=n?`เลือกแล้ว ${n} สูตร`:"ยังไม่ได้เลือก";$("fgo").disabled=$("fpdf").disabled=!n}
 function fPages(f,t){return t==="f"?f[6].map(n=>["f",n]):[["l",f[7]]]}
 async function openForm(c){
  const f=FORM.find(x=>x[0]===c);if(!f)return;fCur=c;
@@ -742,7 +745,7 @@ async function openForm(c){
  $("fdet").innerHTML=`<div class="code">${f[0]} · ${esc(f[1])}</div><h3>${esc(f[2])}</h3><div>${esc(f[3])}</div>
  <div class="fmeta"><span>BUD <b>${esc(f[4])}</b></span><span>${esc(f[5])}</span><span>คู่มือหน้า ${f[6].join("–")}</span></div>
  <div class="ftabs" role="group" aria-label="ส่วนที่แสดง"><button type="button" data-t="f" aria-pressed="${fTab==="f"}">สูตรตำรับ + สูตรผลิต</button><button type="button" data-t="l" aria-pressed="${fTab==="l"}">สติกเกอร์</button></div>
- <div class="fact"><button type="button" class="btn ghost" data-p="f">พิมพ์สูตรนี้</button><button type="button" class="btn ghost" data-p="l">พิมพ์สติกเกอร์สูตรนี้</button></div>
+ <div class="fact"><button type="button" class="btn" data-p="f"><svg class="i"><use href="#i-print"/></svg>พิมพ์สูตรนี้</button><button type="button" class="btn" data-p="l"><svg class="i"><use href="#i-print"/></svg>พิมพ์สติกเกอร์</button><button type="button" class="btn ghost" data-s="b">บันทึก PDF สูตรนี้</button></div>
  <p class="saved" id="fdm" aria-live="polite"></p><div class="fpages" id="fpages"></div>`;
  drawForm(f);
  if(innerWidth<=900&&document.activeElement&&document.activeElement.closest(".fop"))$("fdet").scrollIntoView({behavior:"smooth",block:"start"});
@@ -758,26 +761,42 @@ async function drawForm(f){
 }
 let pdfLibP=null;
 function loadPdfWriter(){return pdfLibP||(pdfLibP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="vendor/pdf-lib.min.js";sc.onload=()=>window.PDFLib?ok(window.PDFLib):no(new Error("lib"));sc.onerror=()=>{pdfLibP=null;no(new Error("load"))};document.head.appendChild(sc)}))}
-async function fBuild(codes,mode,msg){
- const win=window.open("","_blank");
- if(win)win.document.write('<meta charset=utf-8><title>กำลังสร้างไฟล์…</title><p style="font:18px sans-serif;padding:24px">กำลังสร้างไฟล์ PDF…</p>');
- msg.textContent="กำลังสร้างไฟล์…";
+function fOrder(codes,mode){const fs=FORM.filter(f=>codes.includes(f[0])),o=[];
+ if(mode!=="l")for(const f of fs)for(const n of f[6])o.push(["f",n]);
+ if(mode!=="f")for(const f of fs)o.push(["l",f[7]]);return o}
+let fBusy=false;
+// Print directly: draw the chosen PDF pages as full-page images and open the browser's print dialog.
+async function fPrint(codes,mode,msg){
+ if(fBusy)return;fBusy=true;const order=fOrder(codes,mode);msg.textContent=`กำลังเตรียมหน้าพิมพ์ 0/${order.length}…`;
+ let box=$("fpbox");if(!box){box=document.createElement("div");box.id="fpbox";document.body.appendChild(box)}
+ box.querySelectorAll("img").forEach(im=>URL.revokeObjectURL(im.src));box.innerHTML="";
+ try{for(let i=0;i<order.length;i++){const [k,n]=order[i],doc=await fdoc(k),pg=await doc.getPage(n),vp=pg.getViewport({scale:3});
+   const c=document.createElement("canvas");c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;
+   const bl=await new Promise(r=>c.toBlob(r,"image/png"));c.width=c.height=0;
+   const im=new Image();im.alt="";im.src=URL.createObjectURL(bl);box.appendChild(im);await im.decode().catch(()=>{});
+   msg.textContent=`กำลังเตรียมหน้าพิมพ์ ${i+1}/${order.length}…`}
+  document.documentElement.classList.add("fprinting");msg.textContent=`เปิดหน้าต่างพิมพ์แล้ว ${order.length} หน้า (สติกเกอร์: ตั้งขนาด 100% / ไม่ย่อให้พอดีหน้า)`;
+  const done=()=>{document.documentElement.classList.remove("fprinting");removeEventListener("afterprint",done)};addEventListener("afterprint",done);
+  setTimeout(()=>{window.print();setTimeout(done,1500)},50);
+ }catch(e){msg.textContent="เตรียมหน้าพิมพ์ไม่สำเร็จ ลองใหม่ หรือกด \"บันทึก PDF\" แล้วพิมพ์จากไฟล์"}
+ finally{fBusy=false}
+}
+// Save a PDF of the chosen pages (vector, exact copy of the handbook pages).
+async function fSave(codes,mode,msg){
+ msg.textContent="กำลังสร้างไฟล์ PDF…";
  try{
-  const P=await loadPdfWriter();
-  const need=[];if(mode!=="l")need.push("f");if(mode!=="f")need.push("l");
-  const src={};for(const k of need)src[k]=await P.PDFDocument.load(await (await fetch(FPDF[k])).arrayBuffer());
+  const P=await loadPdfWriter(),order=fOrder(codes,mode),need=[...new Set(order.map(o=>o[0]))],src={};
+  for(const k of need)src[k]=await P.PDFDocument.load(await (await fetch(FPDF[k])).arrayBuffer());
   const out=await P.PDFDocument.create();
+  for(const k of need){const pages=await out.copyPages(src[k],order.filter(o=>o[0]===k).map(o=>o[1]-1));pages.forEach(pg=>out.addPage(pg))}
   const fs=FORM.filter(f=>codes.includes(f[0]));
-  const order=[];
-  if(mode!=="l")for(const f of fs)for(const n of f[6])order.push(["f",n]);
-  if(mode!=="f")for(const f of fs)order.push(["l",f[7]]);
-  for(const k of need){const idx=order.filter(o=>o[0]===k).map(o=>o[1]-1);const pages=await out.copyPages(src[k],idx);pages.forEach(pg=>out.addPage(pg))}
-  out.setTitle("ARH Formulary "+(mode==="f"?"สูตร":mode==="l"?"สติกเกอร์":"สูตรและสติกเกอร์")+" "+fs.map(f=>f[0]).join(", "));
+  out.setTitle("ARH Formulary "+fs.map(f=>f[0]).join(", "));
   const url=URL.createObjectURL(new Blob([await out.save()],{type:"application/pdf"}));
   const name=`ARH-${mode==="f"?"formula":mode==="l"?"stickers":"formula-stickers"}-${fs.length===1?fs[0][0]:fs.length+"items"}.pdf`;
-  if(win&&!win.closed){win.location.href=url}
-  msg.innerHTML=`สร้างไฟล์แล้ว ${order.length} หน้า ${win?"เปิดในแท็บใหม่แล้ว กดพิมพ์จากหน้านั้น":""} · <a href="${url}" target="_blank" rel="noopener">เปิดไฟล์</a> · <a href="${url}" download="${name}">บันทึกไฟล์</a> <span class="tip">(พิมพ์สติกเกอร์ที่ขนาดจริง 100% ไม่ย่อให้พอดีหน้า)</span>`;
- }catch(e){if(win&&!win.closed)win.close();msg.textContent="สร้างไฟล์ไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่"}
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  msg.innerHTML=`บันทึกไฟล์ ${esc(name)} แล้ว (${order.length} หน้า) · <a href="${url}" target="_blank" rel="noopener">เปิดไฟล์</a>`;
+ }catch(e){msg.textContent="สร้างไฟล์ไม่สำเร็จ ตรวจการเชื่อมต่อแล้วลองใหม่"}
 }
 $("fq").addEventListener("input",renderForm);
 $("fcats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;fCat=b.dataset.c;renderForm()});
@@ -786,9 +805,12 @@ $("flist").addEventListener("click",e=>{const b=e.target.closest(".fop");if(b)op
 $("fall").addEventListener("click",()=>{for(const f of fShown())if(!ST.fsel.includes(f[0]))ST.fsel.push(f[0]);save();renderForm()});
 $("fnone").addEventListener("click",()=>{ST.fsel=[];save();renderForm()});
 $("fdet").addEventListener("click",e=>{const t=e.target.closest(".ftabs button");if(t){fTab=t.dataset.t;document.querySelectorAll(".ftabs button").forEach(x=>x.setAttribute("aria-pressed",String(x===t)));drawForm(FORM.find(f=>f[0]===fCur));return}
- const p=e.target.closest("[data-p]");if(p)fBuild([fCur],p.dataset.p,$("fdm"))});
+ const p=e.target.closest("[data-p]");if(p)fPrint([fCur],p.dataset.p,$("fdm"));
+ const sv=e.target.closest("[data-s]");if(sv)fSave([fCur],sv.dataset.s,$("fdm"))});
 $("fprint").addEventListener("change",e=>{if(e.target.name==="fmode"){ST.fmode=e.target.value;save()}});
-$("fgo").addEventListener("click",()=>{const order=FORM.map(f=>f[0]).filter(c=>ST.fsel.includes(c));if(order.length)fBuild(order,ST.fmode,$("fmsg"))});
+const fPicked=()=>FORM.map(f=>f[0]).filter(c=>ST.fsel.includes(c));
+$("fgo").addEventListener("click",()=>{const c=fPicked();if(c.length)fPrint(c,ST.fmode,$("fmsg"))});
+$("fpdf").addEventListener("click",()=>{const c=fPicked();if(c.length)fSave(c,ST.fmode,$("fmsg"))});
 renderForm();
 // ---- theme ----
 function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto";if(m==="auto")document.documentElement.removeAttribute("data-ut");else document.documentElement.setAttribute("data-ut",m);for(const b of $("thm").children)b.setAttribute("aria-pressed",String(b.dataset.m===m))}
