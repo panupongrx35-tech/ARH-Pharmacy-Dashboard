@@ -205,6 +205,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .copy-r{display:block;margin-top:4px}
 .talert{display:flex;gap:10px;align-items:center;margin:16px 0 4px;padding:12px 16px;border-radius:14px;background:light-dark(#fde8e8,#3a1418);color:light-dark(#9b1c1c,#fca5a5);border:1px solid light-dark(#f5b5b5,#7f1d1d);font-weight:700;text-decoration:none}.talert[hidden]{display:none}
 .dtab{margin:4px 0 14px}.dbody{min-height:120px}.dload{padding:28px;text-align:center;color:var(--mute);font-size:17px}
+.subnav{margin:0 0 20px;padding-top:4px}.subnav a{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}.subnav a[aria-current=page]{background:var(--brand);color:#fff;border-color:var(--brand)}.subnav[hidden]{display:none}
+.hero[hidden]{display:none}#dtab{display:none!important}
 </style>
 </head>
 <body>
@@ -215,20 +217,11 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
   <div class="status" id="status">ข้อมูลจากชีต (สำเนา 16 ธ.ค. 2569 รอบ 2)</div><button type="button" class="inst" id="inst" hidden>ติดตั้งเป็นแอป</button>
   <div class="thm" id="thm" role="group" aria-label="ธีม"><button type="button" data-m="auto">อัตโนมัติ</button><button type="button" data-m="dark">มืด</button><button type="button" data-m="light">สว่าง</button></div>
 </div></header>
-<nav aria-label="หมวดหลัก"><div class="wrap">
-  <a href="#links" data-v="links"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>ลิงก์งานทั้งหมด</a>
-  <a href="#arv" data-v="arv"><svg class="i" aria-hidden="true"><use href="#i-pill"/></svg>คำนวณยา ARV เด็ก</a>
-  <a href="#dilute" data-v="dilute"><svg class="i" aria-hidden="true"><use href="#i-syringe"/></svg>การเจือจางยาฉีดเด็ก</a>
-  <a href="#peds" data-v="peds"><svg class="i" aria-hidden="true"><use href="#i-baby"/></svg>ขนาดยาเด็ก</a>
-  <a href="#req" data-v="req"><svg class="i" aria-hidden="true"><use href="#i-req"/></svg>ใบเบิก</a>
-  <a href="#sop" data-v="sop"><svg class="i" aria-hidden="true"><use href="#i-sop"/></svg>SOP / คู่มือ</a>
-  <a href="#docs" data-v="docs"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>เอกสาร/แบบฟอร์ม</a>
-  <a href="#saline" data-v="saline"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg>คำนวณน้ำเกลือ</a>
-</div></nav>
+<nav aria-label="หมวดหลัก"><div class="wrap" id="gnav"></div></nav>
 
 <div class="hero"><div class="wrap hgrid"><div>
   <h1>ศูนย์รวมงานผลิตยา</h1>
-  <p>ทุกชีต แบบฟอร์ม ระบบเครือข่าย และแนวทางการผลิตยาของงานเภสัชกรรม อยู่ในที่เดียว ค้นหาได้ทันที</p>
+  <p>ลิงก์งาน เครื่องคิดเลข แบบฟอร์ม และคู่มือของงานผลิตยา ในหน้าเดียว</p>
   <form class="search" id="sf" role="search"><svg class="i si" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="ค้นหาลิงก์งาน หรือชื่อยาฉีด เช่น เคมีบำบัด, Vancomycin" aria-label="ค้นหา"></form>
   </div><div class="art logo" aria-hidden="true"></div></div>
   <div class="wrap"><div class="kpis" id="kpis"></div></div>
@@ -236,9 +229,10 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 
 <main><div class="wrap">
 <a class="talert" id="talert" href="#docs/tp" hidden></a>
+<div class="seg subnav" id="subnav" role="tablist" hidden></div>
 <section id="v-links">
-  <h2>ลิงก์งานแยกตามหมวด</h2>
-  <p class="lead">จัดหมวดจากแท็บ “รวมลิงค์งาน” อัตโนมัติ กดรูปดาวเพื่อปักหมุดลิงก์ที่ใช้บ่อยไว้ด้านบน (จำไว้ในเครื่องนี้)</p>
+  <h2>ลิงก์งาน</h2>
+  <p class="lead">กดรูปดาวเพื่อปักหมุดลิงก์ที่ใช้บ่อยไว้ด้านบน</p>
   <div class="cats" id="cats"></div>
   <p class="note">ชื่อผู้ใช้และรหัสผ่านของระบบเครือข่ายไม่แสดงในหน้านี้ ดูได้จากชีตต้นฉบับ · ลิงก์ที่เป็น http (ระบบภายใน) แสดงเป็นปุ่มคัดลอก ให้วางในเบราว์เซอร์เอง · <a href="https://docs.google.com/spreadsheets/d/1go7BBgFMGs0dxt9K-P5rAfAJlwLWHfHBJSxbyNOYuZc/edit">เปิดชีตต้นฉบับ</a></p>
 </section>
@@ -256,7 +250,6 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
         <div><label for="bt">บรรจุ (mL/ขวด)</label><input id="bt" type="number" min="1" value="60"></div>
         <div><label for="wk">นัด (สัปดาห์)</label><input id="wk" type="number" min="1" max="12" value="4"></div>
       </div>
-      <p class="saved">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้</p>
     </form>
     <div class="panel" id="ares" aria-live="polite"></div>
   </div>
@@ -265,7 +258,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 
 <section id="v-dilute" hidden>
   <h2>การเจือจางยาฉีดสำหรับเด็ก</h2>
-  <p class="lead">อ้างอิง Pediatric Injectable Drugs 11th ed. · กดที่ชื่อยาเพื่อดูรายละเอียด กดรูปดาวเพื่อปักหมุดยาที่ใช้บ่อยไว้ด้านบน</p>
+  <p class="lead">อ้างอิง Pediatric Injectable Drugs 11th ed. · กดชื่อยาเพื่อดูรายละเอียด</p>
   <div class="search" style="margin-bottom:14px"><input id="dq" type="search" placeholder="ค้นหาชื่อยา หรือสารละลาย เช่น D5W" aria-label="ค้นหายาฉีด"></div>
   <div class="dl" id="dl"></div>
 </section>
@@ -291,7 +284,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </section>
 <section id="v-req" hidden>
   <h2>ใบเบิกยาเคมีและน้ำเกลือ</h2>
-  <p class="lead">กรอกคงเหลือและจำนวนขอเบิก แล้วพิมพ์ใบเบิก A4 หรือสติกเกอร์ติดรายการ ค่าที่กรอกจะจำไว้ในเครื่องนี้</p>
+  <p class="lead">กรอกคงเหลือและจำนวนขอเบิก แล้วพิมพ์ใบเบิก A4 หรือสติกเกอร์</p>
   <div id="req">
    <div class="panel rbar">
     <div class="seg" id="rseg"><button type="button" data-t="chemo">ใบเบิกยาเคมี</button><button type="button" data-t="sal">ใบเบิกน้ำเกลือ (เคมีบำบัด)</button></div>
@@ -305,18 +298,16 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
     <div><b>พิมพ์ใบเบิก A4</b><p>สำหรับ HP LaserJet 103 / 107 / 108 · ขอบ 12 มม.</p><label class="ck"><input type="checkbox" id="ronly"> พิมพ์เฉพาะรายการที่ขอเบิก</label><button type="button" class="btn" id="rpa4"><svg class="i"><use href="#i-print"/></svg>พิมพ์ A4</button></div>
     <div><b>พิมพ์สติกเกอร์</b><p>สำหรับ TSC TTP-247 · หนึ่งดวงต่อหนึ่งรายการที่ขอเบิก</p><label>ขนาดสติกเกอร์<select id="rlab"><option value="100x50">100 × 50 มม.</option><option value="100x75">100 × 75 มม.</option><option value="100x100">100 × 100 มม.</option><option value="80x50">80 × 50 มม.</option><option value="60x40">60 × 40 มม.</option><option value="50x30">50 × 30 มม.</option></select></label><button type="button" class="btn" id="rplab"><svg class="i"><use href="#i-tag"/></svg>พิมพ์สติกเกอร์</button></div>
    </div>
-   <p class="saved" id="rmsg" aria-live="polite">กดพิมพ์แล้วจะได้ไฟล์ .html เปิดไฟล์ในเบราว์เซอร์บนคอมพิวเตอร์ หน้าต่างพิมพ์จะเด้งขึ้นเอง (บน iPhone ให้กดแชร์ › พิมพ์) เลือกเครื่องพิมพ์ ตั้งขนาดกระดาษให้ตรง (A4 หรือขนาดสติกเกอร์) และตั้ง Scale 100%</p>
+   <p class="saved" id="rmsg" aria-live="polite">ตั้งขนาดกระดาษให้ตรง (A4 หรือขนาดสติกเกอร์) และ Scale 100% ตอนสั่งพิมพ์</p>
   </div>
 </section>
 <section id="v-docs" hidden>
-  <h2>เอกสาร / แบบฟอร์ม</h2>
-  <p class="lead">บัญชียาโรงพยาบาลและแบบฟอร์มของ รพ. กรอกแล้วพิมพ์ A4 ได้ ค่าที่กรอกจำไว้ในเครื่องนี้ แต่ละส่วนโหลดเมื่อเปิดใช้เท่านั้น</p>
-  <div class="seg dtab" id="dtab" role="tablist"><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button></div>
+  <div class="seg dtab" id="dtab" role="tablist" hidden><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button></div>
   <div id="dbody" class="dbody"></div>
 </section>
 <section id="v-sop" hidden>
   <h2>SOP และคู่มือ</h2>
-  <p class="lead">เปิดอ่านเอกสารได้ในหน้านี้เลย ไม่ต้องเข้า Drive กด "บันทึก / พิมพ์" เพื่อได้ไฟล์ PDF ไปพิมพ์ (บน iPhone เลือกพิมพ์จากเมนูแชร์)</p>
+  <p class="lead">อ่านได้ในหน้านี้ กด "บันทึก / พิมพ์" เพื่อได้ไฟล์ PDF</p>
   <div class="sopl" id="sopl"></div>
   <div class="panel sopv" id="sopv" hidden>
    <div class="sopbar"><b id="sopt"></b><span id="sopn" class="sopn"></span>
@@ -330,7 +321,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </section>
 <section id="v-saline" hidden>
   <h2>คำนวณการผสมสารน้ำ (Dextrose / NaCl)</h2>
-  <p class="lead">เลือกความเข้มข้นและปริมาตรที่ต้องการ ระบบบอกปริมาตรสารน้ำตั้งต้นและ 50% Glucose ที่ต้องผสม (ไม่ใช้ 3% NaCl) พร้อม %NaCl ที่ได้จริง</p>
+  <p class="lead">สารน้ำตั้งต้น + 50% Glucose (ไม่ใช้ 3% NaCl) พร้อม %NaCl และ Osmolarity ที่ได้จริง</p>
   <div class="grid2">
     <form class="panel" id="sf2">
       <label for="sd">%Dextrose ที่ต้องการ</label>
@@ -341,14 +332,13 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
       <input id="sv" type="number" min="10" step="10" value="1000">
       <label for="sg">Glucose เข้มข้นที่ใช้เติม (%)</label>
       <input id="sg" type="number" value="50">
-      <p class="saved">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้</p>
     </form>
     <div class="panel" id="sres" aria-live="polite"></div>
   </div>
-  <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>ผสมเฉพาะสารน้ำตั้งต้น + 50% Glucose (ไม่ใช้ 3% NaCl) · %Dextrose ได้ตรงเป้าหมาย ส่วน NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
+  <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
 </div></main>
-<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ออกแบบตามโทนเว็บไซต์โรงพยาบาลอรัญประเทศ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
+<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกทุกหน้าจำไว้ในเครื่องนี้เท่านั้น<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -708,12 +698,20 @@ addEventListener("load",()=>setTimeout(()=>{const go=()=>{for(const u of Object.
 function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto";if(m==="auto")document.documentElement.removeAttribute("data-ut");else document.documentElement.setAttribute("data-ut",m);for(const b of $("thm").children)b.setAttribute("aria-pressed",String(b.dataset.m===m))}
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.theme=b.dataset.m;save();applyTheme()});
 applyTheme();
+// ---- grouped navigation ----
+const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["sop","SOP / คู่มือ"]]]];
+ST.gl=ST.gl||{};
+const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
+function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;
+ $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg>${G[1]}</a>`).join("");
+ const sn=$("subnav");sn.hidden=g[3].length<2;sn.innerHTML=g[3].map(([k,t])=>`<a href="#${k}" role="tab"${k===key?' aria-current="page" aria-selected="true"':' aria-selected="false"'}>${t}</a>`).join("");
+ document.querySelector(".hero").hidden=g[0]!=="home";}
 function route(){
  const V=["links","arv","dilute","peds","req","sop","docs","saline"],h=location.hash.slice(1),hv=h.split("/")[0],v=V.includes(hv)?hv:"links";
  for(const s of V)$("v-"+s).hidden=s!==v;
  if(v==="docs")openDocTab(h.split("/")[1]||DK||ST.dk||"fm");
  if(v==="sop"&&sopCur<0)openSop(Math.min(SOPS.length-1,Math.max(0,+ST.sop||0)));
- document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===v)||a.dataset.v===v&&a.setAttribute("aria-current","page"));
+ renderNav(v==="docs"?"docs/"+(h.split("/")[1]||DK||ST.dk||"fm"):v);save();
 }
 $("g").innerHTML=ARV.map((g,i)=>`<option value="${i}">${esc(g[0])}</option>`).join("");
 if(ST.arv)for(const k of ["w","g","bt","wk"])if(ST.arv[k]!=null&&ST.arv[k]!=="")$(k).value=ST.arv[k];
