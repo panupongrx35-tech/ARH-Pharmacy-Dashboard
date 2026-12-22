@@ -353,6 +353,9 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 @media(max-width:760px){.mix .v{font-size:27px}.big{font-size:34px}nav a{font-size:14px}.top small{font-size:14px}.thm button{padding:4px 12px}.thm .tx{display:none}.thm .em{font-size:20px}.pt td.n{font-size:22px}.bars.y b{font-size:15px}.bars.y span{font-size:13px}.oc .num{font-size:38px}.bars.m span small{font-size:12px;letter-spacing:-.02em}#sf2 select,#sf2 input{padding-inline:10px}#sf2 select{font-size:16px}h2{font-size:26px}}
 
 .dl .body a{color:var(--brand2);text-decoration:underline;overflow-wrap:anywhere}
+.prc{display:grid;gap:12px;margin-bottom:18px}.prc p{margin:4px 0 0;font-size:18px;color:var(--mute);overflow-wrap:anywhere}.prc .saved:empty{display:none}
+@media(min-width:1101px){.oc.v{grid-column:span 5}.oc.d{grid-column:span 4}.oc.c{grid-column:span 3}.oc.e{grid-column:span 12}}
+@media(min-width:761px) and (max-width:1100px){.oc.c{grid-column:span 12}}
 button.mark{border:0;padding:0;cursor:pointer}
 .lgc{background:var(--card,#fff);border-radius:22px;padding:22px;margin-top:26px;box-shadow:0 8px 28px rgba(99,57,116,.1)}.lgc h2{margin:0 0 10px}
 .lgn{display:flex;gap:14px;align-items:center}.lgn p{margin:0;font-size:19px}
@@ -491,7 +494,10 @@ button.mark{border:0;padding:0;cursor:pointer}
     <div class="rf"><label>วันที่เบิก<input id="rdate" type="date"></label><label id="rmonthw">ใบเบิกประจำเดือน<input id="rmonth" placeholder="เช่น ธันวาคม 2569"></label></div>
    </div>
    <div class="scroll rtw"><table class="rt" id="rt"></table></div>
-   <div class="ract"><button type="button" class="btn ghost" id="radd">+ เพิ่มรายการ</button><button type="button" class="btn ghost" id="rfill">เติมขอเบิก = Max − คงเหลือ</button><button type="button" class="btn ghost" id="rclear">ล้างคงเหลือและจำนวน</button><button type="button" class="btn ghost" id="rreset">คืนค่าแบบฟอร์มเดิม</button><span id="rsum" class="rsum"></span></div>
+   <div class="ract"><button type="button" class="btn ghost" id="radd">+ เพิ่มรายการ</button><button type="button" class="btn ghost" id="rfill">เติมขอเบิก = Max − คงเหลือ</button><button type="button" class="btn ghost" id="rclear">ล้างคงเหลือและจำนวน</button><button type="button" class="btn ghost" id="rreset">คืนค่าแบบฟอร์มเดิม</button><button type="button" class="btn ghost" id="rlog">เก็บยอดเข้ากราฟ</button><span id="rsum" class="rsum"></span></div>
+   <div class="panel prc" id="prc"><div><b>ราคายาและกราฟมูลค่า</b><p id="prs"></p></div>
+    <div class="lgb"><button type="button" class="btn" id="pru">อัปโหลดไฟล์ราคายา</button><button type="button" class="btn ghost" id="prh">เพิ่มใบเบิกเก่าเข้ากราฟ</button><button type="button" class="btn ghost" id="prx" hidden>ลบราคาและยอดออกจากเครื่องนี้</button><input type="file" id="prf" accept=".xls,.xlsx,.csv" hidden><input type="file" id="prg" accept=".xls,.xlsx" multiple hidden></div>
+    <p class="saved" id="prm" aria-live="polite"></p></div>
    <h3 class="rh">ผู้ลงนาม</h3>
    <div class="rsign" id="rsign"></div>
    <div class="panel rprint">
@@ -682,11 +688,43 @@ const money=v=>v?v.toLocaleString("th-TH",{minimumFractionDigits:2,maximumFracti
 const COLS={chemo:[["n","รายการ","t"],["u","หน่วยบรรจุ","t"],["rate","Rate (สัปดาห์)","n"],["min","Min (สัปดาห์)","n"],["max","Max (สัปดาห์)","n"],["price","ราคาหน่วยละ (บาท)","n"],["rem","คงเหลือ","n"],["q","ขอเบิกใหม่","n"]],
  sal:[["n","รายการ","t"],["u","หน่วยเบิก","t"],["max","Maximum stock","n"],["rem","คงเหลือ","n"],["q","ขอเบิกใหม่","n"]]};
 function reqData(){const d=ST.req[RK];d.date=d.date||todayISO();if(RK==="chemo")d.month=d.month||new Date().toLocaleDateString("th-TH",{month:"long",year:"numeric"});return d}
+// ---- drug prices: read from the user's own file, kept on this device only, never part of the page ----
+// A drug is matched by its name and its strength in mg, so 20 mg and 80 mg vials never mix.
+const drugKey=s=>{s=String(s||"").toLowerCase().replace(/,(?=\d{3})/g,"");
+ const nm=/5-?fu\b|fluorouracil/.test(s)?"fluorouracil":/cyclophos/.test(s)?"cyclophosphamide":/ful?vestrant|fluvestrant/.test(s)?"fulvestrant":(s.replace(/\[[^\]]*\]|\([^)]*\)/g," ").match(/[a-z][a-z-]{4,}/)||[])[0];if(!nm)return"";
+ const m=s.replace(/5-fu\b/g," ").match(/(\d+(?:\.\d+)?)\s*(mg|g|gm|gram)\b/);let mg=m?+m[1]*(m[2]==="mg"?1:1000):0;if(nm==="fulvestrant"&&!mg)mg=250;if(nm==="bevacizumab"&&(mg===25||!mg))mg=100;return mg?nm+"|"+mg:""};
+const priceOf=n=>((ST.prices||{}).m||{})[drugKey(n)]||0;
+let xlLib=null;const loadXl=()=>xlLib||(xlLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="vendor/xlsx.core.min.js";s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error("lib"));s.onerror=()=>{xlLib=null;s.remove();no(new Error("lib"))};document.head.appendChild(s)}));
+async function readRows(f){const X=await loadXl();const w=/\.csv$/i.test(f.name)?X.read(await f.text(),{type:"string"}):X.read(await f.arrayBuffer());return w.SheetNames.flatMap(n=>X.utils.sheet_to_json(w.Sheets[n],{header:1,raw:true,defval:""}))}
+if(ST.rlog)for(const k of Object.keys(ST.rlog))if(!Array.isArray(ST.rlog[k].i))delete ST.rlog[k];
+const txt=v=>String(v??"").trim();
+function parsePrices(rows){const h=rows.findIndex(r=>r.some(c=>/^(ชื่อเวชภัณฑ์|ชื่อยา|รายการ)/.test(txt(c)))&&r.some(c=>/^ราคา/.test(txt(c))));if(h<0)return null;
+ const H=rows[h].map(txt),n=H.findIndex(c=>/^(ชื่อเวชภัณฑ์|ชื่อยา|รายการ)/.test(c)),p=[/^ราคาทุน/,/^ราคาหน่วยละ/,/^ราคา/].map(r=>H.findIndex(c=>r.test(c))).find(i=>i>=0),m={},dup=new Set();
+ for(const r of rows.slice(h+1)){const s=txt(r[n]),v=nv(r[p]);if(!s||!(v>0)||/ยกเลิก|เม็ด|tab(let)?\b|cap(sule)?\b/i.test(s))continue;const k=drugKey(s);if(!k)continue;if(m[k]!=null&&m[k]!==v){dup.add(k);m[k]=Math.max(m[k],v)}else m[k]=v}
+ return{m,dup}}
+function fillPrices(){for(const it of ST.req.chemo.items){const v=priceOf(it.n);if(v)it.price=String(v)}}
+function parseReq(rows){const h=rows.findIndex(r=>r.some(c=>/^รายการ/.test(txt(c)))&&r.some(c=>/^ขอเบิก/.test(txt(c))));if(h<0)return null;const H=rows[h].map(txt),n=H.findIndex(c=>/^รายการ/.test(c)),q=H.findIndex(c=>/^ขอเบิก/.test(c));
+ return rows.slice(h+1).filter(r=>/^\d+$/.test(txt(r[0]))&&nv(r[q])>0).map(r=>[txt(r[n]),nv(r[q])])}
+// the date comes from the file name, such as 24_8_2569
+function reqDay(name){const m=name.match(/(\d{1,2})[_\-. /](\d{1,2})[_\-. /](\d{4})/)||(name.match(/(\d{4})-(\d{2})-(\d{2})/)||[]).slice(0,4).reverse();if(!m||!m[1])return"";const [d,mo,y]=/^\d{4}$/.test(m[2])?[m[0],m[1],m[2]]:[m[1],m[2],m[3]];const Y=+y>2400?+y-543:+y,t=new Date(Y,mo-1,+d);return t.getMonth()===mo-1&&t.getDate()===+d?`${Y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`:""}
+function priceUI(){const P=ST.prices,L=ST.rlog||{},n=Object.keys(L).length;$("prs").textContent=(P?`ใช้ราคาจากไฟล์ ${P.f} (อัปโหลด ${thDate(P.d)})`:"ยังไม่มีไฟล์ราคาในเครื่องนี้ ใช้ไฟล์ที่มีคอลัมน์ ชื่อเวชภัณฑ์ กับ ราคาทุน")+(n?` · มีใบเบิกในกราฟ ${n} ใบ`:"")+" · เก็บเฉพาะในเครื่องนี้ คนอื่นที่เปิดเว็บไม่เห็น";$("prx").hidden=!P&&!n}
+$("pru").onclick=()=>$("prf").click();$("prh").onclick=()=>$("prg").click();
+$("prf").onchange=async e=>{const f=e.target.files[0],m=$("prm");e.target.value="";if(!f)return;m.textContent="กำลังอ่านไฟล์ราคา…";
+ try{const r=parsePrices(await readRows(f));if(!r||!Object.keys(r.m).length){m.textContent="ไม่พบคอลัมน์ชื่อยากับราคาในไฟล์นี้ ราคาเดิมไม่เปลี่ยน";return}
+  ST.prices={m:Object.assign({},(ST.prices||{}).m,r.m),f:f.name,d:todayISO()};fillPrices();for(const e of Object.values(ST.rlog||{}))for(const x of e.i)if(!x[2])x[2]=priceOf(x[0]);save();renderReq();renderOv(["v"]);
+  const I=ST.req.chemo.items.filter(it=>drugKey(it.n)),no=I.filter(it=>!priceOf(it.n)).map(it=>it.n),du=I.filter(it=>r.dup.has(drugKey(it.n))).map(it=>it.n);
+  m.textContent=`ใส่ราคาให้แล้ว ${I.length-no.length} รายการ`+(no.length?` · ไม่พบราคา: ${no.join(", ")}`:"")+(du.length?` · มีหลายราคา ใช้ราคาสูงสุด: ${du.join(", ")}`:"")}
+ catch{m.textContent="อ่านไฟล์นี้ไม่ได้ ใช้ไฟล์ .xls, .xlsx หรือ .csv ราคาเดิมไม่เปลี่ยน"}};
+$("prg").onchange=async e=>{const F=[...e.target.files],m=$("prm"),bad=[];e.target.value="";if(!F.length)return;m.textContent="กำลังอ่านใบเบิก…";let n=0;const L=ST.rlog=ST.rlog||{};
+ for(const f of F){try{const d=reqDay(f.name),r=parseReq(await readRows(f));if(!d||!r||!r.length){bad.push(f.name+(d?"":" (ชื่อไฟล์ไม่มีวันที่)"));continue}L[d]={i:r.map(([a,q])=>[a,q,priceOf(a)])};n++}catch{bad.push(f.name)}}
+ save();priceUI();renderOv(["v"]);m.textContent=`เพิ่มใบเบิกเข้ากราฟ ${n} ใบ`+(bad.length?` · เพิ่มไม่ได้: ${bad.join(", ")} ชื่อไฟล์ต้องมีวันที่ เช่น 24_8_2569`:"")};
+$("prx").onclick=()=>{const b=$("prx");if(!b.dataset.c){b.dataset.c=1;b.textContent="กดอีกครั้งเพื่อลบ";setTimeout(()=>{delete b.dataset.c;b.textContent="ลบราคาและยอดออกจากเครื่องนี้"},3000);return}
+ delete ST.prices;delete ST.rlog;for(const it of ST.req.chemo.items)it.price="";save();renderReq();renderOv(["v"]);$("prm").textContent="ลบราคาและยอดออกจากเครื่องนี้แล้ว"};
 function renderReq(){
  const d=reqData(),C=COLS[RK];
  for(const x of $("rseg").children)x.setAttribute("aria-pressed",x.dataset.t===RK);
  $("rmonthw").hidden=RK!=="chemo";$("rdate").value=d.date;$("rmonth").value=d.month||"";
- $("rfill").hidden=RK!=="sal";
+ $("rfill").hidden=RK!=="sal";$("rlog").hidden=$("prc").hidden=RK!=="chemo";priceUI();
  let tot=0;
  $("rt").innerHTML=`<thead><tr><th>ที่</th>${C.map(c=>`<th>${c[1]}</th>`).join("")}${RK==="chemo"?"<th>มูลค่า (บาท)</th>":""}<th></th></tr></thead><tbody>`+
  d.items.map((it,i)=>{const val=nv(it.price)*nv(it.q);tot+=val;
@@ -699,6 +737,7 @@ function renderReq(){
 function updRow(i){const d=ST.req[RK],it=d.items[i],tr=$("rt").tBodies[0].rows[i];if(!tr)return;tr.classList.toggle("hasq",nv(it.q)>0);
  if(RK==="chemo"){tr.querySelector(".val").textContent=money(nv(it.price)*nv(it.q));const tot=d.items.reduce((a,x)=>a+nv(x.price)*nv(x.q),0);$("rt").tFoot.querySelector(".val").textContent=money(tot)||"0.00"}
  const n=d.items.filter(x=>nv(x.q)>0).length,tot=d.items.reduce((a,x)=>a+nv(x.price)*nv(x.q),0);$("rsum").textContent=`ขอเบิก ${n} รายการ`+(RK==="chemo"?` · มูลค่ารวม ${money(tot)||"0.00"} บาท`:"")}
+$("req").addEventListener("change",e=>{const t=e.target;if(RK!=="chemo"||t.dataset.k!=="n"||!t.classList.contains("ri"))return;const it=ST.req.chemo.items[+t.dataset.i],v=priceOf(it.n);if(v&&!nv(it.price)){it.price=String(v);save();const b=t.closest("tr").querySelector("[data-k=price]");if(b)b.value=it.price;updRow(+t.dataset.i)}});
 $("req").addEventListener("input",e=>{const t=e.target,d=ST.req[RK];
  if(t.classList.contains("ri")){d.items[+t.dataset.i][t.dataset.k]=t.value;save();updRow(+t.dataset.i)}
  else if(t.classList.contains("rs")){d.sign[+t.dataset.i][+t.dataset.j]=t.value;save()}
@@ -711,7 +750,8 @@ $("req").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   case"radd":d.items.push(RK==="chemo"?{n:"",u:"",rate:"",min:"",max:"",price:"",rem:"",q:""}:{n:"",u:"",max:"",rem:"",q:""});save();renderReq();{const r=$("rt").tBodies[0].rows;r[r.length-1].querySelector("input").focus()}break;
   case"rfill":d.items.forEach(it=>{if(it.max!==""&&it.rem!==""){const q=nv(it.max)-nv(it.rem);it.q=q>0?String(q):""}});save();renderReq();break;
   case"rclear":d.items.forEach(it=>{it.rem="";it.q=""});save();renderReq();break;
-  case"rreset":ST.req[RK]=clone(REQ0[RK]);save();renderReq();break;
+  case"rlog":logReq();break;
+  case"rreset":ST.req[RK]=clone(REQ0[RK]);if(RK==="chemo")fillPrices();save();renderReq();break;
   case"rpa4":doPrint(a4Doc());break;
   case"rsa4":doPrint(a4Doc(),true);break;
   case"rplab":doPrint(labDoc());break;
@@ -1043,7 +1083,7 @@ const GT={"5 Infections":"ยาต้านการติดเชื้อ","
 function cGrp(){const d=OV.fm;if(!d)return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3></header><p class="dload">กำลังโหลด…</p>`;const n={};for(const r of d)n[r[0]]=(n[r[0]]||0)+1;const R=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8);
  return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3><small>จากบัญชียา ปีงบ 69</small></header>${hb(R.map(([k,v])=>[GT[k]||k.replace(/^\d+\s/,""),v,"#9333ea"]),R[0][1])}`}
 const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.add("in");x.target.querySelectorAll("[data-n]").forEach(countUp)}},{threshold:.25});
-const CARD={a:E=>cProd(E),b:()=>cTemp(),f:()=>cChemo(),d:E=>cExp(E),c:()=>cAcc(),e:()=>cGrp()};
+const CARD={a:E=>cProd(E),b:()=>cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=ST.ovm=b.dataset.m;save();renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
@@ -1079,6 +1119,21 @@ const CHEMO_SHEET="1uWigehdZoyKLjcs2QCHzeeglZP144Kb988THaj9SLVc",CHEMO0={n:{"202
 let chemo=ST.chemo&&ST.chemo.last>=CHEMO0.last?ST.chemo:CHEMO0;
 function setChemo(c){if(!c||!c.n||!/^\d{4}-\d\d-\d\d$/.test(c.last||""))return;const n={};for(const [k,v] of Object.entries(c.n))if(/^\d{4}-\d\d$/.test(k)&&Number.isFinite(+v))n[k]=+v;if(!Object.keys(n).length)return;chemo=ST.chemo={n,last:c.last};save();if($("ov").children.length)renderOv(["f"])}
 function chemoCount(rows){let ym="",last="";const n={};for(const r of rows){const s=String((r&&r[0])||"").trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){ym=(+m[3]>2400?m[3]-543:+m[3])+"-"+pad(+m[2]);last=ym+"-"+pad(+m[1])}else if(ym&&/^\d+$/.test(s))n[ym]=(n[ym]||0)+1}return{n,last}}
+// Value of chemo drugs requisitioned = quantity requested x unit cost, one entry per requisition date.
+const rqVal=e=>e.i.reduce((a,x)=>a+x[1]*(x[2]||0),0),rqMiss=e=>e.i.filter(x=>!x[2]&&drugKey(x[0])).map(x=>x[0]);
+function logReq(){const d=ST.req.chemo,q=d.items.filter(it=>nv(it.q)>0),k=d.date,L=ST.rlog=ST.rlog||{},m=$("rmsg"),day=thDate(k);if(!k){m.textContent="เลือกวันที่เบิกก่อน";return}
+ if(!q.length){if(L[k]){delete L[k];save();priceUI();renderOv(["v"]);m.textContent=`ลบยอดของวันที่ ${day} ออกจากกราฟแล้ว`}else m.textContent="ยังไม่มีรายการที่ขอเบิก";return}
+ const e=L[k]={i:q.map(it=>[it.n,nv(it.q),nv(it.price)])},x=rqMiss(e);save();priceUI();renderOv(["v"]);
+ m.textContent=`เก็บยอดวันที่ ${day} ${money(rqVal(e))||"0.00"} บาท เข้ากราฟแล้ว`+(x.length?` ยังไม่รวม ${x.join(", ")} เพราะไม่มีราคา`:"")}
+function cVal(){const now=new Date(),L=ST.rlog||{},K=Object.keys(L).sort(),B=[],go=t=>`<a class="lk" href="#req" data-chemo>${t} <svg class="i"><use href="#i-arrow"/></svg></a>`;
+ if(!K.length)return`<header><h3>มูลค่ายาเคมีที่เบิก</h3></header><p class="sub">ยังไม่มีข้อมูลในเครื่องนี้ อัปโหลดไฟล์ราคายา แล้วเพิ่มใบเบิกเก่าหรือกดเก็บยอดเข้ากราฟในหน้าใบเบิกยาเคมี ข้อมูลเก็บเฉพาะในเครื่องนี้</p>${go("ไปอัปโหลดราคายา")}`;
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=isoD(d).slice(0,7),e=K.filter(x=>x.startsWith(k));B.push({k,t:d.toLocaleDateString("th-TH",{month:"short"}),n:e.length,v:e.reduce((a,x)=>a+rqVal(L[x]),0),x:e.flatMap(x=>rqMiss(L[x]))})}
+ const mx=Math.max(1,...B.map(b=>b.v)),j=B.reduce((a,b,i)=>b.n?i:a,-1),c=B[j],last=K[K.length-1],x=[...new Set(B.flatMap(b=>b.x))];
+ return`<header><h3>มูลค่ายาเคมีที่เบิก</h3><small>ใบเบิกล่าสุด ${esc(new Date(last+"T00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}))}</small></header>
+ ${c?`<div><span class="num" data-n="${Math.round(c.v)}">${f(Math.round(c.v),0)}</span> บาท <span class="sub">${esc(new Date(c.k+"-01T00:00").toLocaleDateString("th-TH",{month:"long"}))} · ${c.n} ใบเบิก</span></div>`:`<p class="sub">ไม่มีใบเบิกใน 6 เดือนนี้</p>`}
+ <div class="bars">${B.map((b,i)=>`<div class="${i===j?"now":""}" style="--i:${i};--h:${b.n?Math.max(3,b.v/mx*100):0}%"><b>${b.n?f(b.v/1000,0):"–"}</b><u><i></i></u><span>${esc(b.t)}</span></div>`).join("")}</div>
+ <p class="sub">หน่วยในกราฟ: พันบาท · จำนวนขอเบิก × ราคาทุน · ขีด (–) คือไม่มีใบเบิกในเครื่องนี้${x.length?` · ยังไม่รวม ${esc(x.join(", "))} เพราะไม่มีราคา`:""}</p>${go("เปิดใบเบิกยาเคมี")}`}
+$("ov").addEventListener("click",e=>{if(e.target.closest("[data-chemo]")&&RK!=="chemo"){RK=ST.rk="chemo";save();renderReq()}});
 function cChemo(){const now=new Date(),B=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);B.push([d.toLocaleDateString("th-TH",{month:"short"}),chemo.n[isoD(d).slice(0,7)]||0])}const mx=Math.max(1,...B.map(b=>b[1])),cur=B[5][1];
  return`<header><h3>เคมีบำบัดต่อเดือน</h3><small>ข้อมูลถึง ${esc(new Date(chemo.last+"T00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}))}</small></header><div><span class="num" data-n="${cur}">${f(cur,0)}</span> รายการเตรียมเดือนนี้</div>
  <div class="bars">${B.map((b,i)=>`<div class="${i===5?"now":""}" style="--i:${i};--h:${Math.max(b[1]?3:0,b[1]/mx*100)}%"><b>${f(b[1],0)}</b><u><i></i></u><span>${esc(b[0])}</span></div>`).join("")}</div>
