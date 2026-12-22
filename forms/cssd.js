@@ -1,9 +1,9 @@
 /* ใบเบิก–จ่ายเครื่องมือ หน่วยจ่ายกลาง (ตามแบบฟอร์ม รพ.) */
 (function(){
-const CSS=`.cst{width:100%;border-collapse:collapse;font-size:15px}.cst th,.cst td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}.cst th{color:var(--mute);font-size:13px;font-weight:600}
+const CSS=`.cst{width:100%;border-collapse:collapse;font-size:18px}.cst th,.cst td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}.cst th{color:var(--mute);font-size:16px;font-weight:600}
 .cst td:nth-child(2){text-align:left}.cst input{width:100%;min-height:40px;text-align:center;font:inherit}.cst td:nth-child(2) input{text-align:left}.cst .auto{color:var(--brand2);font-weight:700}
-.cst .del{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-width:36px;min-height:40px}.csf{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 10px}.csf label{display:flex;flex-direction:column;font-size:14px;gap:2px}
-.csa{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.csm{font-size:14px;color:var(--mute)}`;
+.cst .del{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;min-width:36px;min-height:40px}.csf{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 10px}.csf label{display:flex;flex-direction:column;font-size:16px;gap:2px}
+.cst input{font-size:20px;font-weight:600}.csa{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.csm{font-size:16px;color:var(--mute)}`;
 const DEF=()=>({date:"",dept:"แผนกเคมีบำบัด",sender:"",receiver:"",items:[["ถาดสี่เหลี่ยมใหญ่"],["Non Tooth Forcep ยาว"],["กระบอก Forcep"],["กระปุกสำลี"]].map(([n])=>({n,max:"",rem:"",send:"",req:"",give:""}))});
 const TH=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 window.ARHF=window.ARHF||{};window.ARHF.cs={mount(el,A){
@@ -14,7 +14,7 @@ window.ARHF=window.ARHF||{};window.ARHF.cs={mount(el,A){
  const reqOf=it=>String(it.req).trim()!==""?it.req:auto(it);
  el.innerHTML=`<div class="panel"><div class="csf"><label>วันที่<input type="date" id="csd"></label><label>แผนก<input id="csdp"></label><label>ผู้ส่ง / ผู้เบิก<input id="css"></label><label>ผู้จ่าย / ผู้รับ<input id="csr"></label></div>
  <div class="scroll"><table class="cst"><thead><tr><th>ลำดับ</th><th>รายการ</th><th>Max</th><th>คงเหลือ</th><th>ส่ง</th><th>เบิก<br><small>(Max − คงเหลือ)</small></th><th>จ่าย</th><th></th></tr></thead><tbody id="csb"></tbody></table></div>
- <div class="csa"><button type="button" class="btn ghost" id="csadd">+ เพิ่มรายการ</button><button type="button" class="btn ghost" id="csclr">ล้างตัวเลข</button><button type="button" class="btn ghost" id="csrst">คืนค่าแบบฟอร์มเดิม</button><button type="button" class="btn" id="csp"><svg class="i"><use href="#i-print"/></svg>พิมพ์ A4</button></div>
+ <div class="csa"><button type="button" class="btn ghost" id="csadd">+ เพิ่มรายการ</button><button type="button" class="btn ghost" id="csclr">ล้างตัวเลข</button><button type="button" class="btn ghost" id="csrst">คืนค่าแบบฟอร์มเดิม</button><button type="button" class="btn" id="csp"><svg class="i"><use href="#i-print"/></svg>พิมพ์ A4</button><button type="button" class="btn ghost" id="csps"><svg class="i"><use href="#i-save"/></svg>บันทึกไฟล์</button></div>
  <p class="csm">ช่อง "เบิก" คำนวณจาก Max − คงเหลือให้อัตโนมัติ (สีม่วง) พิมพ์ทับเองได้ ถ้าลบตัวเลขที่พิมพ์ทับ จะกลับไปใช้ค่าคำนวณ · ใบพิมพ์ใช้แบบฟอร์มหน่วยจ่ายกลาง (ส่ง / เบิก / จ่าย)</p><p class="csm" id="csmsg" aria-live="polite"></p></div>`;
  const $=s=>el.querySelector(s);
  function render(){$("#csd").value=d.date;$("#csdp").value=d.dept;$("#css").value=d.sender;$("#csr").value=d.receiver;
@@ -26,7 +26,7 @@ window.ARHF=window.ARHF||{};window.ARHF.cs={mount(el,A){
  $("#csclr").onclick=()=>{for(const it of d.items){it.max=it.max;it.rem="";it.send="";it.req="";it.give=""}A.save();render()};
  $("#csrst").onclick=()=>{if(!confirmReset())return;Object.assign(d,DEF(),{date:A.todayISO()});A.save();render()};
  function confirmReset(){const b=$("#csrst");if(b.dataset.c){delete b.dataset.c;b.textContent="คืนค่าแบบฟอร์มเดิม";return true}b.dataset.c=1;b.textContent="กดอีกครั้งเพื่อยืนยัน";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent="คืนค่าแบบฟอร์มเดิม"}},4000);return false}
- $("#csp").onclick=()=>{const dt=d.date?new Date(d.date+"T00:00"):null;const day=dt?dt.getDate():"",mon=dt?TH[dt.getMonth()]:"",yr=dt?dt.getFullYear()+543:"";
+ const out=keep=>{const dt=d.date?new Date(d.date+"T00:00"):null;const day=dt?dt.getDate():"",mon=dt?TH[dt.getMonth()]:"",yr=dt?dt.getFullYear()+543:"";
   const rows=d.items.filter(it=>it.n.trim());while(rows.length<8)rows.push({n:"",send:"",req:"",give:""});
   const tr=rows.map((it,i)=>`<tr><td class=c>${i+1}</td><td>${esc(it.n)}</td><td class=c>${esc(it.send)}</td><td class=c>${esc(it.n?reqOf(it):"")}</td><td class=c>${esc(it.give)}</td></tr>`).join("");
   const sg=(nm,role)=>`<div class=sg><div>....................................................................</div><div>(${nm?esc(nm):"&nbsp;".repeat(52)})</div><div>${role}</div></div>`;
@@ -38,7 +38,8 @@ window.ARHF=window.ARHF||{};window.ARHF.cs={mount(el,A){
 <h1>รายการเบิก – จ่ายเครื่องมือ</h1><h2>หน่วยจ่ายกลาง โรงพยาบาลอรัญประเทศ</h2><p class=dp>${esc(d.dept)}</p><hr>
 <p class=dt>วันที่ <span>${day}</span> เดือน <span style="min-width:34mm">${mon}</span> พ.ศ. <span>${yr}</span></p>
 <table><colgroup><col style="width:12%"><col style="width:46%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>ลำดับ</th><th>รายการ</th><th>ส่ง</th><th>เบิก</th><th>จ่าย</th></tr></thead><tbody>${tr}</tbody></table>
-<div class=sigs>${sg(d.sender,"ผู้ส่ง / ผู้เบิก")}${sg(d.receiver,"ผู้จ่าย / ผู้รับ")}</div></div>${A.PJS}</body></html>`},$("#csmsg"))};
+<div class=sigs>${sg(d.sender,"ผู้ส่ง / ผู้เบิก")}${sg(d.receiver,"ผู้จ่าย / ผู้รับ")}</div></div>${A.PJS}</body></html>`},$("#csmsg"),keep)};
+ $("#csp").onclick=()=>out();$("#csps").onclick=()=>out(true);
  render();
 }};
 })();

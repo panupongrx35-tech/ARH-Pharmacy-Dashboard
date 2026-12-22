@@ -1,9 +1,14 @@
 /* แบบบันทึกอุณหภูมิประจำเดือน แยกตู้เย็น / ห้องยา */
 (function(){
-const CSS=`.tpbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:10px}.tpbar label{display:flex;flex-direction:column;font-size:14px;gap:2px}.tpbar input{min-height:44px}.tpbar input.sm{width:84px}
-.tpt{border-collapse:collapse;font-size:14px}.tpt th,.tpt td{border:1px solid var(--line);padding:0;text-align:center}.tpt th{color:var(--mute);font-weight:600;padding:3px 4px;background:var(--card)}.tpt td:first-child,.tpt th:first-child{position:sticky;left:0;background:var(--card);z-index:1;padding:0 6px;white-space:nowrap}
-.tpt input{width:58px;min-height:38px;border:0;background:transparent;text-align:center;font:inherit;color:var(--ink);border-radius:0}.tpt input.bad{background:light-dark(#fde2e2,#4a1219);color:light-dark(#b91c1c,#fecaca);font-weight:700}.tpt input.nm{width:84px;font-size:13px}
-.tpt tr.today td{background:var(--soft)}.tpsum{margin:8px 0;font-weight:700}.tpsum.bad{color:light-dark(#b91c1c,#fca5a5)}.tpm{font-size:14px;color:var(--mute)}.tpa{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tpn{width:100%;min-height:90px;font:inherit;font-size:14px}`;
+const CSS=`.tpbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:12px 0 10px}.tpbar label{display:flex;flex-direction:column;font-size:16px;gap:2px;margin:0}.tpbar input{min-height:44px}.tpbar input.sm{width:92px}
+.tpq{margin-bottom:18px}.tpqh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin-bottom:12px}.tpqh h3{margin:0;font-size:22px;flex:1 1 200px;align-self:center}.tpqh label{display:flex;flex-direction:column;font-size:16px;gap:2px;margin:0}.tpqh input{min-height:48px;width:190px}
+.tpqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tpqc{background:var(--bg);border-radius:18px;padding:14px 16px}.tpqc>b{display:block;font-size:20px;margin-bottom:8px}.tpqc>b small{font-weight:400;color:var(--mute);font-size:17px}.tpqc>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tpqc label{margin:0;font-size:17px;display:grid;gap:4px}.tpqc input{font-size:30px;font-weight:700;text-align:center;min-height:64px;border-width:2px;padding:4px}.tpqc input.ok{border-color:var(--good);color:var(--good)}.tpqc label.due span::after{content:" · ถึงเวลาบันทึก";color:var(--acc);font-weight:700}
+.tpq input.bad,.tpt input.bad{background:light-dark(#fde2e2,#4a1219);color:light-dark(#b91c1c,#fecaca);font-weight:700}.tpqc input.bad{border-color:light-dark(#dc2626,#f87171)}
+.tpt{border-collapse:collapse;width:100%;table-layout:fixed;margin-bottom:14px;font-size:17px}.tpt th,.tpt td{border:1px solid var(--line);padding:0;text-align:center}.tpt th{font-weight:600;color:var(--mute);height:36px}.tpt tr>:first-child{width:104px;text-align:start;padding:0 8px;background:var(--card);color:var(--ink);font-size:16px;line-height:1.15}.tpt tr>:first-child small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.tpt thead th{font-size:18px;color:var(--ink);background:var(--bg)}.tpt input{width:100%;min-height:46px;padding:0;border:0;background:transparent;text-align:center;font:inherit;font-size:20px;font-weight:700;color:var(--ink);border-radius:0}.tpt input.nm{font-size:16px;font-weight:400;min-height:40px}.tpt .td{background:var(--soft)}.tpt thead .td{background:var(--brand);color:#fff}.tpt .no{background:var(--bg)}
+.tpsum{margin:8px 0;font-weight:700;font-size:19px}.tpsum.bad{color:light-dark(#b91c1c,#fca5a5)}.tpm{font-size:16px;color:var(--mute)}.tpa{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tpn{width:100%;min-height:90px;font:inherit;font-size:16px}
+@media(max-width:640px){.tpqg{grid-template-columns:minmax(0,1fr)}.tpqh label{flex:1 1 130px}.tpqh input{width:100%}.tpt tr>:first-child{width:62px;padding:0 4px;font-size:15px}.tpt input{font-size:18px}.tpt input.nm{font-size:14px}.tpt tr>:first-child small{font-size:13px}.tpqc label.due span::after{content:" · ตอนนี้"}}`;
 const TH=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const NOTES={fridge:"1. การบันทึก: บันทึกอุณหภูมิทุกวัน วันละ 2 ครั้ง เช้า (ช) เวลา 09.00 น. และ บ่าย (บ) เวลา 15.00 น. โดยระบุค่าเป็นตัวเลขหรือกาเครื่องหมายให้ตรงกับค่าที่อ่านได้\n2. กรณีที่อุณหภูมิไม่อยู่ในช่วง {lo} °C – {hi} °C (พื้นที่แถบสีแดงอ่อน) ให้ตรวจสอบเทอร์โมมิเตอร์และการปิดประตูตู้ แล้วแจ้งเภสัชกรผู้รับผิดชอบตามแนวทางของหน่วยงาน",
  room:"1. การบันทึก: บันทึกอุณหภูมิทุกวัน วันละ 2 ครั้ง เช้า (ช) เวลา 09.00 น. และ บ่าย (บ) เวลา 15.00 น. โดยระบุค่าเป็นตัวเลขหรือกาเครื่องหมายให้ตรงกับค่าที่อ่านได้\n2. กรณีที่อุณหภูมิไม่อยู่ในช่วง {lo} °C – {hi} °C (พื้นที่แถบสีแดงอ่อน) ให้ปฏิบัติดังนี้: ให้ตรวจสอบเทอร์โมมิเตอร์ โดยนำเทอร์โมมิเตอร์อีกอันมาวางใกล้ๆ และรอประมาณ 10 นาทีจึงอ่านค่า หากค่าตรงกัน แสดงว่าอุณหภูมิไม่อยู่ในช่วงปกติ ให้แก้ไขที่เครื่องปรับอากาศ แล้วบันทึกอุณหภูมิใหม่หลังแก้ไขเครื่องปรับอากาศแล้วประมาณ 20 นาที หากค่ายังเกินช่วงที่กำหนด ให้รีบติดต่อช่างเพื่อตรวจสอบเครื่องปรับอากาศทันที"};
@@ -13,33 +18,57 @@ window.ARHF=window.ARHF||{};window.ARHF.tp={mount(el,A){
  const T=ST.temp=ST.temp||{};T.v=T.v||{};T.cfg=T.cfg||{};T.who=T.who||{};T.notes=T.notes||{};
  let loc=T.loc||"fridge",ym=A.todayISO().slice(0,7);
  const cfg=k=>Object.assign({},A.TLOC[k],T.cfg[k]||{});
- el.innerHTML=`<div class="panel"><div class="seg" id="tploc"><button type="button" data-l="fridge">ตู้เย็นเก็บยา</button><button type="button" data-l="room">ห้องยา</button></div>
- <div class="tpbar" style="margin-top:10px"><label>เดือน<input type="month" id="tpym"></label><label>หน่วยงาน / ห้อง<input id="tpnm"></label><label>ต่ำสุด (°C)<input class="sm" id="tplo" inputmode="decimal"></label><label>สูงสุด (°C)<input class="sm" id="tphi" inputmode="decimal"></label></div>
+ const SL=[["a","เช้า","09.00 น."],["p","บ่าย","15.00 น."]],LOCS=["fridge","room"];
+ el.innerHTML=`<div class="panel tpq" id="tpq"><div class="tpqh"><h3>ลงอุณหภูมิประจำวัน</h3><label>วันที่<input type="date" id="tpqd"></label><label>ผู้บันทึก<input id="tpby" autocomplete="off" placeholder="ชื่อผู้บันทึก"></label></div>
+ <div class="tpqg">${LOCS.map(k=>`<div class="tpqc"><b></b><div>${SL.map(([s,n,h])=>`<label><span>${n} ${h}</span><input data-q="${k}|${s}" inputmode="decimal" autocomplete="off" placeholder="°C"></label>`).join("")}</div></div>`).join("")}</div>
+ <p class="tpm" id="tpqm" aria-live="polite" style="margin:10px 0 0">พิมพ์ค่าแล้วเก็บให้ทันที กด Enter เพื่อไปช่องถัดไป</p></div>
+ <div class="panel"><div class="seg" id="tploc"><button type="button" data-l="fridge">ตู้เย็นเก็บยา</button><button type="button" data-l="room">ห้องยา</button></div>
+ <div class="tpbar"><label>เดือน<input type="month" id="tpym"></label><label>หน่วยงาน / ห้อง<input id="tpnm"></label><label>ต่ำสุด (°C)<input class="sm" id="tplo" inputmode="decimal"></label><label>สูงสุด (°C)<input class="sm" id="tphi" inputmode="decimal"></label></div>
  <p class="tpsum" id="tpsum" aria-live="polite"></p>
- <div class="scroll"><table class="tpt"><thead><tr><th>วันที่</th><th>เช้า (ช)<br><small>09.00 น.</small></th><th>บ่าย (บ)<br><small>15.00 น.</small></th><th>ผู้บันทึก</th><th>ผู้ตรวจสอบ</th></tr></thead><tbody id="tpb"></tbody></table></div>
- <div class="tpa"><button type="button" class="btn" id="tpp"><svg class="i"><use href="#i-print"/></svg>พิมพ์ A4 (แนวนอน)</button></div>
+ <div id="tpb"></div>
+ <div class="tpa"><button type="button" class="btn" id="tpp"><svg class="i"><use href="#i-print"/></svg>พิมพ์ A4 (แนวนอน)</button><button type="button" class="btn ghost" id="tps"><svg class="i"><use href="#i-save"/></svg>บันทึกไฟล์</button></div><p class="tpm" id="tpmsg" aria-live="polite"></p>
  <details><summary class="tpm">ข้อปฏิบัติท้ายแบบฟอร์ม (แก้ไขได้)</summary><textarea class="tpn" id="tpnote"></textarea></details>
- <p class="tpm">ค่านอกช่วงขึ้นสีแดง และขึ้นแจ้งเตือนที่ด้านบนของแดชบอร์ดตลอดเดือนนั้น · ช่วงเริ่มต้น ตู้เย็น 2–8 °C, ห้องยา 20–30 °C ตามแบบฟอร์ม แก้ได้ในช่องต่ำสุด/สูงสุด</p><p class="tpm" id="tpmsg" aria-live="polite"></p></div>`;
+ <p class="tpm">ค่านอกช่วงขึ้นสีแดง และขึ้นแจ้งเตือนที่ด้านบนของแดชบอร์ดตลอดเดือนนั้น · ช่วงเริ่มต้น ตู้เย็น 2–8 °C, ห้องยา 20–30 °C ตามแบบฟอร์ม แก้ได้ในช่องต่ำสุด/สูงสุด</p></div>`;
  const $=s=>el.querySelector(s);
  const key=()=>loc+"|"+ym,vals=()=>T.v[key()]=T.v[key()]||{},who=()=>T.who[key()]=T.who[key()]||{};
  const days=()=>{const [y,m]=ym.split("-").map(Number);return new Date(y,m,0).getDate()};
- const bad=x=>{const c=cfg(loc),n=parseFloat(x);return Number.isFinite(n)&&(n<c.lo||n>c.hi)};
+ const bad=(x,k=loc)=>{const c=cfg(k),n=parseFloat(x);return Number.isFinite(n)&&(n<c.lo||n>c.hi)};
  function sum(){const v=vals(),c=cfg(loc),out=Object.entries(v).filter(([,x])=>bad(x));const s=$("#tpsum");
   s.className="tpsum"+(out.length?" bad":"");s.textContent=out.length?`⚠ นอกช่วง ${c.lo}–${c.hi} °C ${out.length} ครั้ง: `+out.slice(0,6).map(([k,x])=>`วันที่ ${parseInt(k)} ${k.endsWith("a")?"เช้า":"บ่าย"} ${x} °C`).join(", ")+(out.length>6?" …":""):`อยู่ในช่วง ${c.lo}–${c.hi} °C ทุกค่าที่บันทึก (${Object.values(v).filter(x=>String(x).trim()).length} ค่า)`;A.refreshAlerts()}
  function render(){
   for(const b of $("#tploc").children)b.setAttribute("aria-pressed",String(b.dataset.l===loc));
   const c=cfg(loc);$("#tpym").value=ym;$("#tpnm").value=c.n;$("#tplo").value=c.lo;$("#tphi").value=c.hi;$("#tpnote").value=(T.notes[loc]||NOTES[loc]);
-  const v=vals(),w=who(),today=A.todayISO();let h="";
-  for(let d=1;d<=days();d++){const iso=ym+"-"+String(d).padStart(2,"0");h+=`<tr class="${iso===today?"today":""}"><td>${d}</td>${["a","p"].map(s=>`<td><input data-s="${d}${s}" inputmode="decimal" value="${esc(v[d+s]||"")}" class="${bad(v[d+s])?"bad":""}" aria-label="วันที่ ${d} ${s==="a"?"เช้า":"บ่าย"}"></td>`).join("")}${["r","c"].map(s=>`<td><input class="nm" data-w="${d}${s}" value="${esc(w[d+s]||"")}" aria-label="วันที่ ${d} ${s==="r"?"ผู้บันทึก":"ผู้ตรวจสอบ"}"></td>`).join("")}</tr>`}
-  $("#tpb").innerHTML=h;sum()}
+  table();quick();sum()}
+ // month table: days run across, split into bands that fit the screen
+ const per=()=>innerWidth<=640?7:16;let shown=0;
+ function table(){const v=vals(),w=who(),today=A.todayISO(),n=days(),P=shown=per();let h="";
+  const row=(from,head,cell)=>{let r=`<tr><th scope="row">${head}</th>`;for(let d=from;d<from+P;d++)r+=d>n?'<td class="no"></td>':cell(d);return r+"</tr>"},td=d=>ym+"-"+String(d).padStart(2,"0")===today?" class=\"td\"":"";
+  for(let from=1;from<=n;from+=P)h+=`<table class="tpt"><thead>${row(from,"วันที่",d=>`<th scope="col"${td(d)}>${d}</th>`)}</thead><tbody>${SL.map(([s,x,t])=>row(from,`${x}<small>${t}</small>`,d=>`<td${td(d)}><input data-s="${d}${s}" inputmode="decimal" autocomplete="off" value="${esc(v[d+s]||"")}" class="${bad(v[d+s])?"bad":""}" aria-label="วันที่ ${d} ${x}"></td>`)).join("")}${[["r","ผู้บันทึก"],["c","ผู้ตรวจสอบ"]].map(([s,x])=>row(from,x,d=>`<td${td(d)}><input class="nm" data-w="${d}${s}" autocomplete="off" value="${esc(w[d+s]||"")}" title="${esc(w[d+s]||"")}" aria-label="วันที่ ${d} ${x}"></td>`)).join("")}</tbody></table>`;
+  $("#tpb").innerHTML=h}
+ // quick entry for one day, both places at once
+ let qd=A.todayISO();
+ const qv=k=>T.v[k+"|"+qd.slice(0,7)]||{};
+ function quick(){$("#tpqd").value=qd;if(document.activeElement!==$("#tpby"))$("#tpby").value=T.by||"";const D=+qd.slice(8),now=new Date(),isT=qd===A.todayISO();
+  LOCS.forEach((k,i)=>{const c=cfg(k);el.querySelectorAll(".tpqc>b")[i].innerHTML=`${esc(c.n)} <small>${c.lo}–${c.hi} °C</small>`});
+  for(const i of el.querySelectorAll("[data-q]")){const [k,s]=i.dataset.q.split("|"),x=qv(k)[D+s]||"";if(i!==document.activeElement)i.value=x;i.className=!x?"":bad(x,k)?"bad":"ok";i.parentNode.classList.toggle("due",isT&&!x&&(s==="a"?now.getHours()>=9&&now.getHours()<12:now.getHours()>=15))}}
+ function setQuick(t){const [k,s]=t.dataset.q.split("|"),D=+qd.slice(8),lm=k+"|"+qd.slice(0,7),v=T.v[lm]=T.v[lm]||{},x=t.value.trim();x?v[D+s]=x:delete v[D+s];
+  const w=T.who[lm]=T.who[lm]||{};if(x&&T.by&&!w[D+"r"])w[D+"r"]=T.by;A.save();
+  if(lm===key()){const c=el.querySelector(`[data-s="${D}${s}"]`),r=el.querySelector(`[data-w="${D}r"]`);if(c){c.value=x;c.classList.toggle("bad",bad(x))}if(r)r.value=w[D+"r"]||""}
+  quick();sum();$("#tpqm").textContent=!x?"ลบค่าแล้ว":`เก็บค่าแล้ว: ${cfg(k).n} วันที่ ${D} ${s==="a"?"เช้า":"บ่าย"} ${x} °C`+(bad(x,k)?" อยู่นอกช่วงที่กำหนด":"")}
+ addEventListener("resize",()=>{if(el.isConnected&&per()!==shown&&!$("#tpb").contains(document.activeElement))table()});
+ // Enter: next reading of the day; up and down: change row
+ el.addEventListener("keydown",e=>{const t=e.target;if(t.dataset.q&&e.key==="Enter"){e.preventDefault();const L=[...el.querySelectorAll("[data-q]")],n=L[L.indexOf(t)+1];n?(n.focus(),n.select()):t.blur();return}
+  if(!t.dataset.s&&!t.dataset.w)return;const c=t.dataset.s||t.dataset.w,d=parseInt(c),k=c.slice(-1),R=["a","p","r","c"];let to="";if(e.key==="Enter")to=k==="a"?d+"p":k==="p"?(d+1)+"a":(d+1)+k;else if(e.key==="ArrowDown"||e.key==="ArrowUp")to=d+(R[R.indexOf(k)+(e.key==="ArrowDown"?1:-1)]||"");else return;
+  e.preventDefault();const n=el.querySelector(`[data-s="${to}"],[data-w="${to}"]`);if(n){n.focus();n.select()}});
  el.addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.s){const v=vals();t.value.trim()?v[t.dataset.s]=t.value.trim():delete v[t.dataset.s];t.classList.toggle("bad",bad(t.value));A.save();sum();return}
+  if(t.dataset.q){setQuick(t);return}if(t.id==="tpby"){T.by=t.value.trim();A.save();return}if(t.id==="tpqd"){if(t.value){qd=t.value;quick()}return}
+  if(t.dataset.s){const v=vals();t.value.trim()?v[t.dataset.s]=t.value.trim():delete v[t.dataset.s];t.classList.toggle("bad",bad(t.value));A.save();sum();quick();return}
   if(t.dataset.w){const w=who();t.value.trim()?w[t.dataset.w]=t.value:delete w[t.dataset.w];A.save();return}
   if(t.id==="tpym"&&t.value){ym=t.value;render();return}
-  if(t.id==="tpnm"||t.id==="tplo"||t.id==="tphi"){const c=T.cfg[loc]=T.cfg[loc]||{};if(t.id==="tpnm")c.n=t.value;else{const n=parseFloat(t.value);if(Number.isFinite(n))c[t.id==="tplo"?"lo":"hi"]=n}A.save();for(const i of el.querySelectorAll("[data-s]"))i.classList.toggle("bad",bad(i.value));sum();return}
+  if(t.id==="tpnm"||t.id==="tplo"||t.id==="tphi"){const c=T.cfg[loc]=T.cfg[loc]||{};if(t.id==="tpnm")c.n=t.value;else{const n=parseFloat(t.value);if(Number.isFinite(n))c[t.id==="tplo"?"lo":"hi"]=n}A.save();for(const i of el.querySelectorAll("[data-s]"))i.classList.toggle("bad",bad(i.value));sum();quick();return}
   if(t.id==="tpnote"){T.notes[loc]=t.value;A.save()}});
  $("#tploc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;loc=T.loc=b.dataset.l;A.save();render()});
- $("#tpp").onclick=()=>{const c=cfg(loc),v=vals(),w=who(),n=days(),[y,m]=ym.split("-").map(Number);
+ const out=keep=>{const c=cfg(loc),v=vals(),w=who(),n=days(),[y,m]=ym.split("-").map(Number);
   const top=loc==="room"?39:Math.ceil(c.hi)+7,bot=loc==="room"?18:Math.floor(c.lo)-3,rows=[];for(let t=top;t>=bot;t--)rows.push(t);
   const cell=(d,s)=>{const x=parseFloat(v[d+s]);return Number.isFinite(x)?x:null};
   const mark=(d,s,t)=>{const x=cell(d,s);if(x==null)return"";const r=Math.max(bot,Math.min(top,Math.round(x)));if(r!==t)return"";const o=x<c.lo||x>c.hi;return`<b class="${o?"o":""}">${x<bot?"▼":x>top?"▲":"●"}</b>`};
@@ -56,7 +85,8 @@ tr.bd td{background:#fdecec}tr.et td,tr.et th{border-top:1.6pt solid #d32f2f!imp
 @media screen{body{background:#888}.sheet{background:#fff;width:297mm;min-height:210mm;margin:10mm auto;padding:7mm 8mm;box-shadow:0 2px 12px #0005}}</style></head><body><div class=sheet>
 <h1>แบบบันทึกอุณหภูมิ ประจำเดือน <u>${TH[m-1]}</u></h1><p class=sub>หน่วยงาน / ห้อง: <span>${esc(c.n)}</span> &nbsp; พ.ศ. <span style="min-width:20mm">${y+543}</span> &nbsp; ช่วงที่กำหนด ${c.lo}–${c.hi} °C</p>
 <table><colgroup><col style="width:15mm">${"<col>".repeat(n*2)}</colgroup><thead><tr><th class=tl rowspan=2>อุณหภูมิ<br>(°C)</th>${hdr}</tr><tr>${sub}</tr></thead><tbody>${body}${valRow}${nmRow("ผู้บันทึก","r")}${nmRow("ผู้ตรวจสอบ","c")}</tbody></table>
-<div class=nt>${esc(notes)}</div></div>${A.PJS}</body></html>`},$("#tpmsg"))};
+<div class=nt>${esc(notes)}</div></div>${A.PJS}</body></html>`},$("#tpmsg"),keep)};
+ $("#tpp").onclick=()=>out();$("#tps").onclick=()=>out(true);
  render();
 }};
 })();
