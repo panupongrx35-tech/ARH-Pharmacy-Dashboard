@@ -1,14 +1,14 @@
 /* บัญชียา รพ.อรัญประเทศ ปีงบ 69 — โหลดเมื่อเปิดแท็บเท่านั้น */
 (function(){
 const CSS=`.fmbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.fmbar input[type=search]{flex:1 1 260px;min-height:44px}.fmbar select{min-height:44px;max-width:260px}
-.fmn{color:var(--mute);font-size:14px}.fml{display:flex;flex-direction:column;gap:8px}
+.fmn{color:var(--mute);font-size:16px}.fml{display:flex;flex-direction:column;gap:8px}
 .fmi{background:var(--card);border:1px solid var(--line);border-radius:14px}.fmi>button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 14px;cursor:pointer;min-height:44px}
-.fmi>button:focus-visible{outline:2px solid var(--brand2);border-radius:14px}.fmi b{font-size:17px}.fmi .sy{color:var(--mute);font-size:14px}.fmi .pr{font-size:14px;color:var(--ink);margin-top:2px}
-.fmt{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px;background:var(--soft);color:var(--brand2)}
+.fmi>button:focus-visible{outline:2px solid var(--brand2);border-radius:14px}.fmi b{font-size:20px}.fmi .sy{color:var(--mute);font-size:16px}.fmi .pr{font-weight:600;font-size:16px;color:var(--ink);margin-top:2px}
+.fmt{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:2px;background:var(--soft);color:var(--brand2)}
 .fmt.ned{background:light-dark(#fff1d6,#3a2a0c);color:light-dark(#92400e,#fcd34d)}.fmt.ex{background:light-dark(#fde8e8,#3a1418);color:light-dark(#9b1c1c,#fca5a5)}.fmt.c{background:light-dark(#e0f2fe,#0c2a3a);color:light-dark(#075985,#7dd3fc)}
-.fmd{padding:0 14px 12px;font-size:15px}.fmd table{width:100%;border-collapse:collapse;margin:4px 0 8px}.fmd th,.fmd td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.fmd th{color:var(--mute);font-weight:600;font-size:13px}
-.fmc{white-space:pre-wrap;background:var(--warn);border-radius:10px;padding:8px 12px;margin:0}.fmg{color:var(--mute);font-size:13px;margin:0 0 6px}.fmmore{margin:10px auto;display:block}
-.fmlg{font-size:13px;color:var(--mute);margin:8px 0 0}`;
+.fmd{padding:0 14px 12px;font-size:18px}.fmd table{width:100%;border-collapse:collapse;margin:4px 0 8px}.fmd th,.fmd td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.fmd th{color:var(--mute);font-weight:600;font-size:16px}
+.fmc{white-space:pre-wrap;background:var(--warn);border-radius:10px;padding:8px 12px;margin:0}.fmg{color:var(--mute);font-size:16px;margin:0 0 6px}.fmmore{margin:10px auto;display:block}
+.fmlg{font-size:16px;color:var(--mute);margin:8px 0 0}`;
 const ACC={b:"บัญชียาพื้นฐาน",s:"บัญชียาทางเลือก",ex:"บัญชียาเฉพาะโรค",ED:"ยาในบัญชียาหลักฯ (ED)",NED:"นอกบัญชียาหลักฯ (NED)",R2:"R2 (เฉพาะโรค/ราคาสูง)"};
 const accKey=a=>{a=String(a||"").trim();const l=a.toLowerCase();return l==="b"?"b":l==="s"?"s":l==="ex"?"ex":a==="NED"?"NED":a==="ED"?"ED":a==="R2"?"R2":a};
 function tag(p,esc){const a=accKey(p[2]),c=p[3];if(!a&&!c)return"";const cls=a==="NED"?"ned":(a==="ex"||a==="R2")?"ex":"";return`<span class="fmt ${cls}">${esc([a,c].filter(Boolean).join(" · "))}</span>`}
