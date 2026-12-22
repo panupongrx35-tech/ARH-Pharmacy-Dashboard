@@ -82,7 +82,7 @@ window.ARHF=window.ARHF||{};window.ARHF.tp={mount(el,A){
 table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:.6pt solid #1e293b;padding:0;text-align:center;height:5.6mm;font-size:8.5pt}thead th{background:#eef1f6;font-size:9pt}th.tl{width:15mm;background:#eef1f6;font-size:9pt;text-align:center}
 tr.bd td{background:#fdecec}tr.et td,tr.et th{border-top:1.6pt solid #d32f2f!important}tr.eb td,tr.eb th{border-bottom:1.6pt solid #d32f2f!important}b{font-size:8pt;color:#111}b.o,td.o{color:#d32f2f;font-weight:700}tr.vr td{font-size:6.5pt;height:5mm}tr.nr td{height:6mm;font-size:7pt}
 .nt{border-left:3pt solid #1e293b;background:#f6f8fb;margin-top:4mm;padding:2mm 4mm;font-size:10pt;white-space:pre-wrap;line-height:1.25}
-@media screen{body{background:#888}.sheet{background:#fff;width:297mm;min-height:210mm;margin:10mm auto;padding:7mm 8mm;box-shadow:0 2px 12px #0005}}</style></head><body><div class=sheet>
+@media screen{body{background:#888}.sheet{background:#fff;width:297mm;min-height:210mm;margin:10mm auto;padding:7mm 8mm;box-shadow:0 2px 12px #0005}}</style></head><body><div class=sheet>${A.printLogo(13)}
 <h1>แบบบันทึกอุณหภูมิ ประจำเดือน <u>${TH[m-1]}</u></h1><p class=sub>หน่วยงาน / ห้อง: <span>${esc(c.n)}</span> &nbsp; พ.ศ. <span style="min-width:20mm">${y+543}</span> &nbsp; ช่วงที่กำหนด ${c.lo}–${c.hi} °C</p>
 <table><colgroup><col style="width:15mm">${"<col>".repeat(n*2)}</colgroup><thead><tr><th class=tl rowspan=2>อุณหภูมิ<br>(°C)</th>${hdr}</tr><tr>${sub}</tr></thead><tbody>${body}${valRow}${nmRow("ผู้บันทึก","r")}${nmRow("ผู้ตรวจสอบ","c")}</tbody></table>
 <div class=nt>${esc(notes)}</div></div>${A.PJS}</body></html>`},$("#tpmsg"),keep)};

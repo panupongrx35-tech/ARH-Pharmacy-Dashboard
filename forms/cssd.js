@@ -34,7 +34,7 @@ window.ARHF=window.ARHF||{};window.ARHF.cs={mount(el,A){
 @page{size:A4 portrait;margin:15mm 16mm}body{font-size:16pt;line-height:1.25}h1{font-size:22pt;text-align:center;margin:0}h2{font-size:18pt;text-align:center;margin:0}.dp{text-align:center;margin:0 0 6px}hr{border:0;border-top:1px solid #000;margin:8px 0 12px}
 .dt{text-align:right;margin:0 0 12px}.dt span{display:inline-block;min-width:22mm;border-bottom:1px dotted #000;text-align:center}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;padding:0 8px;height:12mm;vertical-align:middle}th{background:#eef1f6;height:11mm}.c{text-align:center}
 .sigs{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:16mm;text-align:center}.sg div{margin:2px 0}
-@media screen{body{background:#888}.sheet{background:#fff;width:210mm;min-height:297mm;margin:10mm auto;padding:15mm 16mm;box-shadow:0 2px 12px #0005}}</style></head><body><div class=sheet>
+@media screen{body{background:#888}.sheet{background:#fff;width:210mm;min-height:297mm;margin:10mm auto;padding:15mm 16mm;box-shadow:0 2px 12px #0005}}</style></head><body><div class=sheet>${A.printLogo(18)}
 <h1>รายการเบิก – จ่ายเครื่องมือ</h1><h2>หน่วยจ่ายกลาง โรงพยาบาลอรัญประเทศ</h2><p class=dp>${esc(d.dept)}</p><hr>
 <p class=dt>วันที่ <span>${day}</span> เดือน <span style="min-width:34mm">${mon}</span> พ.ศ. <span>${yr}</span></p>
 <table><colgroup><col style="width:12%"><col style="width:46%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><thead><tr><th>ลำดับ</th><th>รายการ</th><th>ส่ง</th><th>เบิก</th><th>จ่าย</th></tr></thead><tbody>${tr}</tbody></table>

@@ -44,7 +44,7 @@ window.ARHF=window.ARHF||{};window.ARHF.pl={mount(el,A){
   const [y,m]=S.ym.split("-");const TH=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
   const uq=(r,k)=>[...new Set(r.c.filter(Boolean).map(e=>e[k]).filter(Boolean))].map(esc).join(", ");
   const cell=e=>e?`<td class=s><div class=lb><b>${esc(e.lot)}</b><div>บรรจุ ${th(e.d)}</div><div>หมด ${th(e.exp)}</div></div></td><td class=q>${esc(e.q)}</td>`:`<td class=s><div class="lb e"></div></td><td class=q></td>`;
-  const pg=(P,pi)=>`<div class=sheet><div class=hd><h1>บันทึกการผลิตและส่งมอบยาเตรียม</h1><div><span>งานผลิตยา กลุ่มงานเภสัชกรรม โรงพยาบาลอรัญประเทศ</span><span>${blank?"เดือน ............................ พ.ศ. ..........":`เดือน ${TH[+m-1]} พ.ศ. ${+y+543}`}</span></div><span class=pn>แผ่นที่ ${pi+1}/${pages.length}</span></div>
+  const pg=(P,pi)=>`<div class=sheet>${A.printLogo(11.5)}<div class=hd><h1>บันทึกการผลิตและส่งมอบยาเตรียม</h1><div><span>งานผลิตยา กลุ่มงานเภสัชกรรม โรงพยาบาลอรัญประเทศ</span><span>${blank?"เดือน ............................ พ.ศ. ..........":`เดือน ${TH[+m-1]} พ.ศ. ${+y+543}`}</span></div><span class=pn>แผ่นที่ ${pi+1}/${pages.length}</span></div>
   <table><colgroup><col style="width:15mm">${P.c.map(()=>`<col style="width:${g.sw}mm"><col style="width:${g.qw}mm">`).join("")}<col style="width:18mm"><col style="width:18mm"></colgroup>
   <thead><tr><th rowspan=2>วันที่</th>${P.c.map(p=>`<th colspan=2 class=dn>${p?`${esc(p.n)} <small>${esc(p.s||"")}</small>`:""}</th>`).join("")}<th rowspan=2>ลงชื่อ<br>ผู้เตรียม</th><th rowspan=2>ลงชื่อ<br>ผู้รับ</th></tr>
   <tr>${P.c.map(()=>`<th class=sb>ติดสติกเกอร์ / Lot</th><th class=sb>จน.</th>`).join("")}</tr></thead>
