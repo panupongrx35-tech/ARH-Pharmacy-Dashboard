@@ -238,13 +238,15 @@ main{padding-top:14px}section{padding:10px 24px 24px;margin:-10px -24px -24px}h2
 .kpi strong{font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);opacity:1}
 .kpi:hover{background:var(--card)}.kpi:focus-visible{outline-color:var(--acc)}
 /* overview */
-.ovh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.ovh h2{margin:0}
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.ovh{flex-wrap:wrap}.ovh h2{margin:0;white-space:nowrap}.btn[hidden]{display:none}
 .demo{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--brand2);cursor:pointer}
+.ovb{display:flex;flex-wrap:wrap;gap:8px;justify-content:end}.syb{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}.syb.ok{background:var(--card);color:var(--good);border-color:var(--line)}.syb.bad{background:var(--card);color:var(--acc);border-color:var(--acc)}
+dialog{border:0;border-radius:var(--r);padding:24px;width:min(480px,calc(100% - 32px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(20,5,30,.45)}dialog::backdrop{background:rgba(30,12,42,.55)}dialog p{margin:0 0 8px}.syr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .demo[aria-pressed=true]{background:var(--brand);color:#fff}
 .demob{margin:0 0 12px!important;max-width:none!important;opacity:1!important;padding:10px 16px;border-radius:14px;background:var(--warn);font-size:15px}
 .ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;outline-offset:6px}
 .oc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;display:flex;flex-direction:column;gap:10px;grid-column:span 4}
-.oc.a{grid-column:span 5}.oc.b{grid-column:span 3}.oc.d{grid-column:span 5}.oc.e{grid-column:span 7}
+.oc.a{grid-column:span 5}.oc.b{grid-column:span 3}.oc.c{grid-column:span 3}.oc.e{grid-column:span 5}
 .oc header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}.oc h3{margin:0;font-size:19px;line-height:1.2}
 .oc header small,.oc .sub{color:var(--mute);font-size:14px;margin:0}
 .oc .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -275,8 +277,8 @@ main{padding-top:14px}section{padding:10px 24px 24px;margin:-10px -24px -24px}h2
 button,.kpi,.cat li a,nav a,.subnav a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .top .wrap{flex-wrap:nowrap}.status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.top .wrap>div:nth-child(2){flex:none}
 /* iPad */
-@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.oc,.oc.b{grid-column:span 6}.oc.a,.oc.d,.oc.e{grid-column:span 12}.oc.d{order:3}.oc.e{order:4}.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:761px) and (max-width:1100px){.oc.d .hb{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px}.grid2>form.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}#sf2{grid-template-rows:auto auto auto auto;grid-auto-flow:column}#v-saline .grid2{grid-template-areas:"f" "b" "r";grid-template-rows:none}.bagw{grid-template-columns:120px minmax(0,1fr)}.grid2>form.panel label{margin:4px 0}.grid2>form.panel .row,.grid2>form.panel .saved{grid-column:1/-1}#af{grid-auto-flow:row}nav a{padding-inline:14px}}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.oc,.oc.b{grid-column:span 6}.oc.c{grid-column:span 6}.oc.a,.oc.e{grid-column:span 12}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:1100px){.grid2>form.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}#sf2{grid-template-rows:auto auto auto auto;grid-auto-flow:column}#v-saline .grid2{grid-template-areas:"f" "b" "r";grid-template-rows:none}.bagw{grid-template-columns:120px minmax(0,1fr)}.grid2>form.panel label{margin:4px 0}.grid2>form.panel .row,.grid2>form.panel .saved{grid-column:1/-1}#af{grid-auto-flow:row}nav a{padding-inline:14px}}
 /* phone */
 @media(max-width:760px){section{padding-inline:16px;margin-inline:-16px}
  .wrap{padding-inline:16px}.top .wrap{flex-wrap:nowrap;gap:8px;padding-block:9px}.mark{width:40px;height:40px}.top b{font-size:clamp(14px,4.1vw,17px)}.top small{font-size:13px;display:block;line-height:1.2}.clk,.inst{display:none}.thm button{padding:4px 11px;min-height:40px}.thm button[aria-pressed=false]{display:none}.thm button[aria-pressed=true]{background:none;color:#fff;font-weight:600}.top b,.top small{line-height:1.5!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .wrap>div:nth-child(2){flex:1 1 0}.thm{margin-inline-start:0}.status{display:none}
@@ -319,6 +321,7 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 [data-motion=on] .bagw .lq{transition:transform .8s var(--ez),translate .8s var(--ez)}
 [data-motion=on] .chg{animation:chg .7s ease-out}
 [data-motion=on] .pop svg{animation:pop .45s var(--ez)}
+[data-motion=on] dialog[open]{animation:up .4s var(--ez)}
 [data-motion=on] :is(.btn,.demo,.seg button,.sg2 button,.subnav a,.star,.mo){transition:transform .15s,background-color .2s,color .2s}
 [data-motion=on] :is(.btn,.demo,.kpi,.sopc,.seg button,.subnav a,.star,.mo):active{transform:scale(.95)}
 [data-motion=on] .talert:not([hidden]){animation:up .5s var(--ez)}
@@ -386,10 +389,17 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
     <g class="fl f2"><path d="M330 40v14M323 47h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>
   </svg></div>
   <div class="kpis" id="kpis"></div>
-  <div class="ovh"><h2>ภาพรวมวันนี้</h2><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></div>
+  <div class="ovh"><h2>ภาพรวมวันนี้</h2><span class="ovb"><button type="button" class="syb" id="syb"></button><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></span></div>
+  <p class="demob" id="sydup" hidden></p>
   <p class="demob" id="demob" hidden>ตัวเลขในกราฟการผลิต ยาใกล้หมดอายุ และอุณหภูมิเป็น<b>ข้อมูลตัวอย่าง</b> ไม่ใช่ข้อมูลจริง และไม่ถูกบันทึก</p>
   <div class="ov" id="ov" tabindex="0" role="region" aria-label="ภาพรวมวันนี้"></div>
 </div></div>
+<dialog id="sydlg" aria-labelledby="syh"><form id="syf"><h2 id="syh">เชื่อมข้อมูลทุกเครื่อง</h2>
+ <p>บันทึกการผลิตยาและอุณหภูมิจะรวมอยู่ใน Google Sheet กลาง ทุกเครื่องที่ใส่ลิงก์และรหัสเดียวกันเห็นข้อมูลชุดเดียวกัน</p>
+ <label for="syurl">ลิงก์ Web app</label><input id="syurl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+ <label for="sykey">รหัสเชื่อมต่อ</label><input id="sykey" type="password" autocomplete="off">
+ <p class="saved" id="symsg" aria-live="polite"></p>
+ <div class="syr"><button class="btn">เชื่อมและซิงก์</button><button type="button" class="btn ghost" id="syx">ปิด</button><button type="button" class="btn ghost" id="syoff" hidden>เลิกเชื่อมเครื่องนี้</button></div></form></dialog>
 
 <main><div class="wrap">
 <a class="talert" id="talert" href="#docs/tp" hidden></a>
@@ -503,7 +513,7 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
   <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
 </div></main>
-<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกทุกหน้าจำไว้ในเครื่องนี้เท่านั้น<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
+<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิตและอุณหภูมิรวมกับเครื่องอื่นเมื่อเชื่อมข้อมูลทุกเครื่อง<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -957,7 +967,7 @@ const GT={"5 Infections":"ยาต้านการติดเชื้อ","
 function cGrp(){const d=OV.fm;if(!d)return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3></header><p class="dload">กำลังโหลด…</p>`;const n={};for(const r of d)n[r[0]]=(n[r[0]]||0)+1;const R=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8);
  return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3><small>จากบัญชียา ปีงบ 69</small></header>${hb(R.map(([k,v])=>[GT[k]||k.replace(/^\d+\s/,""),v,"#9333ea"]),R[0][1])}`}
 const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.add("in");x.target.querySelectorAll("[data-n]").forEach(countUp)}},{threshold:.25});
-const CARD={a:E=>cProd(E),b:()=>cTemp(),c:()=>cAcc(),d:E=>cExp(E),e:()=>cGrp()};
+const CARD={a:E=>cProd(E),b:()=>cTemp(),f:()=>cChemo(),d:E=>cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=b.dataset.m;renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
@@ -987,6 +997,52 @@ const pick=m=>{bagSel=m.dataset.n;bag()};$("sres").addEventListener("click",e=>{
 // scene: pause off screen, light parallax with a mouse
 new IntersectionObserver(([x])=>root.classList.toggle("idle",!x.isIntersecting)).observe($("scene"));
 if(matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;document.querySelector(".hcard").addEventListener("pointermove",e=>{if(raf||!motionOn())return;raf=requestAnimationFrame(()=>{raf=0;const r=e.target.closest(".hcard")?.getBoundingClientRect();if(!r)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;for(const g of $("scene").querySelectorAll("[data-p]"))g.style.transform=`translate(${(-x*g.dataset.p).toFixed(1)}px,${(-y*g.dataset.p).toFixed(1)}px)`})})}
+// ---- monthly chemo count + shared data between devices ----
+// Counts only: read from column A (dates and running numbers) of the Chemo Prep Record sheet.
+const CHEMO_SHEET="1uWigehdZoyKLjcs2QCHzeeglZP144Kb988THaj9SLVc",CHEMO0={n:{"2026-07":34,"2026-08":94,"2026-09":76,"2026-10":86,"2026-11":85,"2026-12":44},last:"2026-12-21"};
+let chemo=ST.chemo&&ST.chemo.last>=CHEMO0.last?ST.chemo:CHEMO0;
+function setChemo(c){if(!c||!c.n||!/^\d{4}-\d\d-\d\d$/.test(c.last||""))return;const n={};for(const [k,v] of Object.entries(c.n))if(/^\d{4}-\d\d$/.test(k)&&Number.isFinite(+v))n[k]=+v;if(!Object.keys(n).length)return;chemo=ST.chemo={n,last:c.last};save();if($("ov").children.length)renderOv(["f"])}
+function chemoCount(rows){let ym="",last="";const n={};for(const r of rows){const s=String((r&&r[0])||"").trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){ym=(+m[3]>2400?m[3]-543:+m[3])+"-"+pad(+m[2]);last=ym+"-"+pad(+m[1])}else if(ym&&/^\d+$/.test(s))n[ym]=(n[ym]||0)+1}return{n,last}}
+function cChemo(){const now=new Date(),B=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);B.push([d.toLocaleDateString("th-TH",{month:"short"}),chemo.n[isoD(d).slice(0,7)]||0])}const mx=Math.max(1,...B.map(b=>b[1])),cur=B[5][1];
+ return`<header><h3>เคมีบำบัดต่อเดือน</h3><small>ข้อมูลถึง ${esc(new Date(chemo.last+"T00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}))}</small></header><div><span class="num" data-n="${cur}">${f(cur,0)}</span> รายการเตรียมเดือนนี้</div>
+ <div class="bars">${B.map((b,i)=>`<div class="${i===5?"now":""}" style="--i:${i};--h:${Math.max(b[1]?3:0,b[1]/mx*100)}%"><b>${f(b[1],0)}</b><u><i></i></u><span>${esc(b[0])}</span></div>`).join("")}</div>
+ <p class="sub">นับจาก Chemo Prep Record ซึ่งเริ่มบันทึก 9 ก.ค. 69</p>`}
+(async()=>{let m=null;try{m=await claude.use("mcp")}catch{}if(!m)return;try{m.watchTool("Google Sheets","get_values",{spreadsheetId:CHEMO_SHEET,range:"'Chemo Prep Record'!A1:A5000"},ev=>{if(ev.type!=="data")return;const c=parse(ev.result&&ev.result.payload);if(c&&Array.isArray(c.values))setChemo(chemoCount(c.values))},{refetchInterval:600000})}catch{}})();
+// Shared store = the hospital's own Google Sheet behind an Apps Script web app (gas/Code.gs).
+const SY=ST.sync=ST.sync||{},GAS=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/,inClaude=/claude/.test(location.hostname);SY.ids=SY.ids||[];SY.t=SY.t||{};
+let syBusy=false,syT=0,syFail="";
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
+function flatTemp(){const o={},T=ST.temp||{};for(const [k,src] of [["v",T.v],["who",T.who]])for(const [lm,m] of Object.entries(src||{}))for(const [s,x] of Object.entries(m||{}))if(String(x).trim())o[`${k}|${lm}|${s}`]=String(x).trim();return o}
+function syncDiff(){const L=((ST.plog||{}).e)||[];for(const e of L)if(!e.id)e.id=uid();const known=new Set(SY.ids),here=new Set(L.map(e=>e.id)),now=flatTemp(),temp={};
+ for(const k in now)if(SY.t[k]!==now[k])temp[k]=now[k];for(const k in SY.t)if(!(k in now)&&SY.t[k])temp[k]="";
+ return{add:L.filter(e=>!known.has(e.id)),del:SY.ids.filter(i=>!here.has(i)),temp}}
+function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot)n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
+function syncUI(){const b=$("syb"),dup=dupLots();b.className="syb"+(syFail?" bad":SY.url?" ok":"");b.textContent=syBusy?"กำลังซิงก์…":syFail?"ซิงก์ไม่สำเร็จ":SY.url?`ซิงก์แล้ว ${SY.at?new Date(SY.at).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}):""}`:"เชื่อมข้อมูลทุกเครื่อง";
+ $("sydup").hidden=!dup.length;$("sydup").textContent=dup.length?`พบเลข Lot ซ้ำ: ${dup.slice(0,4).join(", ")}${dup.length>4?" …":""} โปรดตรวจในบันทึกการผลิต`:"";$("syoff").hidden=!SY.url;
+ $("symsg").textContent=syFail||(inClaude?"หน้าใน Claude เชื่อมไม่ได้ ใช้ปุ่มนี้ในเว็บแอปแทน":"")}
+const SYERR={bad_key:"รหัสเชื่อมต่อไม่ถูกต้อง",busy:"ระบบกลางกำลังทำงาน จะลองใหม่เอง",net:"ติดต่อข้อมูลกลางไม่ได้ ข้อมูลยังอยู่ในเครื่องนี้ จะลองใหม่เอง"};
+async function syncNow(){if(syBusy||!SY.url||!GAS.test(SY.url))return;if(!navigator.onLine){syFail=SYERR.net;syncUI();return}
+ syBusy=true;syncUI();const url=SY.url,D=syncDiff(),now=new Date(),since=isoD(new Date(now.getFullYear(),now.getMonth()-12,1)).slice(0,7);save();
+ try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:SY.key,since,...D}),signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined});const o=await r.json();
+  if(SY.url!==url)return;if(!o.ok||!Array.isArray(o.log)||!o.temp)throw new Error(o.error||"server");
+  // entries typed or removed on this device while the request was running stay as they are
+  const P=ST.plog=ST.plog||{},cur=P.e||[],sent=new Set([...D.add.map(e=>e.id),...SY.ids]),curIds=new Set(cur.map(e=>e.id)),gone=new Set([...sent].filter(i=>!curIds.has(i)));
+  const next=[...o.log.filter(e=>!gone.has(e.id)),...cur.filter(e=>!e.id||!sent.has(e.id))],changed=JSON.stringify(next)!==JSON.stringify(cur);P.e=next;SY.ids=o.log.map(e=>e.id);
+  const T=ST.temp=ST.temp||{};T.v=T.v||{};T.who=T.who||{};const mine=flatTemp(),before={...SY.t,...D.temp};let tc=false;
+  for(const [k,x] of Object.entries(o.temp)){const [kind,loc,ym,slot]=k.split("|");if(!["v","who"].includes(kind)||!["fridge","room"].includes(loc)||!/^\d{4}-\d\d$/.test(ym)||!/^\d{1,2}[aprc]$/.test(slot||""))continue;if((mine[k]||"")!==(before[k]||""))continue;if((mine[k]||"")===x)continue;const m=T[kind][loc+"|"+ym]=T[kind][loc+"|"+ym]||{};x?m[slot]=x:delete m[slot];tc=true}
+  SY.t={...before,...o.temp};for(const k in SY.t)if(!SY.t[k])delete SY.t[k];
+  SY.at=Date.now();syFail="";if(o.chemo)setChemo(o.chemo);save();refreshAlerts();if(changed||tc){renderOv(["a","b","d"]);redrawForms()}
+ }catch(e){syFail=SYERR[e.message]||SYERR.net}finally{syBusy=false;syncUI()}}
+// repaint an open form from the stored data, unless someone is typing in it
+function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
+const syncSoon=e=>{if(!SY.url||(e&&!e.target.closest?.("#dbody")))return;clearTimeout(syT);syT=setTimeout(()=>{const d=syncDiff();if(d.add.length||d.del.length||Object.keys(d.temp).length)syncNow()},4000)};
+addEventListener("input",syncSoon);addEventListener("click",syncSoon);addEventListener("online",()=>syncNow());document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()});setInterval(()=>{if(!document.hidden)syncNow()},120000);
+$("syb").addEventListener("click",()=>{$("syurl").value=SY.url||"";$("sykey").value=SY.key||"";syncUI();$("sydlg").showModal()});
+$("syx").addEventListener("click",()=>$("sydlg").close());
+$("syf").addEventListener("submit",async e=>{e.preventDefault();const u=$("syurl").value.trim(),k=$("sykey").value.trim();if(!GAS.test(u)){$("symsg").textContent="ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec";return}
+ if(u!==SY.url){SY.ids=[];SY.t={}}SY.url=u;SY.key=k;save();await syncNow();if(!syFail)$("sydlg").close()});
+$("syoff").addEventListener("click",()=>{delete SY.url;delete SY.key;SY.ids=[];SY.t={};syFail="";save();syncUI();$("sydlg").close()});
+syncUI();syncNow();
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 
 // Live data from the viewer's Google Sheets connector, when available

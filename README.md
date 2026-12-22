@@ -16,4 +16,10 @@
 - `forms/*.js`, `data/formulary.json` ส่วนเอกสาร/แบบฟอร์ม (โหลดเมื่อเปิดแท็บ)
 - `docs/` เอกสาร PDF, `vendor/` pdf.js 3.11.174
 
+## เชื่อมข้อมูลทุกเครื่อง (ครั้งเดียว)
+1. เปิด https://script.google.com › โปรเจกต์ใหม่ › วางโค้ดจาก `gas/Code.gs` แล้วบันทึก
+2. เลือกฟังก์ชัน `setup` › Run › อนุญาตสิทธิ์ แล้วจดรหัสเชื่อมต่อจาก Execution log
+3. Deploy › New deployment › Web app › Execute as: Me, Who has access: Anyone › คัดลอกลิงก์ที่ลงท้ายด้วย `/exec`
+4. ในเว็บแอปแต่ละเครื่อง กด *เชื่อมข้อมูลทุกเครื่อง* แล้วใส่ลิงก์และรหัส (อย่าใส่รหัสใน repo นี้)
+
 © 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.
