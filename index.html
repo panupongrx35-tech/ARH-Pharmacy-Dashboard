@@ -207,6 +207,138 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .dtab{margin:4px 0 14px}.dbody{min-height:120px}.dload{padding:28px;text-align:center;color:var(--mute);font-size:17px}
 .subnav{margin:0 0 20px;padding-top:4px}.subnav a{display:inline-flex;align-items:center;text-decoration:none;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}.subnav a[aria-current=page]{background:var(--brand);color:#fff;border-color:var(--brand)}.subnav[hidden]{display:none}
 .hero[hidden]{display:none}#dtab{display:none!important}
+/* ===== motion layer: layout for PC / iPad / phone + animation ===== */
+:root{--r:22px;--sh:0 1px 2px light-dark(rgba(60,30,80,.05),transparent),0 10px 30px light-dark(rgba(99,57,116,.09),rgba(0,0,0,.28));--good:light-dark(#0f766e,#5eead4);--ez:cubic-bezier(.22,1,.36,1);--track:light-dark(#ece5f1,#342a3e)}
+html{scroll-padding-top:84px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 100% 0,light-dark(#fbdcea,#3a1a33),transparent),radial-gradient(55% 50% at 0 30%,light-dark(#e5d6f3,#2a1c3b),transparent),radial-gradient(50% 40% at 80% 100%,light-dark(#e3e0fb,#221f3d),transparent)}
+.wrap{max-width:1320px}
+.top{padding-top:env(safe-area-inset-top,0px)}
+.clk{font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.clk::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80}
+.mo{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:none;color:#fff;cursor:pointer;display:grid;place-items:center}
+.mo[aria-pressed=false]{opacity:.65}.mo[aria-pressed=false] .on,.mo[aria-pressed=true] .off{display:none}
+.top button:focus-visible{outline-color:#fff}
+/* nav: floating pill, phone = bottom tab bar */
+nav{background:none;border:0;top:0;padding:12px 0;pointer-events:none}
+nav .wrap{pointer-events:auto;position:relative;width:fit-content;max-width:calc(100% - 32px);padding:6px;gap:2px;background:var(--card);border-radius:999px;box-shadow:var(--sh);scrollbar-width:none}
+nav .wrap::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:var(--w,0);transform:translateX(var(--x,0));background:var(--brand);border-radius:999px}
+nav a{position:relative;border:0;border-radius:999px;padding:10px 20px;min-height:44px}
+nav a[aria-current=page]{color:#fff}nav a .s{display:none}
+.subnav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-block:4px}.subnav a{flex:none}
+main{padding-top:14px}section{padding:10px 24px 24px;margin:-10px -24px -24px}h2{line-height:1.3}
+/* hero */
+.hero{background:none;color:inherit;padding:6px 0 0;overflow:visible}.hero::before{content:none}
+.hcard{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,#4a2659,#633974 45%,#7d3f86);color:#fff;border-radius:28px;padding:clamp(22px,3.2vw,44px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;box-shadow:0 18px 44px rgba(99,57,116,.28)}
+.hcard h1{color:#fff}.scene{width:100%;max-height:270px;display:block}
+.sweep{position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.13) 50%,transparent 60%);transform:translateX(-100%)}
+/* kpi */
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px;margin-top:16px}
+.kpi,.kpi.on{background:var(--card);color:var(--ink);border:0;border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.kpi svg.i,.kpi.on svg.i{background:var(--soft);color:var(--brand2);width:24px;height:24px}
+.kpi strong{font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);opacity:1}
+.kpi:hover{background:var(--card)}.kpi:focus-visible{outline-color:var(--acc)}
+/* overview */
+.ovh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}.ovh h2{margin:0}
+.demo{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--brand2);cursor:pointer}
+.demo[aria-pressed=true]{background:var(--brand);color:#fff}
+.demob{margin:0 0 12px!important;max-width:none!important;opacity:1!important;padding:10px 16px;border-radius:14px;background:var(--warn);font-size:15px}
+.ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;outline-offset:6px}
+.oc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;display:flex;flex-direction:column;gap:10px;grid-column:span 4}
+.oc.a{grid-column:span 5}.oc.b{grid-column:span 3}.oc.d{grid-column:span 5}.oc.e{grid-column:span 7}
+.oc header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}.oc h3{margin:0;font-size:19px;line-height:1.2}
+.oc header small,.oc .sub{color:var(--mute);font-size:14px;margin:0}
+.oc .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.oc a.lk{margin-top:auto;align-self:start;color:var(--brand2);font-weight:700;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.sg2{display:flex;background:var(--bg);border-radius:999px;padding:3px}.sg2 button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--mute);border-radius:999px;padding:4px 14px;min-height:38px;cursor:pointer}.sg2 button[aria-pressed=true]{background:var(--brand);color:#fff}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(6px,1.2vw,14px);min-height:190px;flex:1;align-items:end}
+.bars div{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;text-align:center;font-size:14px;color:var(--mute);gap:4px}
+.bars b{color:var(--ink);font-variant-numeric:tabular-nums;align-self:end}.bars u{display:flex;align-items:end;text-decoration:none}
+.bars i{display:block;width:100%;min-height:4px;height:var(--h);border-radius:10px 10px 6px 6px;background:light-dark(#d9c4ea,#5b4570);transform-origin:bottom}
+.bars .now i,.stripe{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 8px,transparent 8px 16px);background-color:#b0277a;background-size:22.63px 22.63px}
+.bars .now span{color:var(--ink);font-weight:700}.bars.none i{height:var(--h);background:var(--track)}
+.gauge{width:100%;max-width:270px;margin:0 auto;display:block}.gauge line{stroke:var(--track);stroke-width:7;stroke-linecap:round}.gauge line.f{stroke:var(--c)}
+.gauge text{fill:var(--ink);text-anchor:middle;font-weight:800;font-size:36px}.gauge text.s{fill:var(--mute);font-weight:400;font-size:15px}
+.pillrow{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:9px 14px;font-size:15px}.pillrow b{color:var(--good)}.pillrow.bad b{color:var(--acc)}
+.hb{display:grid;gap:11px;margin:0;padding:0;list-style:none}.hb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:15px;line-height:1.3}.hb b{font-variant-numeric:tabular-nums}
+.hb u{grid-column:1/-1;height:9px;border-radius:9px;background:var(--track);overflow:hidden}.hb i{display:block;height:100%;width:var(--h);border-radius:9px;background:var(--c,var(--brand2));transform-origin:left}
+.hb small{color:var(--mute);font-size:14px}
+.oc.e .hb{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px;flex:1;align-content:space-evenly}
+/* cards & tools */
+.cat,.panel,.dl{border-color:transparent;border-radius:var(--r);box-shadow:var(--sh)}
+.cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+#v-saline .grid2{grid-template-areas:"f r" "b r";grid-template-rows:auto 1fr}#v-saline #sf2{grid-area:f}#sres{grid-area:r}#sbag{grid-area:b}
+.mix[role=button]{cursor:pointer;border-radius:12px}.mix.sel{box-shadow:inset 0 0 0 2px var(--brand2);padding-inline:10px}
+.bagw{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:18px;align-items:center}.bagw svg{width:100%;display:block}
+.bagw .lq{transform-box:fill-box;transform-origin:bottom}.bagw dl{margin:0;display:grid;gap:10px}.bagw dt{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:7px}.bagw dt::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}.bagw dd{margin:0;font-size:22px;font-weight:800;line-height:1.1}.bagw dd small{font-size:15px;font-weight:400}
+.bagh{margin:0 0 10px;font-size:18px;line-height:1.2}
+.dl .hd summary>b::after{content:none}
+button,.kpi,.cat li a,nav a,.subnav a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top .wrap{flex-wrap:nowrap}.status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.top .wrap>div:nth-child(2){flex:none}
+/* iPad */
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}.oc,.oc.b{grid-column:span 6}.oc.a,.oc.d,.oc.e{grid-column:span 12}.oc.d{order:3}.oc.e{order:4}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px) and (max-width:1100px){.oc.d .hb{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px}.grid2>form.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}#sf2{grid-template-rows:auto auto auto auto;grid-auto-flow:column}#v-saline .grid2{grid-template-areas:"f" "b" "r";grid-template-rows:none}.bagw{grid-template-columns:120px minmax(0,1fr)}.grid2>form.panel label{margin:4px 0}.grid2>form.panel .row,.grid2>form.panel .saved{grid-column:1/-1}#af{grid-auto-flow:row}nav a{padding-inline:14px}}
+/* phone */
+@media(max-width:760px){section{padding-inline:16px;margin-inline:-16px}
+ .wrap{padding-inline:16px}.top .wrap{flex-wrap:nowrap;gap:8px;padding-block:9px}.mark{width:40px;height:40px}.top b{font-size:clamp(14px,4.1vw,17px)}.top small{font-size:13px;display:block;line-height:1.2}.clk,.inst{display:none}.thm button{padding:4px 11px;min-height:40px}.thm button[aria-pressed=false]{display:none}.thm button[aria-pressed=true]{background:none;color:#fff;font-weight:600}.top b,.top small{line-height:1.5!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .wrap>div:nth-child(2){flex:1 1 0}.thm{margin-inline-start:0}.status{display:none}
+ nav{position:fixed;inset:auto 0 0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
+ nav .wrap{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(40,15,55,.28);padding:5px}
+ nav .wrap::before{top:5px;bottom:5px;border-radius:19px}nav a{flex-direction:column;justify-content:center;gap:1px;padding:6px 2px;font-size:13px;line-height:1.15;min-height:54px;white-space:nowrap}nav a svg.i{width:22px;height:22px}nav a .s{display:block}nav a .l{display:none}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}html{scroll-padding-top:12px}
+ body.kb nav{display:none}
+ .hero{padding-top:14px}.hcard{grid-template-columns:minmax(0,1fr);gap:6px;border-radius:24px;padding:20px}.hcard .scene{order:-1;max-height:150px}.hcard h1{font-size:32px}.hcard p{margin-bottom:12px}
+ .kpis{gap:10px}.kpi{grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px 6px;gap:2px}.kpi svg.i{grid-row:auto;width:22px;height:22px;padding:8px}.kpi strong{font-size:26px!important}
+ .ov{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 18px;gap:12px;scroll-padding-inline:16px;scrollbar-width:none}.oc{flex:0 0 min(86%,340px);scroll-snap-align:start;padding:16px}.oc.e .hb{grid-template-columns:minmax(0,1fr)}
+ #v-saline .grid2{grid-template-areas:"f" "r" "b";grid-template-rows:none}#sf2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;grid-auto-flow:column;gap:0 12px}#sf2 label{margin:6px 0 4px}#sf2 label:nth-of-type(odd){align-self:end}
+ .sopbar{position:static}
+}
+@media(max-height:480px) and (max-width:960px){.hcard .scene{max-height:170px}}
+.hero.sr .ovh,.hero.sr .ov,.hero.sr .kpis,.hero.sr .demob{display:none}
+/* ===== animation, only when motion is on ===== */
+[data-motion=off] section{animation:none!important}
+[data-motion=on]{scroll-behavior:smooth}
+[data-motion=on] .clk::before{animation:blink 2s infinite}
+[data-motion=on] nav .wrap.rd::before{transition:transform .45s var(--ez),width .45s var(--ez)}
+[data-motion=on] nav a{transition:color .25s}
+[data-motion=on] .sweep{animation:sweep 7s 1s ease-in-out infinite}
+[data-motion=on] .wave{animation:wave 5s linear infinite}[data-motion=on] .w2{animation-duration:8s;animation-direction:reverse}
+[data-motion=on] .drop{animation:drop 1.6s ease-in infinite}
+[data-motion=on] .flow{animation:flow 1.6s linear infinite}
+[data-motion=on] .vfill{transform-box:fill-box;transform-origin:bottom;animation:vfill 9s ease-in-out infinite}
+[data-motion=on] .fl{animation:fl 6s ease-in-out infinite}[data-motion=on] .f2{animation-duration:7.5s;animation-delay:-3s}[data-motion=on] .f3{animation-duration:5s;animation-delay:-1.5s}
+[data-motion=on] #scene g[data-p]{transition:transform .5s ease-out}
+html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
+[data-motion=on] .boot .hcard{animation:up .6s var(--ez) backwards}
+[data-motion=on] .boot .kpi{animation:up .55s calc(.12s + var(--i)*.05s) var(--ez) backwards}
+[data-motion=on] .boot .oc{animation:up .6s calc(.3s + var(--i)*.07s) var(--ez) backwards}
+[data-motion=on] section:not([hidden]){animation:page .38s var(--ez) backwards}
+[data-motion=on] .boot2 .cat{animation:up .5s calc(var(--i)*.06s) var(--ez) backwards}
+[data-motion=on] .oc .bars i{transition:transform .8s calc(var(--i)*.06s) var(--ez)}[data-motion=on] .oc:not(.in) .bars i{transform:scaleY(0)}
+[data-motion=on] .oc .hb i{transition:transform .9s calc(var(--i)*.07s) var(--ez)}[data-motion=on] .oc:not(.in) .hb i{transform:scaleX(0)}
+[data-motion=on] .gauge line{transition:stroke .2s calc(var(--i)*22ms)}[data-motion=on] .oc:not(.in) .gauge line.f{stroke:var(--track)}
+[data-motion=on] .oc.in .stripe,[data-motion=on] .oc.in .now i{animation:str 1.6s linear infinite}
+[data-motion=on] .bagw .lq{transition:transform .8s var(--ez),translate .8s var(--ez)}
+[data-motion=on] .chg{animation:chg .7s ease-out}
+[data-motion=on] .pop svg{animation:pop .45s var(--ez)}
+[data-motion=on] :is(.btn,.demo,.seg button,.sg2 button,.subnav a,.star,.mo){transition:transform .15s,background-color .2s,color .2s}
+[data-motion=on] :is(.btn,.demo,.kpi,.sopc,.seg button,.subnav a,.star,.mo):active{transform:scale(.95)}
+[data-motion=on] .talert:not([hidden]){animation:up .5s var(--ez)}
+[data-motion=on] .dload::after{content:"";display:block;width:140px;height:8px;margin:14px auto 0;border-radius:8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px) 0 0/22.63px 22.63px,var(--brand2);animation:str 1s linear infinite}
+@supports(interpolate-size:allow-keywords){[data-motion=on]{interpolate-size:allow-keywords}[data-motion=on] .dl details::details-content{height:0;overflow:clip;transition:height .3s var(--ez),content-visibility .3s allow-discrete}[data-motion=on] .dl details[open]::details-content{height:auto}}
+@media(hover:hover){[data-motion=on] .kpi{transition:transform .25s var(--ez)}[data-motion=on] .kpi:hover{transform:translateY(-4px)}[data-motion=on] .kpi svg.i{transition:transform .35s var(--ez)}[data-motion=on] .kpi:hover svg.i{transform:rotate(-8deg) scale(1.1)}[data-motion=on] .cat{transition:transform .3s var(--ez),box-shadow .3s}[data-motion=on] .cat:hover{transform:translateY(-3px)}}
+@media(hover:none){.kpi:hover{transform:none}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes page{from{opacity:0;transform:translateX(calc(var(--dir,0)*28px)) translateY(calc((1 - var(--dir,0)*var(--dir,0))*10px))}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes sweep{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
+@keyframes wave{to{transform:translateX(100px)}}
+@keyframes drop{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}85%{transform:translateY(16px);opacity:1}100%{transform:translateY(18px);opacity:0}}
+@keyframes flow{to{stroke-dashoffset:-52}}
+@keyframes vfill{0%,100%{transform:scaleY(.45)}60%,80%{transform:scaleY(1)}}
+@keyframes fl{50%{transform:translateY(-10px)}}
+@keyframes str{to{background-position:22.63px 0}}
+@keyframes chg{0%{background:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:8px}}
+@keyframes pop{0%{transform:scale(.4) rotate(-40deg)}60%{transform:scale(1.35)}}
 </style>
 </head>
 <body>
@@ -215,17 +347,49 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
   <div class="mark logo" role="img" aria-label="ตราโรงพยาบาลอรัญประเทศ"></div>
   <div><b>โรงพยาบาลอรัญประเทศ</b><small>กลุ่มงานเภสัชกรรม · งานผลิตยา</small></div>
   <div class="status" id="status">ข้อมูลจากชีต (สำเนา 16 ธ.ค. 2569 รอบ 2)</div><button type="button" class="inst" id="inst" hidden>ติดตั้งเป็นแอป</button>
+  <span class="clk" id="clk"></span><button type="button" class="mo" id="mo" aria-pressed="true"><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
   <div class="thm" id="thm" role="group" aria-label="ธีม"><button type="button" data-m="auto">อัตโนมัติ</button><button type="button" data-m="dark">มืด</button><button type="button" data-m="light">สว่าง</button></div>
 </div></header>
 <nav aria-label="หมวดหลัก"><div class="wrap" id="gnav"></div></nav>
 
-<div class="hero"><div class="wrap hgrid"><div>
+<div class="hero"><div class="wrap">
+<div class="hcard"><span class="sweep" aria-hidden="true"></span><div class="htext">
   <h1>ศูนย์รวมงานผลิตยา</h1>
   <p>ลิงก์งาน เครื่องคิดเลข แบบฟอร์ม และคู่มือของงานผลิตยา ในหน้าเดียว</p>
   <form class="search" id="sf" role="search"><svg class="i si" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="ค้นหาลิงก์งาน หรือชื่อยาฉีด เช่น เคมีบำบัด, Vancomycin" aria-label="ค้นหา"></form>
-  </div><div class="art logo" aria-hidden="true"></div></div>
-  <div class="wrap"><div class="kpis" id="kpis"></div></div>
-</div>
+  </div>
+  <svg class="scene" id="scene" viewBox="0 0 420 260" aria-hidden="true">
+   <defs>
+    <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+    <linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b4fe"/><stop offset="1" stop-color="#9333ea"/></linearGradient>
+    <clipPath id="cB"><path d="M154 34h72a14 14 0 0 1 14 14v72c0 20-20 32-50 32s-50-12-50-32V48a14 14 0 0 1 14-14z"/></clipPath>
+    <clipPath id="cV"><path d="M292 158h52a8 8 0 0 1 8 8v52a12 12 0 0 1-12 12h-44a12 12 0 0 1-12-12v-52a8 8 0 0 1 8-8z"/></clipPath>
+   </defs>
+   <ellipse cx="210" cy="238" rx="190" ry="10" fill="#000" opacity=".16"/>
+   <g data-p="6"><path d="M190 8v18M178 14a12 12 0 1 1 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="140" y="34" width="100" height="118" fill="#fff" opacity=".2" clip-path="url(#cB)"/>
+    <g clip-path="url(#cB)"><g class="wave"><path d="M40 84q25-10 50 0t50 0 50 0 50 0 50 0 50 0v90H40z" fill="url(#gL)"/></g><g class="wave w2"><path d="M40 90q25 9 50 0t50 0 50 0 50 0 50 0 50 0v90H40z" fill="#fff" opacity=".22"/></g></g>
+    <path d="M154 34h72a14 14 0 0 1 14 14v72c0 20-20 32-50 32s-50-12-50-32V48a14 14 0 0 1 14-14z" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M150 58h12M150 74h8M150 90h12M150 106h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="182" y="152" width="16" height="10" fill="#fff"/><rect x="178" y="162" width="24" height="34" rx="8" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="3"/>
+    <path class="drop" d="M190 165c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z" fill="#f472b6"/>
+    <path d="M190 196c0 34 46 30 60 6s20-72 50-72 18 14 18 18" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/>
+    <path class="flow" d="M190 196c0 34 46 30 60 6s20-72 50-72 18 14 18 18" fill="none" stroke="#f9a8d4" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 16"/></g>
+   <g data-p="12"><rect x="284" y="158" width="68" height="72" fill="#fff" opacity=".18" clip-path="url(#cV)"/>
+    <g clip-path="url(#cV)"><rect class="vfill" x="284" y="176" width="68" height="54" fill="url(#gV)"/></g>
+    <path d="M292 158h52a8 8 0 0 1 8 8v52a12 12 0 0 1-12 12h-44a12 12 0 0 1-12-12v-52a8 8 0 0 1 8-8z" fill="none" stroke="#fff" stroke-width="4"/>
+    <rect x="296" y="144" width="44" height="14" rx="4" fill="#f472b6"/><rect x="284" y="188" width="68" height="24" fill="#fff"/><path d="M294 197h34M294 204h22" stroke="#633974" stroke-width="3" stroke-linecap="round"/></g>
+   <g data-p="18"><g class="fl"><g transform="rotate(-28 78 176)"><path d="M60 158h18v36H60a18 18 0 0 1 0-36z" fill="#fff"/><path d="M78 158h18a18 18 0 0 1 0 36H78z" fill="#db2777"/><path d="M58 165h36" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/></g></g>
+    <g class="fl f2"><g transform="rotate(24 92 84)"><path d="M80 72h12v24H80a12 12 0 0 1 0-24z" fill="#d8b4fe"/><path d="M92 72h12a12 12 0 0 1 0 24H92z" fill="#fff"/></g></g>
+    <g class="fl f3"><circle cx="376" cy="84" r="17" fill="#fff"/><path d="M365 84h22" stroke="#633974" stroke-opacity=".35" stroke-width="3"/></g>
+    <g class="fl"><path d="M46 104v14M39 111h14" stroke="#f9a8d4" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="fl f2"><path d="M330 40v14M323 47h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>
+  </svg></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="ovh"><h2>ภาพรวมวันนี้</h2><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></div>
+  <p class="demob" id="demob" hidden>ตัวเลขในกราฟการผลิต ยาใกล้หมดอายุ และอุณหภูมิเป็น<b>ข้อมูลตัวอย่าง</b> ไม่ใช่ข้อมูลจริง และไม่ถูกบันทึก</p>
+  <div class="ov" id="ov" tabindex="0" role="region" aria-label="ภาพรวมวันนี้"></div>
+</div></div>
 
 <main><div class="wrap">
 <a class="talert" id="talert" href="#docs/tp" hidden></a>
@@ -334,6 +498,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 900px}
       <input id="sg" type="number" value="50">
     </form>
     <div class="panel" id="sres" aria-live="polite"></div>
+    <div class="panel" id="sbag" hidden></div>
   </div>
   <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
@@ -445,14 +610,15 @@ function renderDil(){
   ${x?`<div><b>ข้อควรระวัง</b><span class="flag">!</span> ${esc(x)}</div>`:""}</div></details>`).join("")||`<p class="empty">ไม่พบยาที่ตรงกับ “${esc(q)}”</p>`;
 }
 const BASES=[["D5W",5,0],["D5NSS/4",5,0.225],["D5NSS/3",5,0.3],["D5NSS/2",5,0.45],["D5NSS",5,0.9],["D10W",10,0],["D10NSS/5",10,0.18],["D10NSS/2",10,0.45],["D10NSS",10,0.9]];
+let SR=null; // last saline result, read by the IV bag drawing
 function renderSaline(){
  const D=+$("sd").value,N=+$("sn").value,V=+$("sv").value,G=+$("sg").value;
- if(!(V>0&&G>0&&D>=0)){$("sres").innerHTML=`<p class="empty">กรอกค่าให้ครบเพื่อคำนวณ</p>`;return}
+ SR=null;if(!(V>0&&G>0&&D>=0)){$("sres").innerHTML=`<p class="empty">กรอกค่าให้ครบเพื่อคำนวณ</p>`;return}
  // 2 ส่วนผสม: Vb + Vg = V และ b·Vb + G·Vg = D·V  →  Vg = V(D−b)/(G−b)
  const res=BASES.map(([n,b,c])=>{const Vg=G>b?V*(D-b)/(G-b):NaN,Vb=V-Vg,Nr=c*Vb/V,os=D*50.5+Nr*342;
   return{n,b,c,Vb,Vg,Nr,os,ok:Number.isFinite(Vg)&&Vg>=-0.005&&Vb>=-0.005,match:Math.abs(c-N)<0.0005}});
  res.sort((x,y)=>(y.ok&&y.match)-(x.ok&&x.match)||y.ok-x.ok);
- $("sres").innerHTML=`<p style="margin:0 0 4px;color:var(--mute);font-size:14px">เป้าหมาย ${f(D)}% Dextrose ปริมาตร ${f(V,0)} mL · ★ = สารน้ำตั้งต้นที่มี NaCl ${f(N,3)}% ตรงที่ต้องการ</p>`+
+ SR={res,V,G};$("sres").innerHTML=`<p style="margin:0 0 4px;color:var(--mute);font-size:14px">เป้าหมาย ${f(D)}% Dextrose ปริมาตร ${f(V,0)} mL · ★ = สารน้ำตั้งต้นที่มี NaCl ${f(N,3)}% ตรงที่ต้องการ</p>`+
  res.map(r=>r.ok?`<div class="mix${r.match?" best":""}"><div><b>${r.match?"★ ":""}${r.n}</b><small>สารน้ำตั้งต้น</small></div>
   <div><small>${r.n}</small><span class="v">${f(Math.max(0,r.Vb),1)}</span> mL</div>
   <div><small>${f(G,0)}% Glucose</small><span class="v">${f(Math.max(0,r.Vg),1)}</span> mL</div>
@@ -703,9 +869,9 @@ const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก�
 ST.gl=ST.gl||{};
 const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
 function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;
- $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg>${G[1]}</a>`).join("");
+ $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg><span class="l">${G[1]}</span><span class="s">${({sal:"น้ำเกลือ",forms:"แบบฟอร์ม",ref:"คู่มือ"})[G[0]]||G[1]}</span></a>`).join("");
  const sn=$("subnav");sn.hidden=g[3].length<2;sn.innerHTML=g[3].map(([k,t])=>`<a href="#${k}" role="tab"${k===key?' aria-current="page" aria-selected="true"':' aria-selected="false"'}>${t}</a>`).join("");
- document.querySelector(".hero").hidden=g[0]!=="home";}
+ document.querySelector(".hero").hidden=g[0]!=="home";navMoved(key);}
 function route(){
  const V=["links","arv","dilute","peds","req","sop","docs","saline"],h=location.hash.slice(1),hv=h.split("/")[0],v=V.includes(hv)?hv:"links";
  for(const s of V)$("v-"+s).hidden=s!==v;
@@ -738,6 +904,89 @@ $("cats").addEventListener("click",async e=>{
  try{await navigator.clipboard.writeText(b.dataset.u);b.textContent="คัดลอกแล้ว"}catch{b.textContent=b.dataset.u}
 });
 window.addEventListener("hashchange",()=>{route();renderKpis();const m=document.querySelector("main");if(m&&window.scrollY>m.offsetTop)m.scrollIntoView({block:"start"})});
+// ---- motion layer: overview cards, page motion, IV bag. Never touches the dose formulas. ----
+const RM=matchMedia("(prefers-reduced-motion: reduce)"),root=document.documentElement;
+const motionOn=()=>ST.motion==null?!RM.matches:ST.motion===1;
+function applyMotion(){const on=motionOn();root.dataset.motion=on?"on":"off";$("mo").setAttribute("aria-pressed",String(on));$("mo").setAttribute("aria-label",on?"ปิดภาพเคลื่อนไหว":"เปิดภาพเคลื่อนไหว");$("mo").title=on?"ปิดภาพเคลื่อนไหว":"เปิดภาพเคลื่อนไหว"}
+applyMotion();RM.addEventListener("change",applyMotion);
+$("mo").addEventListener("click",()=>{ST.motion=motionOn()?0:1;save();applyMotion()});
+// clock
+const tick=()=>{$("clk").textContent=new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"})};tick();setInterval(()=>{if(!document.hidden)tick()},1000);
+// theme change: circular reveal from the button
+// (on phones only the current theme shows, and a tap moves to the next one)
+$("thm").addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;const phone=matchMedia("(max-width:760px)").matches,anim=motionOn()&&!!document.startViewTransition;if(!phone&&!anim)return;
+ e.stopImmediatePropagation();const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(phone)b=b.nextElementSibling||b.parentNode.firstElementChild;ST.theme=b.dataset.m;save();if(!anim){applyTheme();return}
+ const t=document.startViewTransition(applyTheme);t.ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))}px at ${x}px ${y}px)`]},{duration:520,easing:"cubic-bezier(.22,1,.36,1)",pseudoElement:"::view-transition-new(root)"})).catch(()=>{})},true);
+// nav: sliding pill + direction of the page change
+const ORDER=GROUPS.flatMap(g=>g[3].map(x=>x[0]));let navAt=-1;
+function pill(){const w=$("gnav"),a=w.querySelector("[aria-current=page]");if(!a)return;w.style.setProperty("--x",a.offsetLeft+"px");w.style.setProperty("--w",a.offsetWidth+"px");requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add("rd")));if(w.scrollWidth>w.clientWidth)w.scrollLeft=a.offsetLeft-w.clientWidth/2+a.offsetWidth/2}
+function navMoved(key){const i=ORDER.indexOf(key);root.style.setProperty("--dir",navAt<0||i===navAt?0:i>navAt?1:-1);
+ if(navAt>=0&&i!==navAt&&motionOn()){const s=document.querySelector("section:not([hidden])");if(s){s.style.animation="none";void s.offsetWidth;s.style.animation=""}}
+ navAt=i;pill();const c=$("subnav").querySelector("[aria-current=page]"),n=$("subnav");if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-n.clientWidth/2+c.offsetWidth/2;if(key==="links")renderOv()}
+new ResizeObserver(pill).observe($("gnav"));if(document.fonts)document.fonts.ready.then(pill);
+// hide the phone tab bar while the on-screen keyboard is likely up
+const isField=t=>t&&t.matches&&t.matches("input:not([type=checkbox]),textarea");
+addEventListener("focusin",e=>document.body.classList.toggle("kb",isField(e.target)&&matchMedia("(pointer:coarse)").matches));addEventListener("focusout",()=>document.body.classList.remove("kb"));
+// count-up for item counts only (never for doses)
+function countUp(el){const to=+el.dataset.n;if(!motionOn()||!(to>0)){el.textContent=f(to,0);return}const t0=performance.now(),D=900;(function s(t){const p=Math.min(1,Math.max(0,(t-t0)/D));el.textContent=f(Math.round(to*(1-(1-p)**4)),0);if(p<1&&el.isConnected)requestAnimationFrame(s)})(t0)}
+// ---- overview ----
+const OV={mode:"d",demo:false,fm:null};const pad=n=>String(n).padStart(2,"0"),isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+function demoLots(){const P=[["Vancomycin Eye drops","VC",7],["Ceftazidime Eye drops","CZ",7],["Amphotericin B Eye drops","AB",7],["Lugol's solution","LG",30],["Chloral hydrate syrup","CH",90]],t=new Date(),o=[];for(let i=0;i<150;i++){const k=i<7?[4,2,5,3,6,1,3][i]:(i*7)%4;for(let j=0;j<k;j++){const p=P[(i+j)%5],d=plus(t,-i);o.push({d:isoD(d),n:p[0],lot:p[1]+pad(i+1)+j,exp:isoD(plus(d,p[2])),q:String(10+((i*3+j*5)%4)*5)})}}return o}
+function tempStat(){const now=new Date(),day=now.getDate(),ym=todayISO().slice(0,7),slots=[];for(let d=1;d<=day;d++){slots.push(d+"a");if(d<day||now.getHours()>=15)slots.push(d+"p")}
+ if(OV.demo)return{got:Math.round(slots.length*2*.83),all:slots.length*2,out:1};
+ let got=0;for(const k of ["fridge","room"]){const v=((ST.temp||{}).v||{})[k+"|"+ym]||{};got+=slots.filter(s=>String(v[s]??"").trim()).length}const o=tempOut();return{got,all:slots.length*2,out:o.fridge+o.room}}
+function cProd(E){const now=new Date(),B=[];
+ if(OV.mode==="d")for(let i=6;i>=0;i--){const d=plus(now,-i),k=isoD(d);B.push([d.toLocaleDateString("th-TH",{weekday:"short"}),E.filter(e=>e.d===k)])}
+ else for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=isoD(d).slice(0,7);B.push([d.toLocaleDateString("th-TH",{month:"short"}),E.filter(e=>String(e.d).startsWith(k))])}
+ const n=B.map(b=>b[1].length),mx=Math.max(...n),sum=n.reduce((a,b)=>a+b,0),q=B.reduce((a,b)=>a+b[1].reduce((s,e)=>s+(parseFloat(String(e.q).replace(/,/g,""))||0),0),0),gh=[45,70,55,85,60,75,50];
+ return`<header><h3>งานผลิตยา</h3><div class="sg2" role="group" aria-label="ช่วงเวลา"><button type="button" data-m="d" aria-pressed="${OV.mode==="d"}">7 วัน</button><button type="button" data-m="m" aria-pressed="${OV.mode==="m"}">6 เดือน</button></div></header>
+ <div><span class="num"${sum?` data-n="${sum}"`:""}>${f(sum,0)}</span> Lot${q?` <span class="sub">รวม ${f(q,0)} หน่วยบรรจุ</span>`:""}</div>
+ <div class="bars${sum?"":" none"}">${B.map((b,i)=>`<div class="${i===B.length-1&&sum?"now":""}" style="--i:${i};--h:${sum?Math.max(3,n[i]/mx*100):gh[i]}%"><b>${sum?n[i]:""}</b><u><i></i></u><span>${b[0]}</span></div>`).join("")}</div>
+ ${sum?"":`<p class="sub">ยังไม่มีบันทึกการผลิตในช่วงนี้บนเครื่องนี้ กราฟจะขึ้นเองเมื่อบันทึก Lot</p>`}<a class="lk" href="#docs/pl">${sum?"เปิดบันทึกการผลิต":"บันทึก Lot แรก"} <svg class="i"><use href="#i-arrow"/></svg></a>`}
+function cTemp(){const s=tempStat(),N=31,p=s.all?s.got/s.all:0,on=p>0?Math.max(1,Math.round(p*N)):0;let L="";for(let i=0;i<N;i++){const a=Math.PI*(1-i/(N-1)),c=Math.cos(a),z=Math.sin(a);L+=`<line class="${i<on?"f":""}" style="--i:${i};--c:color-mix(in oklab,#7e22ce,#ec4899 ${Math.round(i/(N-1)*100)}%)" x1="${(130+82*c).toFixed(1)}" y1="${(122-82*z).toFixed(1)}" x2="${(130+110*c).toFixed(1)}" y2="${(122-110*z).toFixed(1)}"/>`}
+ return`<header><h3>บันทึกอุณหภูมิเดือนนี้</h3></header><svg class="gauge" viewBox="0 0 260 134" role="img" aria-label="บันทึกแล้ว ${s.got} จาก ${s.all} ค่า">${L}<text x="130" y="104">${Math.floor(p*100)}%</text><text class="s" x="130" y="127">${s.got} จาก ${s.all} ค่า</text></svg>
+ <div class="pillrow${s.out?" bad":""}"><span>อยู่นอกช่วง</span><b>${s.out} ครั้ง</b></div><a class="lk" href="#docs/tp">บันทึกอุณหภูมิ <svg class="i"><use href="#i-arrow"/></svg></a>`}
+const hb=(rows,mx)=>`<ul class="hb">${rows.map(([t,n,c,x],i)=>`<li style="--i:${i};--h:${Math.max(2,n/mx*100)}%;${c?`--c:${c}`:""}"><span>${esc(t)}</span><b>${x||f(n,0)}</b><u><i></i></u></li>`).join("")}</ul>`;
+function cAcc(){const d=OV.fm;if(!d)return`<header><h3>บัญชียาโรงพยาบาล</h3></header><p class="dload">กำลังโหลด…</p>`;
+ const K=[["พื้นฐาน (b)","b","#7e22ce"],["ทางเลือก (s)","s","#db2777"],["เฉพาะโรค (ex, R2)","ex","#c2660c"],["นอกบัญชียาหลัก (NED)","ned","#2563eb"]],n={};
+ for(const r of d){const S=new Set((r[4]||[]).flatMap(p=>String(p[2]||"").toLowerCase().split(",")).map(x=>x.trim()==="r2"?"ex":x.trim()));for(const k of S)n[k]=(n[k]||0)+1}
+ const R=K.map(([t,k,c])=>[t,n[k]||0,c]);return`<header><h3>บัญชียาโรงพยาบาล</h3><small>ปีงบ 69</small></header><div><span class="num" data-n="${d.length}">${f(d.length,0)}</span> รายการ</div>${hb(R,Math.max(...R.map(r=>r[1])))}<a class="lk" href="#docs/fm">ค้นบัญชียา <svg class="i"><use href="#i-arrow"/></svg></a>`}
+function cExp(E){const t=todayISO(),day=s=>Math.round((new Date(s+"T00:00")-new Date(t+"T00:00"))/864e5),L=E.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.exp||"")).map(e=>[e,day(e.exp)]).filter(([,n])=>n>=0&&n<=30).sort((a,b)=>a[1]-b[1]);
+ return`<header><h3>Lot ใกล้หมดอายุ</h3><small>ภายใน 30 วัน</small></header>${L.length?hb(L.slice(0,5).map(([e,n])=>[`${e.n} · ${e.lot}`,n||.3,n<=3?"#db2777":n<=7?"#c2660c":"#7e22ce",n?`${n} วัน`:"วันนี้"]),30)+(L.length>5?`<p class="sub">และอีก ${L.length-5} Lot</p>`:""):`<p class="sub">ไม่มี Lot ที่จะหมดอายุใน 30 วัน จากบันทึกบนเครื่องนี้</p>`}<a class="lk" href="#docs/pl">ดูทุก Lot <svg class="i"><use href="#i-arrow"/></svg></a>`}
+const GT={"5 Infections":"ยาต้านการติดเชื้อ","4 Central nervous system":"ระบบประสาท","2 Cardiovascular system":"หัวใจและหลอดเลือด","9 Nutrition and blood":"โภชนาการและเลือด","8 Malignant disease and immunosuppression":"มะเร็งและกดภูมิคุ้มกัน","6 Endocrine system":"ต่อมไร้ท่อ","11 Eye":"ยาตา","16 Drugs used in poisoning and toxicology":"ยาต้านพิษ"};
+function cGrp(){const d=OV.fm;if(!d)return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3></header><p class="dload">กำลังโหลด…</p>`;const n={};for(const r of d)n[r[0]]=(n[r[0]]||0)+1;const R=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3><small>จากบัญชียา ปีงบ 69</small></header>${hb(R.map(([k,v])=>[GT[k]||k.replace(/^\d+\s/,""),v,"#9333ea"]),R[0][1])}`}
+const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.add("in");x.target.querySelectorAll("[data-n]").forEach(countUp)}},{threshold:.25});
+const CARD={a:E=>cProd(E),b:()=>cTemp(),c:()=>cAcc(),d:E=>cExp(E),e:()=>cGrp()};
+function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
+ for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
+$("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=b.dataset.m;renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
+$("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","d"])});
+getFormulary().then(c=>{OV.fm=c.d;renderOv(["c","e"])}).catch(()=>{for(const k of ["c","e"]){const p=$("ov").querySelector(`[data-c=${k}] .dload`);if(p){p.className="sub";p.textContent="โหลดบัญชียาไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"}}});
+$("q").addEventListener("input",()=>document.querySelector(".hero").classList.toggle("sr",!!$("q").value.trim()));
+// KPI counts: number up once, keep the live value afterwards
+let kp0=true;const kpiMo=new MutationObserver(()=>{[...$("kpis").children].forEach((a,i)=>{a.style.setProperty("--i",i);const s=a.querySelector("strong");if(kp0){s.dataset.n=s.textContent;kpiMo.disconnect();countUp(s);kpiMo.observe($("kpis"),{childList:true})}});kp0=false});kpiMo.observe($("kpis"),{childList:true});
+$("kpis").addEventListener("click",e=>{const a=e.target.closest('[data-v="links"]');if(a){e.preventDefault();$("v-links").scrollIntoView({block:"start",behavior:motionOn()?"smooth":"auto"})}});
+// first paint stagger
+const hero=document.querySelector(".hero");hero.classList.add("boot");$("cats").classList.add("boot2");setTimeout(()=>{hero.classList.remove("boot");$("cats").classList.remove("boot2")},1600);
+new MutationObserver(()=>[...$("cats").children].forEach((c,i)=>c.style.setProperty("--i",i))).observe($("cats"),{childList:true});
+// highlight results that changed (final numbers show at once; only the background fades)
+function flash(id,sel,key){const box=$(id),old=new Map();const run=()=>{for(const r of box.querySelectorAll(key)){const nm=(r.querySelector("b")||r).textContent.replace("★ ","");[...r.querySelectorAll(sel)].forEach((v,i)=>{const k=nm+"|"+i,t=v.textContent;if(old.has(k)&&old.get(k)!==t)v.classList.add("chg");old.set(k,t)})}};new MutationObserver(run).observe(box,{childList:true})}
+flash("ares",".big",".drug");flash("sres",".v",".mix");
+addEventListener("click",e=>{const s=e.target.closest(".star");if(!s)return;const id=s.dataset.id;requestAnimationFrame(()=>document.querySelectorAll(".star[aria-pressed=true]").forEach(x=>{if(x.dataset.id===id)x.classList.add("pop")}))},true);
+// IV bag: share of base fluid and glucose for the selected row
+let bagSel=null;
+function bag(){const box=$("sbag");if(!SR){box.hidden=true;return}const ok=SR.res.filter(r=>r.ok);const r=ok.find(x=>x.n===bagSel)||ok[0];box.hidden=!r;if(!r)return;
+ [...$("sres").querySelectorAll(".mix")].forEach((m,i)=>{const x=SR.res[i];if(!x||!x.ok)return;m.setAttribute("role","button");m.tabIndex=0;m.setAttribute("aria-pressed",String(x===r));m.classList.toggle("sel",x===r);m.dataset.n=x.n});
+ if(!box.firstChild)box.innerHTML=`<h3 class="bagh"></h3><div class="bagw"><svg viewBox="0 0 120 170" aria-hidden="true"><defs><clipPath id="cS"><path d="M24 22h72a12 12 0 0 1 12 12v88c0 20-20 32-48 32s-48-12-48-32V34a12 12 0 0 1 12-12z"/></clipPath></defs><g clip-path="url(#cS)"><rect width="120" height="170" fill="var(--track)"/><rect class="lq bs" x="0" y="34" width="120" height="120" fill="#a855f7"/><rect class="lq gl" x="0" y="34" width="120" height="120" fill="#ec4899"/></g><path d="M24 22h72a12 12 0 0 1 12 12v88c0 20-20 32-48 32s-48-12-48-32V34a12 12 0 0 1 12-12z" fill="none" stroke="var(--brand2)" stroke-width="4"/><path d="M60 4v14M50 9a10 10 0 0 1 20 0M54 156v10h12v-10M20 58h12M20 78h8M20 98h12M20 118h8" fill="none" stroke="var(--brand2)" stroke-width="4" stroke-linecap="round"/></svg><dl><div><dt style="--c:#ec4899"></dt><dd></dd></div><div><dt style="--c:#a855f7"></dt><dd></dd></div></dl></div>`;
+ const g=Math.max(0,r.Vg)/SR.V,b=1-g;box.querySelector(".bagh").textContent=`สัดส่วนที่ผสมใน ${f(SR.V,0)} mL`;
+ const bs=box.querySelector(".bs"),gl=box.querySelector(".gl");bs.style.transform=`scaleY(${b})`;gl.style.transform=`translateY(${-b*120}px) scaleY(${g})`;
+ const [dg,db]=box.querySelectorAll("dl>div");const put=(d,t,v,p)=>{d.children[0].textContent=t;d.children[1].innerHTML=`${f(v,1)} <small>mL (${f(p*100,1)}%)</small>`};put(dg,`${f(SR.G,0)}% Glucose`,Math.max(0,r.Vg),g);put(db,r.n,Math.max(0,r.Vb),b)}
+new MutationObserver(bag).observe($("sres"),{childList:true});
+const pick=m=>{bagSel=m.dataset.n;bag()};$("sres").addEventListener("click",e=>{const m=e.target.closest(".mix[role=button]");if(m)pick(m)});$("sres").addEventListener("keydown",e=>{const m=e.target.closest(".mix[role=button]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(m)}});
+// scene: pause off screen, light parallax with a mouse
+new IntersectionObserver(([x])=>root.classList.toggle("idle",!x.isIntersecting)).observe($("scene"));
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;document.querySelector(".hcard").addEventListener("pointermove",e=>{if(raf||!motionOn())return;raf=requestAnimationFrame(()=>{raf=0;const r=e.target.closest(".hcard")?.getBoundingClientRect();if(!r)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;for(const g of $("scene").querySelectorAll("[data-p]"))g.style.transform=`translate(${(-x*g.dataset.p).toFixed(1)}px,${(-y*g.dataset.p).toFixed(1)}px)`})})}
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 
 // Live data from the viewer's Google Sheets connector, when available
