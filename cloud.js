@@ -5,7 +5,14 @@
    ข้อมูลในเครื่อง (localStorage) เป็นที่พักสำหรับใช้ตอนออฟไลน์ เมื่อออกจากระบบจะลบส่วนที่ส่งขึ้นระบบแล้วออก */
 (function () {
   "use strict";
-  const FB_CFG = null; /* ค่านี้ไม่ใช่รหัสลับ ความปลอดภัยอยู่ที่ firestore.rules */
+  const FB_CFG = { /* ค่านี้ไม่ใช่รหัสลับ ความปลอดภัยอยู่ที่ firestore.rules */
+    apiKey: "AIzaSyBZSlU4fDKZonQKKzFf-NtCG2FtYfXxLC0",
+    authDomain: "arh-pharmacy-dashboard.firebaseapp.com",
+    projectId: "arh-pharmacy-dashboard",
+    storageBucket: "arh-pharmacy-dashboard.firebasestorage.app",
+    messagingSenderId: "338323379638",
+    appId: "1:338323379638:web:0bca5c7fdc63c2421e5d17",
+  };
   const FB_VER = "10.14.1", DOMAIN = "dash.arh.example.com", IDLE_MIN = 15, MONTHS = 13;
   const A = window.ARH, ST = A.ST, { esc, $ } = A;
   // cloud-demo.js supplies a stand-in for the preview page; the web app never loads it.

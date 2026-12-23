@@ -27,7 +27,7 @@
 1. https://console.firebase.google.com › **Create a project** (โปรเจกต์ใหม่ ไม่ใช่ของ ARH Chemo Dose)
 2. **Build › Authentication** › Get started › เปิด **Email/Password**
 3. **Build › Firestore Database** › Create database › **asia-southeast3 (Bangkok)** › **Production mode**
-4. **Project settings › General › Your apps** › `</>` › Register app › นำค่า `firebaseConfig` ไปแทน `null` ที่ `const FB_CFG = null` ใน `cloud.js` แล้วเปลี่ยน `VER` ใน `sw.js`
+4. **Project settings › General › Your apps** › `</>` › Register app › นำค่า `firebaseConfig` ไปใส่ที่ `const FB_CFG` ใน `cloud.js` แล้วเปลี่ยน `VER` ใน `sw.js`
 5. **Authentication › Settings › Authorized domains** › เพิ่ม `panupongrx35-tech.github.io`
 6. เมื่อหน้าเว็บขึ้นแล้ว วาง `firestore.rules` ทั้งไฟล์ใน **Firestore › Rules** › Publish แล้วเปิดเว็บ กด *เข้าสู่ระบบ* สร้างผู้ดูแลระบบคนแรก**ทันที** (ใครสร้างก่อนเป็นผู้ดูแลหลัก)
 
