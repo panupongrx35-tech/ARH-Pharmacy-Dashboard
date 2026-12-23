@@ -13,7 +13,7 @@
     messagingSenderId: "338323379638",
     appId: "1:338323379638:web:0bca5c7fdc63c2421e5d17",
   };
-  const FB_VER = "10.14.1", DOMAIN = "dash.arh.example.com", IDLE_MIN = 15, MONTHS = 13;
+  const FB_VER = "10.14.1", DOMAIN = "dash.arh.example.com", IDLE_MIN = 15, MONTHS = { log: 37, temp: 13 };
   const A = window.ARH, ST = A.ST, { esc, $ } = A;
   // cloud-demo.js supplies a stand-in for the preview page; the web app never loads it.
   const makeApi = window.ARH_CLOUD_API || (FB_CFG && !/claude/.test(location.hostname) ? firebaseApi : null);
@@ -28,7 +28,7 @@
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "");
   const uid = A.newId;
   const email = u => u.trim().toLowerCase() + "@" + DOMAIN;
-  const since = () => { const d = new Date(); return ym(new Date(d.getFullYear(), d.getMonth() - MONTHS + 1, 1)); };
+  const since = k => { const d = new Date(); return ym(new Date(d.getFullYear(), d.getMonth() - MONTHS[k] + 1, 1)); };
   const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   const tab = v => { try { if (v === undefined) return sessionStorage.getItem(TAB); v ? sessionStorage.setItem(TAB, v) : sessionStorage.removeItem(TAB); } catch { return null; } };
   const logs = () => { const P = ST.plog = ST.plog || {}; return P.e = P.e || []; };
@@ -116,7 +116,7 @@
     return {
       add: L.filter(e => !C.ids[e.id] && !hl.has(e.id) && !pend.add.has(e.id) && isDate(e.d)),
       // Only lots the person deleted. A lot that is merely missing here is fetched again, never deleted centrally.
-      del: Object.keys(C.del).filter(i => !pend.del.has(i)), temp,
+      del: Object.keys(C.del).filter(i => !pend.del.has(i) && !pend.add.has(i)), temp,
     };
   }
   const unsent = () => { const d = diff(); return d.add.length + d.del.length + Object.keys(d.temp).length + pend.add.size + pend.del.size + Object.keys(pend.temp).length; };
@@ -193,6 +193,7 @@
       if (!isDate(r.exp)) r.exp = "";
       pend.add.add(e.id);
       jobs.push(async () => {
+        if (C.del[e.id]) { delete C.del[e.id]; pend.add.delete(e.id); return; } // removed again before it was sent
         try { await api.addLog(m, e.id, r); } catch (x) {
           if (!x || x.code !== "permission-denied") throw x;
           const s = await api.get("log/" + m); // sent earlier, but the answer never arrived
@@ -228,6 +229,7 @@
     // One write at a time: entries of one month share a document.
     for (const j of jobs) try { await j(); C.at = Date.now(); } catch (x) { fail = errText(x); }
     A.save(); ui();
+    if (!fail && diff().del.length) soon(); // deleted while its own upload was still running
   }
   const soon = () => { if (!me) return; clearTimeout(pushT); pushT = setTimeout(push, 1500); };
 
@@ -258,7 +260,7 @@
     A.save(); tab(id); lastAct = Date.now(); ready = false; delete seen.log; delete seen.temp; conflicts = [];
     const er = e => { fail = errText(e); ui(); };
     offs = [
-      api.listenMonths("log", since(), onLog, er), api.listenMonths("temp", since(), onTemp, er),
+      api.listenMonths("log", since("log"), onLog, er), api.listenMonths("temp", since("temp"), onTemp, er),
       api.listenDoc("kv/chemo", d => { if (d) A.setChemo({ n: d.n, last: d.last }); }, () => {}),
       api.listenDoc("users/" + id, d => {
         if (!d || d.active !== true) return leave("บัญชีนี้ถูกปิดโดยผู้ดูแลระบบ");
@@ -454,6 +456,7 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
     }
     if (ch) { A.save(); paint(); soon(); }
   });
+  A.logSince = () => since("log");
   A.canDel = e => !e.own || !me || e.own === me.uid || me.role === "admin";
   window.ARHC = { locked, gate };
   for (const t of ["input", "click", "change"]) addEventListener(t, e => { if (e.target.closest && e.target.closest("#dbody")) soon(); });
