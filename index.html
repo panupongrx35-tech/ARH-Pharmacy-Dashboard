@@ -514,13 +514,15 @@ button.mark{border:0;padding:0;cursor:pointer}
    <div class="panel rbar">
     <div class="seg" id="rseg"><button type="button" data-t="chemo">ใบเบิกยาเคมี</button><button type="button" data-t="sal">ใบเบิกน้ำเกลือ (เคมีบำบัด)</button></div>
     <div class="rf"><label>วันที่เบิก<input id="rdate" type="date"></label><label id="rmonthw">ใบเบิกประจำเดือน<input id="rmonth" placeholder="เช่น ธันวาคม 2569"></label></div>
+    <div id="rhst" style="flex:1 1 100%"></div>
    </div>
-   <div class="panel" id="rold"></div>
    <div class="scroll rtw"><table class="rt" id="rt"></table></div>
    <div class="ract"><button type="button" class="btn ghost" id="radd">+ เพิ่มรายการ</button><button type="button" class="btn ghost" id="rfill">เติมขอเบิก = Max − คงเหลือ</button><button type="button" class="btn ghost" id="rclear">ล้างคงเหลือและจำนวน</button><button type="button" class="btn ghost" id="rreset">คืนค่าแบบฟอร์มเดิม</button><button type="button" class="btn ghost" id="rlog">เก็บยอดเข้ากราฟ</button><span id="rsum" class="rsum"></span></div>
    <div class="panel prc" id="prc"><div><b>ราคายาและกราฟมูลค่า</b><p id="prs"></p></div>
     <div class="lgb"><button type="button" class="btn" id="pru">อัปโหลดไฟล์ราคายา</button><button type="button" class="btn ghost" id="prx" hidden>ลบราคาและยอดออกจากเครื่องนี้</button><input type="file" id="prf" accept=".xls,.xlsx,.csv" hidden></div>
     <p class="saved" id="prm" aria-live="polite"></p></div>
+   <div id="rhls"></div>
+   <div class="panel" id="rold"></div>
    <h3 class="rh">ผู้ลงนาม</h3>
    <div class="rsign" id="rsign"></div>
    <div class="panel rprint">
@@ -598,7 +600,7 @@ button.mark{border:0;padding:0;cursor:pointer}
   <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
 </div></main>
-<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิตและอุณหภูมิใช้ร่วมกันทุกเครื่องเมื่อเข้าสู่ระบบ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
+<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิต อุณหภูมิ และประวัติใบเบิกใช้ร่วมกันทุกเครื่องเมื่อเข้าสู่ระบบ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -771,7 +773,7 @@ $("prx").onclick=()=>{const b=$("prx");if(!b.dataset.c){b.dataset.c=1;b.textCont
  delete ST.prices;delete ST.rlog;for(const it of ST.req.chemo.items)it.price="";save();renderReq();renderOv(["v"]);$("prm").textContent="ลบราคาและยอดออกจากเครื่องนี้แล้ว"};
 function renderReq(){
  const d=reqData(),C=COLS[RK];
- if(window.ARHF.ri)window.ARHF.ri.sync();
+ if(window.ARHF.ri)window.ARHF.ri.sync();if(window.ARHH)window.ARHH.draw();
  for(const x of $("rseg").children)x.setAttribute("aria-pressed",x.dataset.t===RK);
  $("rmonthw").hidden=RK!=="chemo";$("rdate").value=d.date;$("rmonth").value=d.month||"";
  $("rfill").hidden=RK!=="sal";$("rlog").hidden=$("prc").hidden=RK!=="chemo";priceUI();
@@ -789,19 +791,19 @@ function updRow(i){const d=ST.req[RK],it=d.items[i],tr=$("rt").tBodies[0].rows[i
  const n=d.items.filter(x=>nv(x.q)>0).length,tot=d.items.reduce((a,x)=>a+nv(x.price)*nv(x.q),0);$("rsum").textContent=`ขอเบิก ${n} รายการ`+(RK==="chemo"?` · มูลค่ารวม ${money(tot)||"0.00"} บาท`:"")}
 $("req").addEventListener("change",e=>{const t=e.target;if(RK!=="chemo"||t.dataset.k!=="n"||!t.classList.contains("ri"))return;const it=ST.req.chemo.items[+t.dataset.i],v=priceOf(it.n);if(v&&!nv(it.price)){it.price=String(v);save();const b=t.closest("tr").querySelector("[data-k=price]");if(b)b.value=it.price;updRow(+t.dataset.i)}});
 $("req").addEventListener("input",e=>{const t=e.target,d=ST.req[RK];
- if(t.classList.contains("ri")){d.items[+t.dataset.i][t.dataset.k]=t.value;save();updRow(+t.dataset.i)}
- else if(t.classList.contains("rs")){d.sign[+t.dataset.i][+t.dataset.j]=t.value;save()}
- else if(t.id==="rdate"){d.date=t.value;save()}else if(t.id==="rmonth"){d.month=t.value;save()}
+ if(t.classList.contains("ri")){d.items[+t.dataset.i][t.dataset.k]=t.value;save();updRow(+t.dataset.i);if(t.dataset.k!=="price")ARHH.touch(RK)}
+ else if(t.classList.contains("rs")){d.sign[+t.dataset.i][+t.dataset.j]=t.value;save();ARHH.touch(RK)}
+ else if(t.id==="rmonth"){d.month=t.value;save();ARHH.touch(RK)}
  else if(t.id==="rlab"){ST.lab=t.value;save()}});
-$("req").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=ST.req[RK];
+$("req").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!b.isConnected||b.dataset.h)return;const d=ST.req[RK];
  if(b.parentElement.id==="rseg"){RK=b.dataset.t;ST.rk=RK;save();renderReq();return}
- if(b.classList.contains("del")){d.items.splice(+b.dataset.i,1);save();renderReq();return}
+ if(b.classList.contains("del")){d.items.splice(+b.dataset.i,1);save();ARHH.touch(RK);renderReq();return}
  switch(b.id){
   case"radd":d.items.push(RK==="chemo"?{n:"",u:"",rate:"",min:"",max:"",price:"",rem:"",q:""}:{n:"",u:"",max:"",rem:"",q:""});save();renderReq();{const r=$("rt").tBodies[0].rows;r[r.length-1].querySelector("input").focus()}break;
-  case"rfill":d.items.forEach(it=>{if(it.max!==""&&it.rem!==""){const q=nv(it.max)-nv(it.rem);it.q=q>0?String(q):""}});save();renderReq();break;
-  case"rclear":d.items.forEach(it=>{it.rem="";it.q=""});save();renderReq();break;
+  case"rfill":d.items.forEach(it=>{if(it.max!==""&&it.rem!==""){const q=nv(it.max)-nv(it.rem);it.q=q>0?String(q):""}});save();ARHH.touch(RK);renderReq();break;
+  case"rclear":ARHH.start(RK,d.date,true);renderReq();$("rmsg").textContent="เริ่มใบใหม่แล้ว ใบที่กรอกไว้อยู่ในประวัติ";break;
   case"rlog":logReq();break;
-  case"rreset":ST.req[RK]=clone(REQ0[RK]);if(RK==="chemo")fillPrices();save();renderReq();break;
+  case"rreset":ARHH.start(RK,d.date,true);Object.assign(d,clone(REQ0[RK]));if(RK==="chemo")fillPrices();save();renderReq();break;
   case"rpa4":doPrint(a4Doc());break;
   case"rsa4":doPrint(a4Doc(),true);break;
   case"rplab":doPrint(labDoc());break;
@@ -973,7 +975,8 @@ window.ARHF=window.ARHF||{};
 let fmP=null;const modP={},mounted={};let DK=null;
 function getFormulary(){if(fmP)return fmP;fmP=(async()=>{try{const c=JSON.parse(localStorage.getItem(FKEY)||"null");if(c&&c.v===FMV&&Array.isArray(c.d))return c}catch{}
  const r=await fetch("data/formulary.json");if(!r.ok)throw new Error("fm");const j=await r.json();try{localStorage.setItem(FKEY,JSON.stringify(j))}catch{}return j})();fmP.catch(()=>{fmP=null});return fmP}
-function loadMod(k){if(modP[k])return modP[k];modP[k]=new Promise((ok,no)=>{if(window.ARHF[k])return ok(window.ARHF[k]);const sc=document.createElement("script");sc.src=FMODS[k];sc.onload=()=>window.ARHF[k]?ok(window.ARHF[k]):no(new Error("mod"));sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)});modP[k].catch(()=>{delete modP[k]});return modP[k]}
+const domReady=new Promise(r=>document.readyState==="loading"?addEventListener("DOMContentLoaded",r):r());// forms need history.js, which loads after this script
+function loadMod(k){if(modP[k])return modP[k];modP[k]=domReady.then(()=>new Promise((ok,no)=>{if(window.ARHF[k])return ok(window.ARHF[k]);const sc=document.createElement("script");sc.src=FMODS[k];sc.onload=()=>window.ARHF[k]?ok(window.ARHF[k]):no(new Error("mod"));sc.onerror=()=>no(new Error("load"));document.head.appendChild(sc)}));modP[k].catch(()=>{delete modP[k]});return modP[k]}
 // Print opens the print dialog straight away and saves nothing. Save only stores the file.
 // Inside Claude the page may not open a print dialog, so there a print file is handed over instead.
 const webApp=()=>!!(window.claude&&window.claude.web);
@@ -1301,7 +1304,7 @@ function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot&&!St
 // repaint an open form from the stored data, unless someone is typing in it
 function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
 const newId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
-Object.assign(window.ARH,{newId,setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,req:{get kind(){return RK},reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
+Object.assign(window.ARH,{newId,setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,req:{get kind(){return RK},render:renderReq,reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 
 // Live data from the viewer's Google Sheets connector, when available
@@ -1349,6 +1352,8 @@ const stamp=()=>$("status").textContent="ข้อมูลสดจาก Googl
 })();
 }
 </script>
+<script src="history.js"></script>
+<script>{const {$,req}=ARH;ARHH.mount({kind:()=>req.kind,root:$("req"),status:$("rhst"),list:$("rhls"),date:$("rdate"),render:req.render})}</script>
 <script src="cloud.js"></script>
 </body>
 </html>

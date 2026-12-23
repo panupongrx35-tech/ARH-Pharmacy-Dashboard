@@ -1,7 +1,7 @@
 /* บัญชีรายคนและข้อมูลที่ใช้ร่วมกันทุกเครื่อง (Firebase) แบบเดียวกับ ARH Chemo Dose แต่แยกโปรเจกต์กัน
    ขั้นตอนตั้งค่าอยู่ใน README · กฎสิทธิ์อยู่ใน firestore.rules
    FB_CFG = null → ปิดระบบบัญชี หน้าเว็บเก็บข้อมูลในเครื่องอย่างเดียว
-   โครงข้อมูล: log/{ปี-เดือน} · temp/{จุด_ปี-เดือน} · kv/chemo · users/{uid} · meta/owner
+   โครงข้อมูล: log/{ปี-เดือน} · temp/{จุด_ปี-เดือน} · req/{ชนิด_ปี-เดือน} (ใบเบิก) · kv/chemo · kv/temp (ช่วงอุณหภูมิ หมายเหตุ) · users/{uid} · meta/owner
    ข้อมูลในเครื่อง (localStorage) เป็นที่พักสำหรับใช้ตอนออฟไลน์ เมื่อออกจากระบบจะลบส่วนที่ส่งขึ้นระบบแล้วออก */
 (function () {
   "use strict";
@@ -13,8 +13,8 @@
     messagingSenderId: "338323379638",
     appId: "1:338323379638:web:0bca5c7fdc63c2421e5d17",
   };
-  const FB_VER = "10.14.1", DOMAIN = "dash.arh.example.com", IDLE_MIN = 15, MONTHS = { log: 37, temp: 13 };
-  const A = window.ARH, ST = A.ST, { esc, $ } = A;
+  const FB_VER = "10.14.1", DOMAIN = "dash.arh.example.com", IDLE_MIN = 15, MONTHS = { log: 37, temp: 37, req: 37 };
+  const A = window.ARH, H = window.ARHH, ST = A.ST, { esc, $ } = A;
   // cloud-demo.js supplies a stand-in for the preview page; the web app never loads it.
   const makeApi = window.ARH_CLOUD_API || (FB_CFG && !/claude/.test(location.hostname) ? firebaseApi : null);
   if (ST.sync) { delete ST.sync; A.save(); } // old shared-passcode link
@@ -22,7 +22,9 @@
 
   const C = ST.cloud = Object.assign({ uid: null, ids: {}, t: {}, del: {}, hold: null }, ST.cloud);
   let api = null, me = null, fail = "", users = null, offs = [], ready = false, view = "", note = "", conflicts = [], lastAct = Date.now(), pushT = 0, owner = null, booting = false;
-  const pend = { add: new Set(), del: new Set(), temp: {} };
+  const pend = { add: new Set(), del: new Set(), temp: {}, req: new Set() };
+  // Requisitions and temperature settings report on their own, so a problem there never stops the lots and readings.
+  const rq = { ok: false, err: "", off: null }, tc = { ok: false, off: null, busy: false };
   const TAB = "arh-dash-tab";
   const FIELDS = ["d", "n", "s", "lot", "exp", "q", "by", "to", "note"];
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "");
@@ -88,12 +90,30 @@
         for (const [k, x] of Object.entries(set)) { const [kind, slot] = k.split("|"); (o[kind] = o[kind] || {})[slot] = x || gone(); }
         return db.doc(`temp/${loc}_${m}`).set(o, { merge: true });
       },
+      // Writes only if the central copy is still the one this device last saw. r.j = null deletes.
+      setReq: (kind, m, k, r) => db.runTransaction(async t => {
+        const ref = db.doc(`req/${kind}_${m}`), s = await t.get(ref), cur = s.exists && (s.data().e || {})[k];
+        const x = nextReq(cur, r); if (x.stop) return x.stop;
+        t.set(ref, { ym: m, k, e: { [k]: { ...x.w, at: now() } } }, { merge: true });
+        return { v: x.w.v, own: x.w.own };
+      }),
+      setTempCfg: (by, j) => db.doc("kv/temp").set({ j, uid: by, at: now() }),
       setChemo: (by, c) => db.doc("kv/chemo").set({ n: c.n, last: c.last, uid: by, at: now() }),
       listenMonths: (col, from, cb, er) => db.collection(col).where("ym", ">=", from).onSnapshot(s => cb(s.docChanges().filter(c => c.type !== "removed").map(c => ({ id: c.doc.id, data: c.doc.data(), pending: c.doc.metadata.hasPendingWrites })), s.metadata.fromCache), er),
       listenUsers: (cb, er) => db.collection("users").onSnapshot(s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), er),
       listenDoc: (p, cb, er) => db.doc(p).onSnapshot(s => { if (!s.metadata.fromCache || s.exists) cb(s.exists ? s.data() : null); }, er),
     };
   }
+
+  // cur = central copy, r = {j, by, uid, v (last version seen), sent (last text this device sent)}
+  function nextReq(cur, r) {
+    const live = cur && !cur.del;
+    if (r.j === null && !live) return { stop: { gone: true } };
+    if (live && cur.j === r.j) return { stop: { v: cur.v, own: cur.own } };
+    if (live && cur.v !== r.v && cur.j !== r.sent) return { stop: { clash: cur } };
+    return { w: { j: r.j === null ? cur.j : r.j, v: cur ? cur.v + 1 : 1, own: live ? cur.own : r.uid, uid: r.uid, by: r.by, del: r.j === null } };
+  }
+  window.ARH_nextReq = nextReq;
 
   /* ---------- ข้อมูลในเครื่อง ---------- */
   // "v|fridge|2026-12|1a" (ค่าอุณหภูมิ) หรือ "who|room|2026-12|1r" (ชื่อผู้บันทึก)
@@ -119,15 +139,46 @@
       del: Object.keys(C.del).filter(i => !pend.del.has(i) && !pend.add.has(i)), temp,
     };
   }
-  const unsent = () => { const d = diff(); return d.add.length + d.del.length + Object.keys(d.temp).length + pend.add.size + pend.del.size + Object.keys(pend.temp).length; };
+  // Slips to send: "chemo|2026-12-23". Deletions first.
+  function reqDiff() {
+    const out = [], held = new Set((C.hold || {}).req || []);
+    for (const id of Object.keys(ST.rx || {})) if (!pend.req.has(id)) out.push([id, true]);
+    for (const kind of H.KS) for (const [key, r] of Object.entries(H.box(kind))) { const id = kind + "|" + key; if ((!r.v || r.d) && !held.has(id) && !pend.req.has(id) && !(ST.rx || {})[id]) out.push([id, false]); }
+    return out;
+  }
+  function cfgNow() {
+    const T = ST.temp || {}, o = {};
+    for (const k of ["fridge", "room"]) {
+      const c = (T.cfg || {})[k] || {}, n = (T.notes || {})[k], x = {};
+      if (c.n) x.n = String(c.n).slice(0, 100);
+      if (Number.isFinite(c.lo)) x.lo = c.lo;
+      if (Number.isFinite(c.hi)) x.hi = c.hi;
+      if (n) x.note = String(n).slice(0, 3000);
+      o[k] = x;
+    }
+    return JSON.stringify(o);
+  }
+  function putCfg(j) {
+    let o; try { o = JSON.parse(j); } catch { return; }
+    const T = ST.temp = ST.temp || {}; T.cfg = T.cfg || {}; T.notes = T.notes || {};
+    for (const k of ["fridge", "room"]) {
+      const x = (o && o[k]) || {}, c = {};
+      if (x.n) c.n = String(x.n).slice(0, 100);
+      for (const f of ["lo", "hi"]) if (Number.isFinite(x[f])) c[f] = x[f];
+      T.cfg[k] = c;
+      if (x.note) T.notes[k] = String(x.note).slice(0, 3000); else delete T.notes[k];
+    }
+  }
+  const unsent = all => { const d = diff(); return (all || rq.ok ? reqDiff().length + pend.req.size : 0) + d.add.length + d.del.length + Object.keys(d.temp).length + pend.add.size + pend.del.size + Object.keys(pend.temp).length; };
   // Remove shared records from this device. Anything not sent yet stays, hidden until the next sign-in.
   function wipe() {
     const P = ST.plog, now = flatTemp();
     if (P && P.e) P.e = P.e.filter(e => !C.ids[e.id]);
     for (const k in C.t) if (now[k] === C.t[k]) putTemp(k, "");
+    H.wipe();
     if (C.uid) C.pu = C.uid;
-    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, del: {}, keep: false });
-    pend.add.clear(); pend.del.clear(); pend.temp = {};
+    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, del: {}, rs: {}, tc: null, keep: false });
+    pend.req.clear(); pend.add.clear(); pend.del.clear(); pend.temp = {};
     A.save();
   }
 
@@ -174,6 +225,81 @@
     got("temp", cached); A.save();
     if (ch) paint();
   }
+  function onReq(cs, cached) {
+    if (!me) return;
+    const held = new Set((C.hold || {}).req || []), sent = C.rs || {};
+    for (const c of cs) {
+      if (c.pending) continue;
+      const [kind, m] = c.id.split("_"); if (!H.KS.includes(kind)) continue;
+      const B = H.box(kind);
+      for (const [k, x] of Object.entries(c.data.e || {})) {
+        const key = `${m}-${k}`, id = `${kind}|${key}`, r = B[key], dirty = r && (!r.v || r.d);
+        if (!/^\d{4}-\d\d-\d\d(_\d{1,2})?$/.test(key) || pend.req.has(id) || !Number.isInteger(x.v)) continue;
+        if (x.del) { delete (ST.rx || {})[id]; if (r && !dirty) delete B[key]; else if (r) { delete r.v; delete r.own; } continue; }
+        if ((ST.rx || {})[id]) continue;
+        const n = H.unpack(kind, x.j); if (!n) continue;
+        Object.assign(n, { v: x.v, own: String(x.own || ""), by: str(x.by) });
+        if (!dirty || H.pack(kind, r) === H.pack(kind, n)) { B[key] = n; if (held.delete(id)) C.hold.req = [...held]; }
+        else if (x.v !== r.v && x.j !== sent[id]) H.clash(kind, key, n);
+      }
+    }
+    if (!cached && !rq.ok) { rq.ok = true; rq.err = ""; soon(); }
+    A.save(); H.refresh(); ui();
+  }
+  async function sendReq([id, del]) {
+    const [kind, key] = id.split("|"), m = key.slice(0, 7), k = key.slice(8), r = H.get(kind, key), by = me.uid;
+    if (del ? !(ST.rx || {})[id] : !r) return;
+    const j = del ? null : H.pack(kind, r), v = del ? ST.rx[id] : r.v || 0;
+    pend.req.add(id);
+    C.rs = C.rs || {};
+    const last = C.rs[id];
+    if (!del) { C.rs[id] = j; A.save(); }
+    let back = null;
+    try {
+      const x = await api.setReq(kind, m, k, { j, v, uid: by, by: str(me.name).slice(0, 100), sent: last });
+      if (!me || me.uid !== by) return;
+      delete C.rs[id];
+      if (x.clash) back = x.clash;
+      if (del) delete ST.rx[id];
+      else if (!x.clash) {
+        const n = H.get(kind, key);
+        if (n) { n.v = x.v; n.own = x.own; n.by = n.by || str(me.name); if (H.pack(kind, n) === j) delete n.d; else n.d = 1; }
+        else (ST.rx = ST.rx || {})[id] = x.v; // deleted here while it was being sent
+      }
+    } catch (e) {
+      if (!del || !e || e.code !== "permission-denied") throw e;
+      delete ST.rx[id]; // not allowed to delete: show the slip again
+      const s = await api.get(`req/${kind}_${m}`); back = s && s.e && s.e[k];
+    } finally { pend.req.delete(id); }
+    if (back) onReq([{ id: `${kind}_${m}`, data: { e: { [k]: back } } }], false);
+  }
+  async function pushReq() {
+    if (!me || !rq.ok) return;
+    rq.err = "";
+    for (const x of reqDiff()) try { if (me && rq.ok) await sendReq(x); } catch (e) { rq.err = errText(e); }
+    if (me && tc.ok && !tc.busy && !C.hold) {
+      const j = cfgNow(), by = me.uid;
+      if (j !== C.tc && (C.tc || j !== '{"fridge":{},"room":{}}')) { tc.busy = true; try { await api.setTempCfg(by, j); if (me && me.uid === by) C.tc = j; } catch (e) { fail = errText(e); } finally { tc.busy = false; } }
+    }
+    A.save(); H.draw(); ui();
+  }
+  function onCfg(d) {
+    if (!me) return;
+    tc.ok = true;
+    if (d && typeof d.j === "string" && d.j !== C.tc) {
+      const mine = cfgNow();
+      if (!C.tc || mine === C.tc) { putCfg(d.j); C.tc = cfgNow(); paint(); } else C.tc = d.j; // changed here too: this device's change is sent next
+      A.save();
+    }
+    soon();
+  }
+  // Until the new rules are published these two are refused. Try again now and then, so publishing is all it takes.
+  function listenReq() {
+    if (!me) return;
+    if (!rq.off) { rq.off = api.listenMonths("req", since("req"), onReq, e => { rq.off = null; rq.ok = false; rq.err = e && e.code === "permission-denied" ? "ยังไม่ได้อัปเดตกฎใน Firebase" : errText(e); H.draw(); ui(); }); }
+    if (!tc.off) { tc.off = api.listenDoc("kv/temp", onCfg, () => { tc.off = null; tc.ok = false; }); }
+  }
+  function stopReq() { for (const x of [rq, tc]) { if (x.off) x.off(); x.off = null; x.ok = false; } rq.err = ""; }
   const seen = {};
   function got(k, cached) {
     if (!cached) seen[k] = 1;
@@ -224,7 +350,7 @@
         finally { for (const [k, x] of keys) if (pend.temp[k] === x) delete pend.temp[k]; }
       });
     }
-    if (!jobs.length) return ui();
+    jobs.push(pushReq);
     ui();
     // One write at a time: entries of one month share a document.
     for (const j of jobs) try { await j(); C.at = Date.now(); } catch (x) { fail = errText(x); }
@@ -249,8 +375,8 @@
       if (C.uid) wipe();
       // Records made on this device before accounts, or left by another person, wait for a decision.
       const L = logs(); for (const e of L) if (!/^[\w-]{8,40}$/.test(e.id || "")) e.id = uid();
-      const t = Object.keys(flatTemp()).filter(k => TKEY.test(k));
-      if (C.pu !== id) C.hold = L.length || t.length ? { log: L.map(e => e.id), temp: t } : null;
+      const t = Object.keys(flatTemp()).filter(k => TKEY.test(k)), rs = H.KS.flatMap(k => Object.keys(H.box(k)).map(x => k + "|" + x));
+      if (C.pu !== id) C.hold = L.length || t.length || rs.length ? { log: L.map(e => e.id), temp: t, req: rs } : null;
       C.uid = id;
     }
     me = { uid: id, u: p.u, name: p.name, role: p.role };
@@ -270,8 +396,9 @@
         A.redrawForms(); ui(); if ($("sydlg").open) draw();
       }, () => {}),
     ];
+    listenReq();
     if (p.role === "admin") watchUsers();
-    remount(); paint(); ui();
+    remount(); paint(); ui(); H.refresh();
     if (offline) fail = "";
   }
   function watchUsers() {
@@ -288,10 +415,10 @@
       if (ask) {
         clearTimeout(pushT);
         await Promise.race([push(), new Promise(r => setTimeout(r, 4000))]);
-        const n = unsent();
+        const n = unsent(true);
         if (n) msg = `ออกจากระบบแล้ว มี ${n} รายการที่ยังส่งไม่สำเร็จ เก็บไว้ในเครื่องนี้ จะส่งเองเมื่อคุณเข้าสู่ระบบอีกครั้ง`;
       }
-      offs.forEach(f => f && f()); offs = [];
+      offs.forEach(f => f && f()); offs = []; stopReq();
       me = null; users = null; owner = null; ready = false; fail = "";
       wipe(); tab(null);
       await api.logout().catch(() => {});
@@ -347,10 +474,10 @@
     note = "";
   }
   function drawMe() {
-    const ad = me.role === "admin", h = C.hold, hn = h ? h.log.filter(i => logs().some(e => e.id === i)).length : 0, ht = h ? h.temp.length : 0;
+    const ad = me.role === "admin", h = C.hold, hn = h ? h.log.filter(i => logs().some(e => e.id === i)).length : 0, ht = h ? h.temp.length : 0, hr = h ? (h.req || []).filter(i => H.get(...i.split("|"))).length : 0;
     const TN = { fridge: "ตู้เย็น", room: "ห้องยา" };
     D.innerHTML = `<h2 id="syh">${esc(me.name)}</h2><p>${esc(me.u)} · ${ad ? "ผู้ดูแลระบบ" : "ผู้ใช้"}<br><span id="cstat"></span></p>
-${hn || ht ? `<div class="box"><b>เครื่องนี้มีบันทึกเดิมที่ยังไม่อยู่ในระบบกลาง</b><p>${[hn ? `ผลิตยา ${hn} Lot` : "", ht ? `อุณหภูมิ ${ht} ช่อง` : ""].filter(Boolean).join(" · ")} ตรวจก่อนว่าเป็นบันทึกจริงของงานผลิตยา</p><button type="button" class="btn" data-up>นำขึ้นระบบกลาง</button></div>` : ""}
+${hn || ht || hr ? `<div class="box"><b>เครื่องนี้มีบันทึกเดิมที่ยังไม่อยู่ในระบบกลาง</b><p>${[hn ? `ผลิตยา ${hn} Lot` : "", ht ? `อุณหภูมิ ${ht} ช่อง` : "", hr ? `ใบเบิก ${hr} ใบ` : ""].filter(Boolean).join(" · ")} ตรวจก่อนว่าเป็นบันทึกจริงของงานเภสัชกรรม</p><button type="button" class="btn" data-up>นำขึ้นระบบกลาง</button></div>` : ""}
 ${conflicts.length ? `<div class="box"><b>อุณหภูมิ ${conflicts.length} ช่องไม่ตรงกับระบบกลาง ใช้ค่าจากระบบกลาง</b><p>ค่าเดิมในเครื่องนี้: ${conflicts.slice(0, 20).map(([k, a, b]) => { const [, l, m, s] = k.split("|"); return esc(`${TN[l]} ${parseInt(s)}/${m.slice(5)} ${s.endsWith("a") ? "เช้า" : s.endsWith("p") ? "บ่าย" : "ชื่อ"} ${a} (ระบบกลาง ${b})`); }).join(", ")}</p></div>` : ""}
 <p class="er" id="cmsg" aria-live="polite">${esc(note)}</p>
 ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || []).map(u => { const fix = u.uid === owner || u.uid === me.uid; return `<li><div><b>${esc(u.name)}</b><small>${esc(u.u)}${u.active ? "" : " · ปิดแล้ว"}${u.uid === me.uid ? " · คุณ" : ""}</small></div>${fix ? "<span>ผู้ดูแลระบบ</span>" : `<select data-role="${esc(u.uid)}" aria-label="สิทธิ์ของ ${esc(u.name)}"><option value="user">ผู้ใช้</option><option value="admin"${u.role === "admin" ? " selected" : ""}>ผู้ดูแลระบบ</option></select><button type="button" class="btn ghost" data-act="${esc(u.uid)}">${u.active ? "ปิดบัญชี" : "เปิดบัญชี"}</button>`}</li>`; }).join("")}</ul>
@@ -454,16 +581,25 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
       const k = `${kind}|${lm}|${slot}`, b = C.t[k] || "";
       if (TKEY.test(k) && x && x !== ((X.t || {})[k] || "") && (mine[k] || "") === b && x !== b) { putTemp(k, String(x)); ch = true; }
     }
-    if (ch) { A.save(); paint(); soon(); }
+    for (const kind of H.KS) for (const [key, r] of Object.entries((o.rold || {})[kind] || {})) {
+      const m = H.get(kind, key), id = kind + "|" + key;
+      if ((!r.v || r.d) && !(ST.rx || {})[id] && (!m || (m.v && !m.d)) && !(m && m.v > (r.v || 0))) { H.box(kind)[key] = r; ch = true; }
+    }
+    for (const [id, v] of Object.entries(o.rx || {})) if (!(ST.rx || {})[id]) { const [kind, key] = id.split("|"), m = H.get(kind, key); if (m && m.v === v && !m.d) { (ST.rx = ST.rx || {})[id] = v; delete H.box(kind)[key]; ch = true; } }
+    if (ch) { A.save(); paint(); H.refresh(); soon(); }
   });
   A.logSince = () => since("log");
   A.canDel = e => !e.own || !me || e.own === me.uid || me.role === "admin";
-  window.ARHC = { locked, gate };
-  for (const t of ["input", "click", "change"]) addEventListener(t, e => { if (e.target.closest && e.target.closest("#dbody")) soon(); });
+  window.ARHC = {
+    locked, gate, soon,
+    req: () => ({ me: !!me, err: rq.err }),
+    canDel: r => !r.own || !me || r.own === me.uid || me.role === "admin",
+  };
+  for (const t of ["input", "click", "change"]) addEventListener(t, e => { if (e.target.closest && e.target.closest("#dbody,#v-req")) soon(); });
   addEventListener("online", () => push()); addEventListener("offline", ui);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { idle(); push(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { idle(); listenReq(); push(); } });
   for (const t of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(t, () => { if (idle()) lastAct = Date.now(); }, { passive: true, capture: true });
-  setInterval(() => { if (idle()) push(); }, 60000);
+  setInterval(() => { if (idle()) { listenReq(); push(); } }, 60000);
   // Returns false once the session has timed out. Checked on return to the page too, because phones pause timers.
   function idle() {
     if (!me || C.keep || Date.now() - lastAct < IDLE_MIN * 60000) return true;
@@ -489,5 +625,5 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
   let watching = false;
   function watchAuth() { if (watching || !api) return; watching = true; api.onUser(u => { if (!u && me && !booting) leave("ออกจากระบบแล้ว"); }); }
   D.addEventListener("close", watchAuth);
-  gate(); paint(); ui();
+  gate(); paint(); ui(); H.refresh();
 })();
