@@ -596,7 +596,7 @@ button.mark{border:0;padding:0;cursor:pointer}
   <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
 </div></main>
-<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิตและอุณหภูมิรวมกับเครื่องอื่นเมื่อเชื่อมข้อมูลทุกเครื่อง<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
+<footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิตและอุณหภูมิใช้ร่วมกันทุกเครื่องเมื่อเข้าสู่ระบบ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -1297,7 +1297,7 @@ function cChemo(){const now=new Date(),B=[];for(let i=5;i>=0;i--){const d=new Da
  <p class="sub">นับจาก Chemo Prep Record ซึ่งเริ่มบันทึก 9 ก.ค. 69</p>`}
 (async()=>{let m=null;try{m=await claude.use("mcp")}catch{}if(!m)return;try{m.watchTool("Google Sheets","get_values",{spreadsheetId:CHEMO_SHEET,range:"'Chemo Prep Record'!A1:A5000"},ev=>{if(ev.type!=="data")return;const c=parse(ev.result&&ev.result.payload);if(c&&Array.isArray(c.values))setChemo(chemoCount(c.values))},{refetchInterval:600000})}catch{}})();
 // Accounts and data shared between devices live in cloud.js (loaded after this script).
-function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot)n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
+function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot&&!String(e.note||"").includes("เลข Lot ซ้ำในบันทึกเดิม"))n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
 // repaint an open form from the stored data, unless someone is typing in it
 function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
 const newId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
