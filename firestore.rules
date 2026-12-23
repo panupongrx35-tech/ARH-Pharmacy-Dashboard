@@ -88,6 +88,42 @@ service cloud.firestore {
         && stamped(request.resource.data);
     }
 
+    // ใบเบิกยาเคมี (chemo) น้ำเกลือ (sal) หน่วยจ่ายกลาง (cs) 1 ชนิดต่อ 1 เดือน เช่น chemo_2026-12
+    // e = {วันที่: ใบเบิก} · k = ใบที่แก้ในครั้งนี้ · j = เนื้อหาใบเบิก · v = เลขรุ่น ต้องเพิ่มทีละ 1 จึงเขียนทับงานของคนอื่นที่ยังไม่เห็นไม่ได้
+    // ทุกคนที่มีบัญชีแก้ใบเบิกได้ ลบได้เฉพาะผู้สร้างใบหรือผู้ดูแล และการลบเป็นแค่การทำเครื่องหมาย
+    match /req/{id} {
+      function validSlip(d) {
+        return d.keys().hasOnly(['j', 'v', 'own', 'uid', 'by', 'at', 'del'])
+          && txt(d.j, 50000) && txt(d.by, 100) && d.v is int && d.del is bool && stamped(d);
+      }
+      function newSlip(d, v) { return validSlip(d) && d.v == v && d.own == request.auth.uid && d.del == false; }
+      function nextSlip(o, d) {
+        return o.del ? newSlip(d, o.v + 1)
+          : validSlip(d) && d.v == o.v + 1 && d.own == o.own
+            && (d.del == false || (d.j == o.j && (o.own == request.auth.uid || admin())));
+      }
+      function validMonth(d) {
+        return d.keys().hasOnly(['ym', 'k', 'e']) && d.ym == id.split('_')[1]
+          && d.k is string && d.k.matches('[0-9]{2}(_[0-9]{1,2})?');
+      }
+      allow read: if active();
+      allow create: if active() && id.matches('(chemo|sal|cs)_[0-9]{4}-[0-9]{2}') && validMonth(request.resource.data)
+        && request.resource.data.e.keys().hasOnly([request.resource.data.k])
+        && newSlip(request.resource.data.e[request.resource.data.k], 1);
+      allow update: if active() && validMonth(request.resource.data)
+        && request.resource.data.e.diff(resource.data.e).affectedKeys() == [request.resource.data.k].toSet()
+        && (request.resource.data.k in resource.data.e
+          ? nextSlip(resource.data.e[request.resource.data.k], request.resource.data.e[request.resource.data.k])
+          : newSlip(request.resource.data.e[request.resource.data.k], 1));
+    }
+
+    // ชื่อจุดวัด ช่วงอุณหภูมิ และข้อปฏิบัติท้ายแบบฟอร์ม
+    match /kv/temp {
+      allow read: if active();
+      allow create, update: if active() && request.resource.data.keys().hasOnly(['j', 'uid', 'at'])
+        && txt(request.resource.data.j, 8000) && stamped(request.resource.data);
+    }
+
     // จำนวนเคมีบำบัดต่อเดือน เก็บเฉพาะยอดนับ ไม่มีข้อมูลผู้ป่วย
     match /kv/chemo {
       allow read: if active();
