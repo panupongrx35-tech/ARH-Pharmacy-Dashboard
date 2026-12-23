@@ -1201,7 +1201,11 @@ function navMoved(key){const i=ORDER.indexOf(key);root.style.setProperty("--dir"
 new ResizeObserver(pill).observe($("gnav"));if(document.fonts)document.fonts.ready.then(pill);
 // hide the phone tab bar while the on-screen keyboard is likely up
 const isField=t=>t&&t.matches&&t.matches("input:not([type=checkbox]),textarea");
-addEventListener("focusin",e=>document.body.classList.toggle("kb",isField(e.target)&&matchMedia("(pointer:coarse)").matches));addEventListener("focusout",()=>document.body.classList.remove("kb"));
+// The bottom menu hides while typing. It must not slide back under a finger that is pressing a button,
+// or the tap lands on the menu and the button never fires. So it returns only after the tap has ended.
+let kbT=0,kbDown=false;const kbShow=()=>{clearTimeout(kbT);kbT=setTimeout(()=>{if(!kbDown&&!isField(document.activeElement))document.body.classList.remove("kb")},350)};
+addEventListener("focusin",e=>{if(isField(e.target)&&matchMedia("(pointer:coarse)").matches){clearTimeout(kbT);document.body.classList.add("kb")}});addEventListener("focusout",kbShow);
+addEventListener("pointerdown",()=>{kbDown=true},true);for(const t of ["pointerup","pointercancel"])addEventListener(t,()=>{kbDown=false;kbShow()},true);
 // count-up for item counts only (never for doses)
 function countUp(el){const to=+el.dataset.n;if(!motionOn()||!(to>0)){el.textContent=f(to,0);return}const t0=performance.now(),D=900;(function s(t){const p=Math.min(1,Math.max(0,(t-t0)/D));el.textContent=f(Math.round(to*(1-(1-p)**4)),0);if(p<1&&el.isConnected)requestAnimationFrame(s)})(t0)}
 // ---- overview ----
@@ -1296,7 +1300,8 @@ function cChemo(){const now=new Date(),B=[];for(let i=5;i>=0;i--){const d=new Da
 function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot)n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
 // repaint an open form from the stored data, unless someone is typing in it
 function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
-Object.assign(window.ARH,{setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
+const newId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+Object.assign(window.ARH,{newId,setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 
 // Live data from the viewer's Google Sheets connector, when available

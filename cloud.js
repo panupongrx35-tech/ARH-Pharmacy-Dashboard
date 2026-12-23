@@ -13,13 +13,13 @@
   if (ST.sync) { delete ST.sync; A.save(); } // old shared-passcode link
   if (!makeApi) return;
 
-  const C = ST.cloud = Object.assign({ uid: null, ids: {}, t: {}, hold: null }, ST.cloud);
+  const C = ST.cloud = Object.assign({ uid: null, ids: {}, t: {}, del: {}, hold: null }, ST.cloud);
   let api = null, me = null, fail = "", users = null, offs = [], ready = false, view = "", note = "", conflicts = [], lastAct = Date.now(), pushT = 0, owner = null, booting = false;
   const pend = { add: new Set(), del: new Set(), temp: {} };
   const TAB = "arh-dash-tab";
   const FIELDS = ["d", "n", "s", "lot", "exp", "q", "by", "to", "note"];
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "");
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""));
+  const uid = A.newId;
   const email = u => u.trim().toLowerCase() + "@" + DOMAIN;
   const since = () => { const d = new Date(); return ym(new Date(d.getFullYear(), d.getMonth() - MONTHS + 1, 1)); };
   const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
@@ -103,12 +103,13 @@
   function diff() {
     const L = logs();
     for (const e of L) if (!/^[\w-]{8,40}$/.test(e.id || "")) e.id = uid();
-    const hold = C.hold || { log: [], temp: [] }, hl = new Set(hold.log), ht = new Set(hold.temp), here = new Set(L.map(e => e.id)), now = flatTemp(), temp = {};
+    const hold = C.hold || { log: [], temp: [] }, hl = new Set(hold.log), ht = new Set(hold.temp), now = flatTemp(), temp = {};
     for (const k in now) if (TKEY.test(k) && C.t[k] !== now[k] && !ht.has(k) && pend.temp[k] !== now[k]) temp[k] = now[k];
     for (const k in C.t) if (!(k in now) && pend.temp[k] !== "") temp[k] = "";
     return {
       add: L.filter(e => !C.ids[e.id] && !hl.has(e.id) && !pend.add.has(e.id) && isDate(e.d)),
-      del: Object.keys(C.ids).filter(i => !here.has(i) && !pend.del.has(i)), temp,
+      // Only lots the person deleted. A lot that is merely missing here is fetched again, never deleted centrally.
+      del: Object.keys(C.del).filter(i => !pend.del.has(i)), temp,
     };
   }
   const unsent = () => { const d = diff(); return d.add.length + d.del.length + Object.keys(d.temp).length + pend.add.size + pend.del.size + Object.keys(pend.temp).length; };
@@ -118,7 +119,7 @@
     if (P && P.e) P.e = P.e.filter(e => !C.ids[e.id]);
     for (const k in C.t) if (now[k] === C.t[k]) putTemp(k, "");
     if (C.uid) C.pu = C.uid;
-    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, keep: false });
+    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, del: {}, keep: false });
     pend.add.clear(); pend.del.clear(); pend.temp = {};
     A.save();
   }
@@ -133,14 +134,14 @@
       if (c.pending) continue;
       for (const [id, r] of Object.entries(c.data.e || {})) {
         const at = L.findIndex(e => e.id === id);
-        if (r.del) { if (at >= 0) { L.splice(at, 1); ch = true; } delete C.ids[id]; pend.add.delete(id); continue; }
-        if (at < 0 && !C.ids[id] && isDate(r.d)) {
+        if (r.del) { if (at >= 0) { L.splice(at, 1); ch = true; } delete C.ids[id]; delete C.del[id]; pend.add.delete(id); continue; }
+        if (at < 0 && !C.del[id] && isDate(r.d)) {
           const e = { id, own: r.uid };
           for (const k of FIELDS) e[k] = str(r[k]);
           if (e.exp && !isDate(e.exp)) e.exp = "";
           L.push(e); ch = true;
         } else if (at >= 0 && L[at].own !== r.uid) { L[at].own = r.uid; ch = true; }
-        C.ids[id] = c.id; // here before but missing now = deleted on this device, sent by push()
+        C.ids[id] = c.id;
       }
     }
     got("log", cached); A.save();
@@ -176,8 +177,8 @@
   async function push() {
     if (!me || !ready || navigator.onLine === false) return ui();
     const d = diff(), by = me.uid;
-    // A sudden mass removal is more likely a damaged copy on this device than a real deletion.
-    if (d.del.length > 5 && d.del.length > Object.keys(C.ids).length * 0.3) { fail = "หยุดการลบหลายรายการพร้อมกันไว้ก่อน ข้อมูลในระบบกลางยังอยู่ครบ ออกจากระบบแล้วเข้าใหม่"; d.del = []; } else fail = "";
+    fail = "";
+    A.save(); // ids are stored before sending, so a reload in between cannot send the same lot twice
     const jobs = [];
     for (const e of d.add) {
       const m = e.d.slice(0, 7), r = { uid: by };
@@ -194,13 +195,13 @@
       });
     }
     for (const id of d.del) {
-      const m = C.ids[id];
+      const m = C.del[id];
       pend.del.add(id);
       jobs.push(async () => {
-        try { await api.delLog(m, id, by); delete C.ids[id]; } catch (x) {
+        try { await api.delLog(m, id, by); delete C.ids[id]; delete C.del[id]; } catch (x) {
           if (!x || x.code !== "permission-denied") throw x;
           const s = await api.get("log/" + m), r = s && s.e && s.e[id];
-          delete C.ids[id];
+          delete C.ids[id]; delete C.del[id];
           if (r && !r.del) { onLog([{ id: m, data: { e: { [id]: r } } }], false); throw x; }
         } finally { pend.del.delete(id); }
       });
@@ -430,6 +431,22 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
   document.addEventListener("click", e => { if (e.target.closest("[data-login]")) open(); });
 
   /* ---------- เริ่มทำงาน ---------- */
+  A.onDel = e => { if (me && (C.ids[e.id] || pend.add.has(e.id))) C.del[e.id] = e.d.slice(0, 7); };
+  // Two tabs share one storage slot and the last save wins, so take over what the other tab has not sent yet.
+  addEventListener("storage", ev => {
+    if (!me || ev.key !== "arh-pharm-v1" || !ev.newValue) return;
+    let o; try { o = JSON.parse(ev.newValue); } catch { return; }
+    const X = o.cloud || {}; if (X.uid !== me.uid) return;
+    const L = logs(), have = new Set(L.map(e => e.id)); let ch = false;
+    for (const e of (o.plog || {}).e || []) if (e.id && !have.has(e.id) && !(X.ids || {})[e.id] && !C.ids[e.id]) { L.push(e); ch = true; }
+    for (const [id, m] of Object.entries(X.del || {})) if (!C.del[id]) { C.del[id] = m; const i = L.findIndex(e => e.id === id); if (i >= 0) { L.splice(i, 1); ch = true; } }
+    const mine = flatTemp(), T = o.temp || {};
+    for (const kind of ["v", "who"]) for (const [lm, M] of Object.entries(T[kind] || {})) for (const [slot, x] of Object.entries(M || {})) {
+      const k = `${kind}|${lm}|${slot}`, b = C.t[k] || "";
+      if (TKEY.test(k) && x && x !== ((X.t || {})[k] || "") && (mine[k] || "") === b && x !== b) { putTemp(k, String(x)); ch = true; }
+    }
+    if (ch) { A.save(); paint(); soon(); }
+  });
   A.canDel = e => !e.own || !me || e.own === me.uid || me.role === "admin";
   window.ARHC = { locked, gate };
   for (const t of ["input", "click", "change"]) addEventListener(t, e => { if (e.target.closest && e.target.closest("#dbody")) soon(); });
