@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   // OAuth client ID ของเว็บนี้ (ไม่ใช่รหัสลับ) ว่างไว้ = ซ่อนปุ่มดึงจากไดรฟ์
-  const DRIVE_CLIENT = "";
+  const DRIVE_CLIENT = "338323379638-u0fth4iieqb9qbo0u9kddjina5bi31sk.apps.googleusercontent.com";
   const KIND = { chemo: "ใบเบิกยาเคมี", sal: "ใบเบิกน้ำเกลือ" };
   const CSS = `#rold{margin-bottom:14px}#rold h3{margin:0;font-size:22px}#rold p{margin:6px 0}#rold .rob{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#rold .rob select{width:auto;min-width:min(260px,100%);flex:0 1 auto}#rold .rob input{flex:1 1 260px;width:auto}
 .rol{list-style:none;margin:10px 0;padding:0}.rol li{display:grid;grid-template-columns:32px minmax(0,1fr) 190px;gap:4px 12px;align-items:start;border-top:1px solid var(--line);padding:10px 0}.rol input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:var(--brand);margin:2px 0 0}.rol b{overflow-wrap:anywhere}.rol small{display:block;font-size:17px;color:var(--mute);line-height:1.35}.rol .nt{color:light-dark(#92400e,#fcd34d);font-weight:600}.rol .no{opacity:.65}.rol .mv{display:flex;gap:8px;align-items:center;min-height:44px;font-size:17px}
