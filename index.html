@@ -438,17 +438,12 @@ button.mark{border:0;padding:0;cursor:pointer}
     <g class="fl f2"><path d="M330 40v14M323 47h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>
   </svg></div>
   <div class="kpis" id="kpis"></div>
-  <div class="ovh"><h2>ภาพรวมวันนี้</h2><span class="ovb"><button type="button" class="syb" id="syb"></button><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></span></div>
+  <div class="ovh"><h2>ภาพรวมวันนี้</h2><span class="ovb"><button type="button" class="syb" id="syb" hidden></button><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></span></div>
   <p class="demob" id="sydup" hidden></p>
   <p class="demob" id="demob" hidden>ตัวเลขในกราฟการผลิต ยาใกล้หมดอายุ และอุณหภูมิเป็น<b>ข้อมูลตัวอย่าง</b> ไม่ใช่ข้อมูลจริง และไม่ถูกบันทึก</p>
   <div class="ov" id="ov" tabindex="0" role="region" aria-label="ภาพรวมวันนี้"></div>
 </div></div>
-<dialog id="sydlg" aria-labelledby="syh"><form id="syf"><h2 id="syh">เชื่อมข้อมูลทุกเครื่อง</h2>
- <p>บันทึกการผลิตยาและอุณหภูมิจะรวมอยู่ใน Google Sheet กลาง ทุกเครื่องที่ใส่ลิงก์และรหัสเดียวกันเห็นข้อมูลชุดเดียวกัน</p>
- <label for="syurl">ลิงก์ Web app</label><input id="syurl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
- <label for="sykey">รหัสเชื่อมต่อ</label><input id="sykey" type="password" autocomplete="off">
- <p class="saved" id="symsg" aria-live="polite"></p>
- <div class="syr"><button class="btn">เชื่อมและซิงก์</button><button type="button" class="btn ghost" id="syx">ปิด</button><button type="button" class="btn ghost" id="syoff" hidden>เลิกเชื่อมเครื่องนี้</button></div></form></dialog>
+<dialog id="sydlg" aria-labelledby="syh"></dialog>
 
 <main><div class="wrap">
 <a class="talert" id="talert" href="#docs/tp" hidden></a>
@@ -999,7 +994,7 @@ async function printDocTo(doc,msg,keep){
 const TLOC={fridge:{n:"ตู้เย็นเก็บยา",lo:2,hi:8},room:{n:"ห้องยา",lo:20,hi:30}};
 function tempOut(){const T=ST.temp||{},ym=todayISO().slice(0,7),r={fridge:0,room:0,last:null};
  for(const k of ["fridge","room"]){const c=Object.assign({},TLOC[k],(T.cfg||{})[k]||{}),v=(T.v||{})[k+"|"+ym]||{};for(const [slot,x] of Object.entries(v)){const n=parseFloat(x);if(Number.isFinite(n)&&(n<c.lo||n>c.hi)){r[k]++;r.last=r.last||{k,slot,n}}}}return r}
-function refreshAlerts(){const o=tempOut(),n=o.fridge+o.room,el=$("talert");if(!n){el.hidden=true;return}
+function refreshAlerts(){const o=tempOut(),n=o.fridge+o.room,el=$("talert");if(!n||(window.ARHC&&window.ARHC.locked())){el.hidden=true;return}
  el.hidden=false;el.textContent=`⚠ อุณหภูมินอกช่วงเดือนนี้ ${n} ครั้ง (${[o.fridge?`ตู้เย็น ${o.fridge}`:"",o.room?`ห้องยา ${o.room}`:""].filter(Boolean).join(" · ")}) กดเพื่อดูแบบบันทึกอุณหภูมิ`}
 // Logo: header + printed forms. Hospital logo is the default; choice stays on this device.
 const LGI={
@@ -1032,6 +1027,7 @@ window.ARH={printLogo,get ST(){return ST},save,esc,$,PCSS,PJS,thDate,todayISO,nv
 async function openDocTab(k){
  if(!FMODS[k])k="fm";DK=k;ST.dk=k;save();
  for(const b of $("dtab").children)b.setAttribute("aria-pressed",String(b.dataset.k===k));
+ if(window.ARHC)window.ARHC.gate();
  const body=$("dbody");for(const el of body.children)el.hidden=el.dataset.k!==k;
  if(mounted[k])return;
  let el=document.createElement("div");el.dataset.k=k;el.innerHTML='<p class="dload">กำลังโหลด…</p>';body.appendChild(el);mounted[k]=el;
@@ -1237,7 +1233,10 @@ const GT={"5 Infections":"ยาต้านการติดเชื้อ","
 function cGrp(){const d=OV.fm;if(!d)return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3></header><p class="dload">กำลังโหลด…</p>`;const n={};for(const r of d)n[r[0]]=(n[r[0]]||0)+1;const R=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8);
  return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3><small>จากบัญชียา ปีงบ 69</small></header>${hb(R.map(([k,v])=>[GT[k]||k.replace(/^\d+\s/,""),v,"#9333ea"]),R[0][1])}`}
 const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){seen.unobserve(x.target);x.target.classList.add("in");x.target.querySelectorAll("[data-n]").forEach(countUp)}},{threshold:.25});
-const CARD={a:E=>cProd(E),b:()=>cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>cExp(E),c:()=>cAcc(),e:()=>cGrp()};
+// With accounts turned on, shared records are shown only to a signed-in user.
+const locked=()=>!OV.demo&&!!(window.ARHC&&window.ARHC.locked());
+const cLock=t=>`<header><h3>${t}</h3></header><p class="sub">เข้าสู่ระบบเพื่อดูข้อมูลที่ใช้ร่วมกันทุกเครื่อง</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`;
+const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>locked()?cLock("Lot ใกล้หมดอายุ"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=ST.ovm=b.dataset.m;save();renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
@@ -1293,41 +1292,11 @@ function cChemo(){const now=new Date(),B=[];for(let i=5;i>=0;i--){const d=new Da
  <div class="bars">${B.map((b,i)=>`<div class="${i===5?"now":""}" style="--i:${i};--h:${Math.max(b[1]?3:0,b[1]/mx*100)}%"><b>${f(b[1],0)}</b><u><i></i></u><span>${esc(b[0])}</span></div>`).join("")}</div>
  <p class="sub">นับจาก Chemo Prep Record ซึ่งเริ่มบันทึก 9 ก.ค. 69</p>`}
 (async()=>{let m=null;try{m=await claude.use("mcp")}catch{}if(!m)return;try{m.watchTool("Google Sheets","get_values",{spreadsheetId:CHEMO_SHEET,range:"'Chemo Prep Record'!A1:A5000"},ev=>{if(ev.type!=="data")return;const c=parse(ev.result&&ev.result.payload);if(c&&Array.isArray(c.values))setChemo(chemoCount(c.values))},{refetchInterval:600000})}catch{}})();
-// Shared store = the hospital's own Google Sheet behind an Apps Script web app (gas/Code.gs).
-const SY=ST.sync=ST.sync||{},GAS=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/,inClaude=/claude/.test(location.hostname);SY.ids=SY.ids||[];SY.t=SY.t||{};
-let syBusy=false,syT=0,syFail="";
-const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
-function flatTemp(){const o={},T=ST.temp||{};for(const [k,src] of [["v",T.v],["who",T.who]])for(const [lm,m] of Object.entries(src||{}))for(const [s,x] of Object.entries(m||{}))if(String(x).trim())o[`${k}|${lm}|${s}`]=String(x).trim();return o}
-function syncDiff(){const L=((ST.plog||{}).e)||[];for(const e of L)if(!e.id)e.id=uid();const known=new Set(SY.ids),here=new Set(L.map(e=>e.id)),now=flatTemp(),temp={};
- for(const k in now)if(SY.t[k]!==now[k])temp[k]=now[k];for(const k in SY.t)if(!(k in now)&&SY.t[k])temp[k]="";
- return{add:L.filter(e=>!known.has(e.id)),del:SY.ids.filter(i=>!here.has(i)),temp}}
+// Accounts and data shared between devices live in cloud.js (loaded after this script).
 function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot)n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
-function syncUI(){const b=$("syb"),dup=dupLots();b.className="syb"+(syFail?" bad":SY.url?" ok":"");b.textContent=syBusy?"กำลังซิงก์…":syFail?"ซิงก์ไม่สำเร็จ":SY.url?`ซิงก์แล้ว ${SY.at?new Date(SY.at).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}):""}`:"เชื่อมข้อมูลทุกเครื่อง";
- $("sydup").hidden=!dup.length;$("sydup").textContent=dup.length?`พบเลข Lot ซ้ำ: ${dup.slice(0,4).join(", ")}${dup.length>4?" …":""} โปรดตรวจในบันทึกการผลิต`:"";$("syoff").hidden=!SY.url;
- $("symsg").textContent=syFail||(inClaude?"หน้าใน Claude เชื่อมไม่ได้ ใช้ปุ่มนี้ในเว็บแอปแทน":"")}
-const SYERR={bad_key:"รหัสเชื่อมต่อไม่ถูกต้อง",busy:"ระบบกลางกำลังทำงาน จะลองใหม่เอง",net:"ติดต่อข้อมูลกลางไม่ได้ ข้อมูลยังอยู่ในเครื่องนี้ จะลองใหม่เอง"};
-async function syncNow(){if(syBusy||!SY.url||!GAS.test(SY.url))return;if(!navigator.onLine){syFail=SYERR.net;syncUI();return}
- syBusy=true;syncUI();const url=SY.url,D=syncDiff(),now=new Date(),since=isoD(new Date(now.getFullYear(),now.getMonth()-12,1)).slice(0,7);save();
- try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:SY.key,since,...D}),signal:AbortSignal.timeout?AbortSignal.timeout(45000):undefined});const o=await r.json();
-  if(SY.url!==url)return;if(!o.ok||!Array.isArray(o.log)||!o.temp)throw new Error(o.error||"server");
-  // entries typed or removed on this device while the request was running stay as they are
-  const P=ST.plog=ST.plog||{},cur=P.e||[],sent=new Set([...D.add.map(e=>e.id),...SY.ids]),curIds=new Set(cur.map(e=>e.id)),gone=new Set([...sent].filter(i=>!curIds.has(i)));
-  const next=[...o.log.filter(e=>!gone.has(e.id)),...cur.filter(e=>!e.id||!sent.has(e.id))],changed=JSON.stringify(next)!==JSON.stringify(cur);P.e=next;SY.ids=o.log.map(e=>e.id);
-  const T=ST.temp=ST.temp||{};T.v=T.v||{};T.who=T.who||{};const mine=flatTemp(),before={...SY.t,...D.temp};let tc=false;
-  for(const [k,x] of Object.entries(o.temp)){const [kind,loc,ym,slot]=k.split("|");if(!["v","who"].includes(kind)||!["fridge","room"].includes(loc)||!/^\d{4}-\d\d$/.test(ym)||!/^\d{1,2}[aprc]$/.test(slot||""))continue;if((mine[k]||"")!==(before[k]||""))continue;if((mine[k]||"")===x)continue;const m=T[kind][loc+"|"+ym]=T[kind][loc+"|"+ym]||{};x?m[slot]=x:delete m[slot];tc=true}
-  SY.t={...before,...o.temp};for(const k in SY.t)if(!SY.t[k])delete SY.t[k];
-  SY.at=Date.now();syFail="";if(o.chemo)setChemo(o.chemo);save();refreshAlerts();if(changed||tc){renderOv(["a","b","d"]);redrawForms()}
- }catch(e){syFail=SYERR[e.message]||SYERR.net}finally{syBusy=false;syncUI()}}
 // repaint an open form from the stored data, unless someone is typing in it
 function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
-const syncSoon=e=>{if(!SY.url||(e&&!e.target.closest?.("#dbody")))return;clearTimeout(syT);syT=setTimeout(()=>{const d=syncDiff();if(d.add.length||d.del.length||Object.keys(d.temp).length)syncNow()},4000)};
-addEventListener("input",syncSoon);addEventListener("click",syncSoon);addEventListener("online",()=>syncNow());document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow()});setInterval(()=>{if(!document.hidden)syncNow()},120000);
-$("syb").addEventListener("click",()=>{$("syurl").value=SY.url||"";$("sykey").value=SY.key||"";syncUI();$("sydlg").showModal()});
-$("syx").addEventListener("click",()=>$("sydlg").close());
-$("syf").addEventListener("submit",async e=>{e.preventDefault();const u=$("syurl").value.trim(),k=$("sykey").value.trim();if(!GAS.test(u)){$("symsg").textContent="ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec";return}
- if(u!==SY.url){SY.ids=[];SY.t={}}SY.url=u;SY.key=k;save();await syncNow();if(!syFail)$("sydlg").close()});
-$("syoff").addEventListener("click",()=>{delete SY.url;delete SY.key;SY.ids=[];SY.t={};syFail="";save();syncUI();$("sydlg").close()});
-syncUI();syncNow();
+Object.assign(window.ARH,{setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 
 // Live data from the viewer's Google Sheets connector, when available
@@ -1375,5 +1344,6 @@ const stamp=()=>$("status").textContent="ข้อมูลสดจาก Googl
 })();
 }
 </script>
+<script src="cloud.js"></script>
 </body>
 </html>
