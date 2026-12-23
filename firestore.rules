@@ -1,0 +1,99 @@
+rules_version = '2';
+// กฎความปลอดภัยของฐานข้อมูล ARH Pharmacy Dashboard
+// คัดลอกทั้งไฟล์ไปวางที่ Firebase console > Firestore Database > Rules แล้วกด Publish
+// ใช้กับโปรเจกต์ Firebase ของ dashboard เท่านั้น ห้ามวางทับกฎของ ARH Chemo Dose
+// - ต้องเข้าสู่ระบบด้วยบัญชีที่ผู้ดูแลระบบสร้างและยังเปิดใช้อยู่ จึงอ่านหรือเขียนข้อมูลได้
+// - บันทึกการผลิตแก้ย้อนหลังไม่ได้ ลบได้เฉพาะผู้บันทึกหรือผู้ดูแล และการลบเป็นแค่การทำเครื่องหมาย
+// - ทุกรายการเก็บบัญชีผู้บันทึกและเวลาจากเซิร์ฟเวอร์ ปลอมจากเครื่องผู้ใช้ไม่ได้
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function ownerDoc() { return /databases/$(database)/documents/meta/owner; }
+    function active() { return signedIn() && exists(userDoc(request.auth.uid)) && get(userDoc(request.auth.uid)).data.active == true; }
+    function admin() { return active() && get(userDoc(request.auth.uid)).data.role == 'admin'; }
+    function ownerUid() { return exists(ownerDoc()) ? get(ownerDoc()).data.uid : ''; }
+    function txt(v, n) { return v is string && v.size() <= n; }
+    function stamped(d) { return d.uid == request.auth.uid && d.at == request.time; }
+    function validUser() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['u', 'name', 'role', 'active', 'at', 'by'])
+        && txt(d.u, 40) && txt(d.name, 100) && d.role in ['admin', 'user'] && d.active is bool;
+    }
+
+    // ผู้ดูแลระบบหลักคนแรก: สร้างได้ครั้งเดียว
+    match /meta/owner {
+      allow get: if true;
+      allow create: if signedIn() && !exists(ownerDoc())
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(userDoc(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || admin();
+      allow list: if admin();
+      allow create: if validUser() && (
+        admin() ||
+        (signedIn() && request.auth.uid == uid && !exists(ownerDoc())
+          && getAfter(ownerDoc()).data.uid == uid
+          && request.resource.data.role == 'admin' && request.resource.data.active == true)
+      );
+      // ลดสิทธิ์หรือปิดบัญชีผู้ดูแลหลักและบัญชีตัวเองไม่ได้
+      allow update: if admin() && validUser()
+        && request.resource.data.u == resource.data.u
+        && !((uid == ownerUid() || uid == request.auth.uid)
+             && (request.resource.data.role != 'admin' || request.resource.data.active != true));
+    }
+
+    // บันทึกการผลิตยา 1 เดือนต่อ 1 เอกสาร (อ่านน้อย ไม่ชนโควตาฟรี) · e = {รหัสรายการ: รายการ} · k = รายการที่เพิ่มหรือลบในครั้งนี้
+    match /log/{ym} {
+      function validLot(d) {
+        return d.keys().hasOnly(['d', 'n', 's', 'lot', 'exp', 'q', 'by', 'to', 'note', 'del', 'uid', 'at'])
+          && d.d is string && d.d.matches(ym + '-[0-9]{2}')
+          && d.exp is string && d.exp.matches('([0-9]{4}-[0-9]{2}-[0-9]{2})?')
+          && txt(d.n, 300) && txt(d.s, 300) && txt(d.lot, 300) && txt(d.q, 300)
+          && txt(d.by, 300) && txt(d.to, 300) && txt(d.note, 300)
+          && d.del == false && d.uid == request.auth.uid && d.at == request.time;
+      }
+      function validHead(d) {
+        return d.keys().hasOnly(['ym', 'k', 'e']) && d.ym == ym
+          && d.k is string && d.k.matches('[A-Za-z0-9_-]{8,40}');
+      }
+      // ลบ = ทำเครื่องหมาย โดยผู้บันทึกรายการนั้นหรือผู้ดูแล
+      function markDeleted(o, d) {
+        return o.del == false && d.del == true && (o.uid == request.auth.uid || admin())
+          && d.diff(o).affectedKeys().hasOnly(['del', 'delBy', 'delAt'])
+          && d.delBy == request.auth.uid && d.delAt == request.time;
+      }
+      function oneChange(o, d) {
+        return d.e.diff(o.e).affectedKeys() == [d.k].toSet()
+          && (d.k in o.e ? markDeleted(o.e[d.k], d.e[d.k]) : validLot(d.e[d.k]));
+      }
+      allow read: if active();
+      allow create: if active() && ym.matches('[0-9]{4}-[0-9]{2}') && validHead(request.resource.data)
+        && request.resource.data.e.keys().hasOnly([request.resource.data.k])
+        && validLot(request.resource.data.e[request.resource.data.k]);
+      allow update: if active() && validHead(request.resource.data) && oneChange(resource.data, request.resource.data);
+    }
+
+    // อุณหภูมิ 1 จุดต่อ 1 เดือน เช่น fridge_2026-12
+    match /temp/{id} {
+      allow read: if active();
+      allow create, update: if active() && id.matches('(fridge|room)_[0-9]{4}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['ym', 'v', 'who', 'uid', 'at'])
+        && request.resource.data.ym == id.split('_')[1]
+        && request.resource.data.get('v', {}) is map && request.resource.data.get('v', {}).size() <= 62
+        && request.resource.data.get('who', {}) is map && request.resource.data.get('who', {}).size() <= 124
+        && stamped(request.resource.data);
+    }
+
+    // จำนวนเคมีบำบัดต่อเดือน เก็บเฉพาะยอดนับ ไม่มีข้อมูลผู้ป่วย
+    match /kv/chemo {
+      allow read: if active();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['n', 'last', 'uid', 'at'])
+        && request.resource.data.n is map && request.resource.data.n.size() <= 240
+        && txt(request.resource.data.last, 10) && stamped(request.resource.data);
+    }
+  }
+}
