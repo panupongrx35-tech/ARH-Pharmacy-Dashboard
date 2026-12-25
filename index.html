@@ -1304,10 +1304,10 @@ function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot&&!St
 // repaint an open form from the stored data, unless someone is typing in it
 function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
 const newId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
-Object.assign(window.ARH,{newId,setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,req:{get kind(){return RK},render:renderReq,reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)},
- // for chat.js: the page's own data, read only, and the functions that open one record
- kb:()=>({LINKS,DIL,PD,ARV,FORM,chemo,dil:dilLines}),openForm,openSop,sopGo,tempOut});
+Object.assign(window.ARH,{newId,setChemo,chemoCount,loadXl,renderOv,redrawForms,dupLots,req:{get kind(){return RK},render:renderReq,reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
+// for chat.js: the page's own data, read only, and the functions that open one record
+Object.assign(window.ARH,{kb:()=>({LINKS,DIL,PD,ARV,FORM,chemo,dil:dilLines}),openForm,openSop,sopGo,tempOut});
 
 // Live data from the viewer's Google Sheets connector, when available
 const parse=p=>{if(typeof p==="string"){try{p=JSON.parse(p)}catch{return null}}return p&&(p.content||p)};

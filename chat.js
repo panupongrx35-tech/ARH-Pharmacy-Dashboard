@@ -273,9 +273,12 @@
     if (!L.length) return { m: "sorry", t: p.keys.length ? `ผมไม่เจอ ${esc(names(p, ", "))} ในใบเบิกที่เก็บไว้ครับ` : "ยังไม่มีใบเบิกในประวัติครับ", b: btn("เปิดใบเบิก", () => open.req(kind || "chemo")) };
     return { m: "hi", t: p.keys.length ? `${esc(names(p, ", "))} อยู่ในใบเบิกเหล่านี้ครับ` : "ใบเบิกล่าสุดครับ", c: L.slice(0, p.keys.length ? 3 : 1).map(s => card({ k: H.KIND[s.k], h: dShort(s.d), html: list(s.i.slice(0, 12).map(x => `${esc(x[0])} <strong>${esc(x[qty[s.k]])}</strong> ${esc(s.k === "cs" ? "" : x[1])}`)) + (s.i.length > 12 ? `<p class="src">และอีก ${s.i.length - 12} รายการ</p>` : ""), b: btn("เปิดใบเบิก", () => open.req(s.k)) })) };
   }
+  // chemo.n: "YYYY-MM" = count. With n.t the counts are visits from ARH Chemo Dose, plus "vYYYY-MM" vials and "xYYYY-MM" visits without a dose.
   function chemoCount() {
-    const c = kb().d.chemo, k = Object.keys(c.n).sort().slice(-3).reverse();
-    return { m: "hi", t: "จำนวนรายการเตรียมยาเคมีบำบัดต่อเดือนครับ", c: [card({ k: "เคมีบำบัดต่อเดือน", h: `ข้อมูลถึง ${dShort(c.last)}`, r: k.map(x => [new Date(x + "-01T00:00").toLocaleDateString("th-TH", { month: "long", year: "2-digit" }), `<strong>${c.n[x]}</strong> รายการ`]), src: "Chemo Prep Record (นับเฉพาะจำนวน)", b: btn("ดูกราฟ", () => go("links")) })] };
+    const { n, last } = A.kb().chemo, own = +n.t > 0, u = own ? "visit" : "รายการ", k = Object.keys(n).filter(x => /^\d{4}-\d\d$/.test(x)).sort().slice(-3).reverse(), miss = own ? k.reduce((a, x) => a + (n["x" + x] || 0), 0) : 0;
+    return { m: "hi", t: `จำนวน${own ? " visit " : "รายการเตรียมยา"}เคมีบำบัดต่อเดือนครับ`, c: [card({ k: "เคมีบำบัดต่อเดือน", h: `ข้อมูลถึง ${dShort(last)}`,
+      r: k.map(x => [new Date(x + "-01T00:00").toLocaleDateString("th-TH", { month: "long", year: "2-digit" }), `<strong>${n[x]}</strong> ${u}${own && n["v" + x] != null ? ` · ${n["v" + x]} vial` : ""}`]),
+      html: miss ? `<p class="src">ยังไม่รวม vial ของ ${miss} visit ที่ไม่มีขนาดยา</p>` : "", src: own ? "ARH Chemo Dose (นับเฉพาะจำนวน)" : "Chemo Prep Record (นับเฉพาะจำนวน)", b: btn("ดูกราฟ", () => go("links")) })] };
   }
 
   /* ---------- ค้นในคู่มือ ---------- */
