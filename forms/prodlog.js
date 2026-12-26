@@ -4,14 +4,18 @@ const CSS=`.plg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px
 .pla{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.plm{font-size:16px;color:var(--mute)}.plt{width:100%;border-collapse:collapse;font-size:18px}.plt th,.plt td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.plt th{color:var(--mute);font-size:16px;font-weight:600}
 .plt .lot{font-size:20px;font-weight:700;color:var(--brand2)}.plt .dp{font-size:16px;color:light-dark(#b91c1c,#fca5a5)}.plt .x{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;min-width:36px;min-height:36px}.plh{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin:16px 0 6px}
 .plp{width:100%;border-collapse:collapse;font-size:16px}.plp td,.plp th{border-bottom:1px solid var(--line);padding:2px 4px}.plp input{width:100%;min-height:38px;font:inherit}.plp input.s{width:70px}`;
-const P0=[["Amphotericin B Eye drops","AB","#10","d",7],["Ceftazidime Eye drops","CZ","#10","d",7],["Fluconazole Eye drops","FZ","#10","d",7],["Vancomycin Eye drops","VC","#10","d",7],["3% NaCl Eye drops","NC","#10","m",1],["Ganciclovir Eye drops","GC","#10","m",1],["5% Sodium bicarbonate Ear drops","SB","#10","m",1],["3% Boric acid Ear drops","BA","#10","m",3],["Glycerin Ear drops","GS","#10","m",3],["Chloral hydrate syrup","CH","#120","m",3],["Joulie's solution","JS","#120","m",3],["Lugol's solution","LG","#10","m",1],["0.1% Fluocinolone Oral","FAP","#25","m",5]].map(([n,p,s,u,b])=>({n,p,s,u,b,next:""}));
+const P0=[["Amphotericin B Eye drops","AB","#10","d",7],["Ceftazidime Eye drops","CZ","#10","d",7],["Fluconazole Eye drops","FZ","#10","d",7],["Vancomycin Eye drops","VC","#10","d",7],["3% NaCl Eye drops","NC","#10","m",1],["Ganciclovir Eye drops","GC","#10","m",1],["5% Sodium bicarbonate Ear drops","SB","#10","m",1],["3% Boric acid Ear drops","BA","#10","m",3],["Glycerin Ear drops","GS","#10","m",3],["Chloral hydrate syrup","CH","#120","m",3],["Joulie's solution","JS","#120","m",3],["Lugol's solution","LG","#10","m",1],["0.1% Fluocinolone Oral paste","FAP","#25","d",30]].map(([n,p,s,u,b])=>({n,p,s,u,b,next:""}));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addBud=(ds,u,b)=>{const d=new Date(ds+"T00:00");if(u==="m"){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+ +b);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last))}else d.setDate(d.getDate()+ +b);return iso(d)};
 const th=ds=>{if(!ds)return"";const [y,m,d]=ds.split("-");return`${d}-${m}-${+y+543}`};
 window.ARHF=window.ARHF||{};window.ARHF.pl={mount(el,A){
  const {esc}=A,ST=A.ST;
  if(!document.getElementById("pl-css")){const st=document.createElement("style");st.id="pl-css";st.textContent=CSS;document.head.appendChild(st)}
- const S=ST.plog=ST.plog||{};S.prod=Array.isArray(S.prod)&&S.prod.length?S.prod:JSON.parse(JSON.stringify(P0));S.e=S.e||[];S.ym=S.ym||A.todayISO().slice(0,7);S.cpp=S.cpp||4;S.rpp=S.rpp||10;if(!S.fap){S.fap=1;if(!S.prod.some(p=>p.p==="FAP"))S.prod.push({n:"0.1% Fluocinolone Oral",p:"FAP",s:"#25",u:"m",b:5,next:""})}
+ const S=ST.plog=ST.plog||{};S.prod=Array.isArray(S.prod)&&S.prod.length?S.prod:JSON.parse(JSON.stringify(P0));S.e=S.e||[];S.ym=S.ym||A.todayISO().slice(0,7);S.cpp=S.cpp||4;S.rpp=S.rpp||10;if(!S.fap){S.fap=1;if(!S.prod.some(p=>p.p==="FAP"))S.prod.push({n:"0.1% Fluocinolone Oral paste",p:"FAP",s:"#25",u:"d",b:30,next:""})}
+ // อายุยาตามคู่มือสูตรตำรับ ธ.ค. 69: เพสต์ฟลูโอซิโนโลน เริ่ม 30 วัน (180 วันเมื่อวัด aw < 0.60 ได้) · NaF gel เริ่ม 14 วัน (35 วันเมื่อมีหลักฐานสารกันเสีย) · ค่าที่ตั้งสั้นกว่านี้แล้วไม่ถูกแก้
+ if(!S.bud){S.bud=1;let ch=0;const cap=(p,b)=>{if(p&&(p.u==="m"?p.b*30:+p.b)>b){p.u="d";p.b=b;ch=1}};
+  const fa=S.prod.find(p=>p.p==="FAP");if(fa){cap(fa,30);if(fa.n==="0.1% Fluocinolone Oral"){fa.n="0.1% Fluocinolone Oral paste";ch=1}}
+  cap(S.prod.find(p=>p.p==="NAF"),14);if(ch)A.save()}
  // ฉลากจริงจากโปรแกรม Prepack ใช้รหัส GS ค่าตั้งต้นเดิมเป็น GL
  if(!S.gs){S.gs=1;const g=S.prod.find(p=>p.p==="GL"&&/glycerin/i.test(p.n));if(g&&!S.e.some(e=>/^GL\d/i.test(e.lot)))g.p="GS"}
  // เลข Lot ถัดไปที่ตั้งเอง ใช้เฉพาะปีที่ตั้ง ปีใหม่เริ่ม 001
@@ -24,6 +28,7 @@ window.ARHF=window.ARHF||{};window.ARHF.pl={mount(el,A){
  <div class="scroll"><table class="plt"><thead><tr><th>วันที่</th><th>รายการ</th><th>Lot No.</th><th>หมดอายุ</th><th>จำนวน</th><th>ผู้เตรียม</th><th>ผู้รับ</th><th>หมายเหตุ</th><th></th></tr></thead><tbody id="plb"></tbody></table></div>
  <p class="plm" id="plmsg" aria-live="polite"></p>
  <details style="margin-top:14px"><summary class="plm">ตั้งค่า: รายการยา รหัส Lot อายุยา และขนาดช่องในแบบพิมพ์</summary>
+ <p class="plm">อายุยา (BUD) ตั้งต้นตามคู่มือสูตรตำรับ ยืดได้เมื่อมีผลตรวจรองรับ เช่น เพสต์ฟลูโอซิโนโลน 30 → 180 วัน เมื่อวัด water activity ได้ต่ำกว่า 0.60 · NaF gel 14 → 35 วัน เมื่อมีผลทดสอบสารกันเสีย (USP &lt;51&gt;) และต้องไม่เกินวันหมดอายุของวัตถุดิบ
  <div class="scroll"><table class="plp"><thead><tr><th>ชื่อยา</th><th>รหัส</th><th>ขนาด</th><th>อายุยา</th><th>หน่วย</th><th>เลข Lot ถัดไป</th><th></th></tr></thead><tbody id="plpb"></tbody></table></div>
  <div class="pla"><button type="button" class="btn ghost" id="plpadd">+ เพิ่มรายการยา</button><label class="plm">ยาต่อแผ่น <input class="s" id="plw" inputmode="numeric" style="width:60px;min-height:38px"></label><label class="plm">แถวต่อแผ่น <input class="s" id="plh" inputmode="numeric" style="width:60px;min-height:38px"></label></div><p class="plm" id="plsz"></p><p class="plm">ลำดับคอลัมน์ในแบบพิมพ์ตามลำดับรายการยาในตารางนี้ (แผ่นละ 4 ยา เหมือนสมุดเดิม)</p></details></div>`;
  const $=s=>el.querySelector(s);
