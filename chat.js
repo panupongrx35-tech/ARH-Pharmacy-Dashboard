@@ -290,6 +290,24 @@
       b: btn(old.length ? "บันทึกแทนค่าเดิม" : "บันทึก", save, 1) + btn(`เปลี่ยนเป็นรอบ${s === "a" ? "บ่าย" : "เช้า"}`, () => say(`${y ? "เมื่อวาน " : ""}รอบ${s === "a" ? "บ่าย" : "เช้า"} ${ks.map(k => `${k === "fridge" ? "ตู้เย็น" : "ห้องยา"} ${v[k]}`).join(" ")}`), 1) })] };
   }
 
+  /* ---------- ชื่อที่ให้เรียก ---------- */
+  // Every sentence is written with "พี่"; a signed-in person can choose another name. Kept on this device, one per account.
+  const NK = "arh-pm-call", NOK = /^[ก-๙a-z][ก-๙a-z .]{1,23}$/i, uid = () => locked() ? "" : (ST.cloud || {}).uid || "";
+  const calls = () => { try { const o = JSON.parse(localStorage.getItem(NK) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
+  function nick() {
+    const u = uid(), n = u && calls()[u], a = u ? String(ST.cloud.name || "").trim() : "";
+    return n && NOK.test(n) ? n : !n && /^เภสัช(?!กร)[ก-๙]{1,12}$/.test(a) ? a : "พี่"; // an account named like "เภสัช…" is already how that person is called
+  }
+  const polite = t => t.replace(/พี่/g, nick());
+  function callMe(q) {
+    const m = q.match(/^(?:ช่วย|ต่อไป)?\s*เรียก\s*(?:ผม|ฉัน|ดิฉัน|พี่|เรา|หนู)?\s*ว่า\s*(.*)$/); if (!m) return null;
+    if (!uid()) return { m: "sorry", t: "ชื่อที่ให้ผมเรียกจำแยกตามบัญชี พี่เข้าสู่ระบบก่อนนะครับ", b: login() };
+    const n = m[1].replace(/\s*(นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ|จ้า|ได้ไหม|ก็ได้)+\s*$/, "").replace(/\s+/g, " ").trim();
+    if (!NOK.test(n)) return { m: "sorry", t: "ชื่อที่ให้ผมเรียกใช้ตัวอักษรไทยหรืออังกฤษ 2–24 ตัวนะครับ เช่น เรียกผมว่าเภสัชเอ" };
+    const o = calls(); o[uid()] = n; try { localStorage.setItem(NK, JSON.stringify(o)); } catch { return { m: "sorry", t: "เครื่องนี้ไม่ยอมให้ผมจำชื่อครับ" }; }
+    return { m: "hi", t: "ได้ครับพี่ ต่อไปผมจะเรียกแบบนี้ในเครื่องนี้นะครับ" };
+  }
+
   /* ---------- สรุปส่งเวร ---------- */
   async function clip(t, b) {
     let ok = true; try { await navigator.clipboard.writeText(t); } catch { const x = doc.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;opacity:0"; P.append(x); x.select(); try { ok = doc.execCommand("copy"); } catch { ok = false; } x.remove(); b.focus(); }
@@ -345,7 +363,7 @@
     const f = L[0], pc = Object.keys(PROD).find(k => PROD[k].includes(f[0])), e = expiry(f[4]);
     const step = (t, n, fn) => `<li><span>${t}</span>${btn(n, b => { b.closest("li").classList.add("dn"); return fn(); })}</li>`;
     return { m: "hi", t: `ได้ครับพี่ ผมเรียงขั้นตอนไว้ให้แล้ว เปิดทีละข้อได้เลยครับ`, c: [card({ k: "ช่วยเตรียมยา · " + f[0], h: f[2], r: [["จำนวน", q && `<strong>${q}</strong> ${u}`], ["BUD", `<strong>${esc(f[4])}</strong>${e ? `<em>เตรียมวันนี้ หมดอายุ ${dShort(e)} ตามคู่มือ</em>` : ""}`], ["เก็บรักษา", esc(f[5])]],
-      html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step("ลงบันทึกการผลิต ผมใส่รายการให้ แล้วพี่กดบันทึกเอง", "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
+      html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step(`ลงบันทึกการผลิต ผมใส่รายการให้ แล้ว${nick()}กดบันทึกเอง`, "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
   }
 
   function lotAns(p) {
@@ -462,9 +480,9 @@
   }
 
   async function answer(q0) {
-    const [q1, hid] = scrub(q0), r = await think(q1);
+    const [q1, hid] = scrub(q0), r = (!hid && callMe(q1.trim())) || await think(q1);
     if (hid) r.t = `ผมปิดชื่อหรือเลขประจำตัวผู้ป่วยไว้ให้แล้ว คราวหน้าไม่ต้องพิมพ์มานะครับ<br>${r.t}`;
-    return { ...r, shown: q1, hid };
+    return { ...r, t: polite(r.t), shown: q1, hid };
   }
   async function think(q0) {
     await Promise.all([loadFm(), loadIdx()]);
@@ -473,7 +491,7 @@
     if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
     if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
     if (/^(น้อง|หนู|เธอ|พร้อม|คุณ)?.{0,8}(ชื่ออะไร|เป็นใคร|คือใคร|กี่ขวบ|อายุเท่า)/.test(q) && short) return { m: "hi", t: "ผมชื่อพร้อม อายุ 10 ขวบครับ เป็นผู้ช่วยของงานผลิตยา รพ.อรัญประเทศ ผมค้นข้อมูลที่มีในหน้านี้ให้ได้ แต่ไม่ได้ตัดสินใจแทนเภสัชกรนะครับ", b: HELP.map(ask).join("") };
-    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
+    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
     if (/ติดต่อ|คุยกับ(คน|เภสัช|เจ้าหน้าที่)|เบอร์โทร|โทรศัพท์|แอดมิน/.test(q) && !p.keys.length) return { m: "hi", t: "ในระบบมีลิงก์เบอร์โทรศัพท์สถานพยาบาลครับ ถ้าเร่งด่วนให้โทรหาเภสัชกรผู้รับผิดชอบโดยตรงนะครับ ผมส่งข้อความแทนไม่ได้", c: [cLinks(link(/โทรศัพท์/))] };
     if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
     if (/ราคา|กี่บาท|มูลค่า/.test(q)) return { m: "sorry", t: "ผมไม่มีข้อมูลราคายาครับ ราคาไม่ได้อยู่บนเว็บสาธารณะ พี่อัปโหลดไฟล์ราคาได้ที่หน้าใบเบิกยาเคมี ข้อมูลจะอยู่เฉพาะในเครื่องนั้นครับ", b: btn("เปิดใบเบิกยาเคมี", () => open.req("chemo")) };
@@ -576,7 +594,7 @@
   const B = $("pmb"), P = $("pmp"), S = $("pms"), LG = $("pml"), IN = $("pmi"), av = P.querySelector(".pm"), bd = B.querySelector(".bd");
   const phone = matchMedia("(max-width:760px)"), mood = m => { av.dataset.m = m; };
   let run = 0, who = null;
-  const put = h => { LG.insertAdjacentHTML("beforeend", h); return LG.lastElementChild; };
+  const put = h => { if (h.startsWith(`<div class="pmm bot">`)) h = polite(h); LG.insertAdjacentHTML("beforeend", h); return LG.lastElementChild; };
   const end = () => LG.scrollTo({ top: LG.scrollHeight, behavior: doc.documentElement.dataset.motion === "on" ? "smooth" : "auto" });
   function hello() {
     LG.innerHTML = ""; acts.clear(); mood("hi");
@@ -623,7 +641,7 @@
   const seen = () => { try { return JSON.parse(sessionStorage.getItem("arh-pm") || "[]"); } catch { return []; } };
   function bubble(t, b) {
     if (!P.hidden || $("sydlg").open || doc.body.classList.contains("kb")) return false;
-    S.innerHTML = `<button type="button" class="pmcl cl" aria-label="ปิดข้อความ">×</button><p>${t}</p>${b}`; S.hidden = false; S.querySelector(".cl").onclick = hush; B.classList.remove("tk"); clearTimeout(bubble.t); bubble.t = setTimeout(function f() { S.matches(":hover,:focus-within") ? bubble.t = setTimeout(f, 4000) : hush(); }, 15000); return true; // the badge stays
+    S.innerHTML = `<button type="button" class="pmcl cl" aria-label="ปิดข้อความ">×</button><p>${polite(t)}</p>${b}`; S.hidden = false; S.querySelector(".cl").onclick = hush; B.classList.remove("tk"); clearTimeout(bubble.t); bubble.t = setTimeout(function f() { S.matches(":hover,:focus-within") ? bubble.t = setTimeout(f, 4000) : hush(); }, 15000); return true; // the badge stays
   }
   function check() {
     const on = !locked(); if (who !== null && who !== on) { run++; if (P.hidden) LG.innerHTML = ""; else hello(); hush(); } who = on; // records seen after signing in never stay on screen after signing out
