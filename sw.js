@@ -1,5 +1,5 @@
-// Service worker: app shell precached; PDFs cached the first time they are opened.
-const VER = "arh-pharm-2026-12-26e";
+// Service worker: app shell precached; PDFs cached when opened, and checked with the server each time.
+const VER = "arh-pharm-2026-12-26f";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "history.js", "cloud.js", "chat.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js",
   "vendor/firebase/10.14.1/firebase-app-compat.js", "vendor/firebase/10.14.1/firebase-auth-compat.js", "vendor/firebase/10.14.1/firebase-firestore-compat.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/icon-32.png",
@@ -20,6 +20,15 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(r => { if (r.ok && (r.headers.get("content-type") || "").includes("text/html")) { const cp = r.clone(); caches.open(VER).then(c => c.put("index.html", cp)); } return r; })
       .catch(() => caches.match("index.html")));
+    return;
+  }
+  // Formulas, SOPs and forms carry doses: ask the server each time (a 304 when unchanged) and use the copy only when offline.
+  // GitHub Pages can serve an old file for 10 minutes after a deploy, and cache first would keep that old file.
+  if (/\/(docs|data|forms)\/[^/]+$/.test(url.pathname) && !req.headers.has("range")) {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(r => {
+      if (r.status === 200) { const cp = r.clone(); caches.open(VER).then(c => c.put(req, cp)); }
+      return r.ok ? r : caches.match(req).then(hit => hit || r);
+    }).catch(() => caches.match(req).then(hit => hit || Response.error())));
     return;
   }
   // Everything else: cache first, then network (and keep a copy).
