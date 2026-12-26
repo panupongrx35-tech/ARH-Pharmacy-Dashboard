@@ -77,10 +77,14 @@
   /* ---------- เทียบรายการยา ---------- */
   const norm = s => String(s).toLowerCase().replace(/nahco3/g, "sodium bicarbonate").replace(/sodium chloride/g, "nacl").replace(/[^a-z0-9ก-๙]+/g, " ");
   const key = n => (norm(n).match(/[a-zก-๙]{4,}/) || [""])[0].slice(0, 5);
+  // NaF gel ก่อนเปลี่ยนสูตรเป็น 1.1% ชั่งตามสูตร 1.23% จึงนำเข้าตามชื่อบนฉลาก และไม่เพิ่มกลับในรายการยาที่ใช้บันทึกใหม่
+  const OLDNAF = "1.23% NaF Gel", isOld = n => /1\.23\s*%/.test(n) && /naf|sodium fluoride|ฟลูออไรด์/i.test(n);
+  const pct = n => (String(n).match(/(\d+(?:\.\d+)?)\s*%/) || [])[1] || "";
   function match(prod, lot, name) {
     const pf = (lot.match(/^[A-Z]+/) || [""])[0], named = prod.filter(p => p.n), nn = norm(name);
     const byP = pf && named.find(p => String(p.p).toUpperCase() === pf), byN = nn.trim() && named.find(p => key(p.n) && nn.includes(key(p.n)));
-    const p = byN || (nn.trim() ? null : byP) || null;
+    if (pf === "NAF" && !nn.trim()) return ""; // มีสองความแรง ให้คนเลือกตามฉลาก
+    const p = byN || (!nn.trim() || (pct(name) && byP && pct(name) === pct(byP.n)) ? byP : null) || null;
     return p ? p.n : name;
   }
 
@@ -103,7 +107,7 @@
 <input type="file" accept=".xlsx,.xls,.csv" multiple hidden>
 <p class="msg" aria-live="polite"></p><div class="pbd"></div></div>`;
     const q = s => host.querySelector(s), msg = t => { q(".msg").textContent = t; };
-    const opts = n => S.prod.filter(p => p.n).map(p => p.n).concat(n && !S.prod.some(p => p.n === n) ? [n] : []);
+    const opts = n => [...new Set([...S.prod.map(p => p.n), OLDNAF, n].filter(Boolean))];
 
     // ตรวจทุกแถวใหม่ทุกครั้งที่แก้ เพราะเลขซ้ำขึ้นกับแถวอื่นด้วย
     function check() {
@@ -112,7 +116,7 @@
       for (const r of R) {
         const t = [], p = S.prod.find(p => p.n === r.n); let k = "ok";
         const pf = (r.lot.match(/^[A-Z]+/) || [""])[0];
-        const isNew = r.n && !p && pf.length > 1;
+        const old1 = !p && isOld(r.n), isNew = r.n && !p && !old1 && pf.length > 1;
         r.exp2 = r.exp || (r.d && p ? h.addBud(r.d, p.u, p.b) : "");
         if (!r.lot || (r.kbd && /^[A-Z]*$/.test(r.lot))) { k = "empty"; t.push("ยังไม่ใส่ Lot"); }
         else if (!r.d) { k = "err"; t.push("อ่านวันที่เตรียมไม่ได้"); }
@@ -131,7 +135,7 @@
             if (r.x && r.x.length > 1 && !r.qe) t.push(`พิมพ์ฉลาก ${r.x.length} ครั้ง รวม ${r.x.reduce((a, b) => a + b, 0)} ใส่จำนวนของครั้งล่าสุด`);
             if (r.exp && r.exp < r.d) t.push("หมดอายุก่อนวันเตรียม");
             else if (r.exp && p && Math.abs(days(h.addBud(r.d, p.u, p.b), r.exp)) > 2) t.push(`หมดอายุไม่ตรงอายุยาที่ตั้งไว้ (${p.b} ${p.u === "d" ? "วัน" : "เดือน"})`);
-            if (!p) t.push(isNew ? "ยาใหม่ จะเพิ่มในรายการยาให้ด้วย" : "ไม่มีในรายการยาที่ตั้งค่าไว้");
+            if (!p) t.push(old1 ? `สูตรเดิม 1.23% บันทึกตามฉลากเดิม${r.exp ? "" : " ใส่วันหมดอายุตามฉลากด้วย"}` : isNew ? "ยาใหม่ จะเพิ่มในรายการยาให้ด้วย" : "ไม่มีในรายการยาที่ตั้งค่าไว้");
             else if (pf !== String(p.p).toUpperCase()) t.push(`รหัส ${pf || "(ว่าง)"} ไม่ตรงกับ ${p.p || "(ว่าง)"} ในตั้งค่า`);
             if (r.d > today) t.push("วันที่เตรียมยังมาไม่ถึง");
             if (!r.lot.endsWith(r.d.slice(0, 4))) t.push(`ปีใน Lot ไม่ใช่ ${r.d.slice(0, 4)}`);
@@ -146,7 +150,7 @@
     }
     function fresh() {
       const M = new Map();
-      for (const r of R) { const pf = (r.lot.match(/^[A-Z]+/) || [""])[0]; if (r.on && r.n && pf.length > 1 && !S.prod.some(p => p.n === r.n)) M.set(r.n, { n: r.n, p: pf, s: r.s || "", ...life(r.d, r.exp), next: "" }); }
+      for (const r of R) { const pf = (r.lot.match(/^[A-Z]+/) || [""])[0]; if (r.on && r.n && !isOld(r.n) && pf.length > 1 && !S.prod.some(p => p.n === r.n)) M.set(r.n, { n: r.n, p: pf, s: r.s || "", ...life(r.d, r.exp), next: "" }); }
       return [...M.values()];
     }
     // เลข Lot ถัดไปหลังนำเข้า ให้เทียบกับสมุดก่อนกด
@@ -202,7 +206,7 @@
       if (e.target.dataset.only != null) return sync();
       if (!r) return;
       if (e.target.type === "checkbox") r.sel = e.target.checked;
-      else { r[k] = k === "lot" ? lotOf(e.target.value) : e.target.value; if (k === "q") r.qe = 1; if (k === "n" && r.kbd && /^[A-Z]*$/.test(r.lot)) { const p = S.prod.find(p => p.n === r.n); r.lot = p ? String(p.p).toUpperCase() : ""; tr.querySelector("[data-k=lot]").value = r.lot; } }
+      else { r[k] = k === "lot" ? lotOf(e.target.value) : e.target.value; if (k === "q") r.qe = 1; if (k === "n" && r.kbd && /^[A-Z]*$/.test(r.lot)) { const p = S.prod.find(p => p.n === r.n); r.lot = p ? String(p.p).toUpperCase() : isOld(r.n) ? "NAF" : ""; tr.querySelector("[data-k=lot]").value = r.lot; } }
       sync();
     });
     host.firstChild.addEventListener("click", async e => {
