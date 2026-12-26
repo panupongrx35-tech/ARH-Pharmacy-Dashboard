@@ -21,7 +21,7 @@
   if (!makeApi) return;
 
   const C = ST.cloud = Object.assign({ uid: null, ids: {}, t: {}, del: {}, hold: null }, ST.cloud);
-  let api = null, me = null, fail = "", users = null, offs = [], ready = false, view = "", note = "", conflicts = [], lastAct = Date.now(), pushT = 0, owner = null, booting = false;
+  let api = null, me = null, fail = "", users = null, offs = [], ready = false, view = "", note = "", conflicts = [], lastAct = Date.now(), pushT = 0, owner = null, booting = false, chemoAt = null;
   const pend = { add: new Set(), del: new Set(), temp: {}, req: new Set() };
   // Requisitions and temperature settings report on their own, so a problem there never stops the lots and readings.
   const rq = { ok: false, err: "", off: null }, tc = { ok: false, off: null, busy: false };
@@ -387,7 +387,7 @@
     const er = e => { fail = errText(e); ui(); };
     offs = [
       api.listenMonths("log", since("log"), onLog, er), api.listenMonths("temp", since("temp"), onTemp, er),
-      api.listenDoc("kv/chemo", d => { if (d) A.setChemo({ n: d.n, last: d.last }); }, () => {}),
+      api.listenDoc("kv/chemo", d => { chemoAt = +(d && d.n && d.n.t) || 0; if (d) A.setChemo({ n: d.n, last: d.last }); sendChemo(); }, () => {}),
       api.listenDoc("users/" + id, d => {
         if (!d || d.active !== true) return leave("บัญชีนี้ถูกปิดโดยผู้ดูแลระบบ");
         if (!me || (d.role === me.role && d.name === me.name)) return;
@@ -418,7 +418,7 @@
         const n = unsent(true);
         if (n) msg = `ออกจากระบบแล้ว มี ${n} รายการที่ยังส่งไม่สำเร็จ เก็บไว้ในเครื่องนี้ จะส่งเองเมื่อคุณเข้าสู่ระบบอีกครั้ง`;
       }
-      offs.forEach(f => f && f()); offs = []; stopReq();
+      offs.forEach(f => f && f()); offs = []; chemoAt = null; stopReq();
       me = null; users = null; owner = null; ready = false; fail = "";
       wipe(); tab(null);
       await api.logout().catch(() => {});
@@ -481,8 +481,7 @@ ${hn || ht || hr ? `<div class="box"><b>เครื่องนี้มีบ�
 ${conflicts.length ? `<div class="box"><b>อุณหภูมิ ${conflicts.length} ช่องไม่ตรงกับระบบกลาง ใช้ค่าจากระบบกลาง</b><p>ค่าเดิมในเครื่องนี้: ${conflicts.slice(0, 20).map(([k, a, b]) => { const [, l, m, s] = k.split("|"); return esc(`${TN[l]} ${parseInt(s)}/${m.slice(5)} ${s.endsWith("a") ? "เช้า" : s.endsWith("p") ? "บ่าย" : "ชื่อ"} ${a} (ระบบกลาง ${b})`); }).join(", ")}</p></div>` : ""}
 <p class="er" id="cmsg" aria-live="polite">${esc(note)}</p>
 ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || []).map(u => { const fix = u.uid === owner || u.uid === me.uid; return `<li><div><b>${esc(u.name)}</b><small>${esc(u.u)}${u.active ? "" : " · ปิดแล้ว"}${u.uid === me.uid ? " · คุณ" : ""}</small></div>${fix ? "<span>ผู้ดูแลระบบ</span>" : `<select data-role="${esc(u.uid)}" aria-label="สิทธิ์ของ ${esc(u.name)}"><option value="user">ผู้ใช้</option><option value="admin"${u.role === "admin" ? " selected" : ""}>ผู้ดูแลระบบ</option></select><button type="button" class="btn ghost" data-act="${esc(u.uid)}">${u.active ? "ปิดบัญชี" : "เปิดบัญชี"}</button>`}</li>`; }).join("")}</ul>
-<details id="cnew"><summary>เพิ่มผู้ใช้</summary><form id="cadd" autocomplete="off"><div class="g2"><div><label for="nn">ชื่อ-สกุล</label><input id="nn" required maxlength="100"></div><div><label for="nu">ชื่อผู้ใช้</label><input id="nu" required autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9._\\-]{3,30}" title="a-z 0-9 . _ - ยาว 3–30 ตัว"></div><div>${pwf("np", "รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัว)", "new-password")}</div><div><label for="nr">สิทธิ์</label><select id="nr"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแลระบบ</option></select></div></div><div class="syr"><button class="btn">เพิ่มผู้ใช้</button></div></form><p>ถ้าลืมรหัสผ่าน ให้ปิดบัญชีเดิมแล้วสร้างบัญชีใหม่ด้วยชื่อผู้ใช้อื่น</p></details>
-<details><summary>อัปเดตจำนวนเคมีบำบัดต่อเดือน</summary><p>เลือกไฟล์ Chemo Prep Record (.xlsx) ที่ดาวน์โหลดจาก Google Sheet ระบบนับจากคอลัมน์ A ในเครื่องนี้ และส่งเฉพาะยอดนับ ไม่ส่งชื่อหรือ HN</p><input type="file" id="cfile" accept=".xlsx,.xls" aria-label="ไฟล์ Chemo Prep Record"></details>` : ""}
+<details id="cnew"><summary>เพิ่มผู้ใช้</summary><form id="cadd" autocomplete="off"><div class="g2"><div><label for="nn">ชื่อ-สกุล</label><input id="nn" required maxlength="100"></div><div><label for="nu">ชื่อผู้ใช้</label><input id="nu" required autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9._\\-]{3,30}" title="a-z 0-9 . _ - ยาว 3–30 ตัว"></div><div>${pwf("np", "รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัว)", "new-password")}</div><div><label for="nr">สิทธิ์</label><select id="nr"><option value="user">ผู้ใช้</option><option value="admin">ผู้ดูแลระบบ</option></select></div></div><div class="syr"><button class="btn">เพิ่มผู้ใช้</button></div></form><p>ถ้าลืมรหัสผ่าน ให้ปิดบัญชีเดิมแล้วสร้างบัญชีใหม่ด้วยชื่อผู้ใช้อื่น</p></details>` : ""}
 <details><summary>เปลี่ยนรหัสผ่าน</summary><form id="cpw"><input value="${esc(me.u)}" autocomplete="username" hidden>${pwf("po", "รหัสผ่านเดิม", "current-password")}${pwf("pn", "รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)", "new-password")}${pwf("pn2", "ยืนยันรหัสผ่านใหม่", "new-password")}<div class="syr"><button class="btn">เปลี่ยนรหัสผ่าน</button></div></form></details>
 <div class="syr">${close}<button type="button" class="btn ghost" data-out>ออกจากระบบ</button></div>`;
     ui();
@@ -550,23 +549,19 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
   D.addEventListener("change", async e => {
     const id = e.target.dataset.role;
     if (id) { try { await api.updUser(id, { role: e.target.value }); say("เปลี่ยนสิทธิ์แล้ว", true); } catch (x) { say(reason(x)); drawMe(); } }
-    if (e.target.id === "cfile" && e.target.files[0]) {
-      say("กำลังนับ…", true);
-      try {
-        const X = await A.loadXl(), w = X.read(await e.target.files[0].arrayBuffer()), nm = w.SheetNames.find(n => /chemo prep/i.test(n));
-        if (!nm) return say("ไม่พบแท็บ Chemo Prep Record ในไฟล์นี้");
-        // Only column A leaves this function. Excel keeps dates as day numbers since 1899-12-30.
-        const rows = X.utils.sheet_to_json(w.Sheets[nm], { header: 1, raw: true, defval: "" }).map(r => { const v = r[0]; if (typeof v !== "number" || v < 30000) return [v]; const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 864e5); return [`${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`]; });
-        const c = A.chemoCount(rows);
-        if (!c.last || !Object.keys(c.n).length) return say("อ่านวันที่ในคอลัมน์ A ไม่ได้ ยังไม่ได้เปลี่ยนตัวเลข");
-        await api.setChemo(me.uid, c); say(`อัปเดตแล้ว ข้อมูลถึง ${A.thDate(c.last)}`, true);
-      } catch (x) { say(reason(x)); } finally { e.target.value = ""; }
-    }
   });
   $("syb").addEventListener("click", open);
   document.addEventListener("click", e => { if (e.target.closest("[data-login]")) open(); });
 
   /* ---------- เริ่มทำงาน ---------- */
+  // Monthly chemo totals from ARH Chemo Dose: an admin's device sends them on, and only when newer than the cloud copy.
+  function sendChemo() {
+    const c = A.chemoNow(), t = +c.n.t || 0;
+    if (!me || me.role !== "admin" || chemoAt === null || t <= chemoAt) return;
+    const was = chemoAt; chemoAt = t;
+    api.setChemo(me.uid, c).catch(() => { if (chemoAt === t) chemoAt = was; });
+  }
+  A.onChemo = sendChemo;
   A.onDel = e => { if (me && (C.ids[e.id] || pend.add.has(e.id))) C.del[e.id] = e.d.slice(0, 7); };
   // Two tabs share one storage slot and the last save wins, so take over what the other tab has not sent yet.
   addEventListener("storage", ev => {
