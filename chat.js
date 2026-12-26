@@ -163,6 +163,17 @@
   const show = el => el && el.scrollIntoView({ block: "center", behavior: doc.documentElement.dataset.motion === "on" ? "smooth" : "auto" });
   const open = {
     form(code) { go("formula"); setTimeout(() => { A.openForm(code); show($("fdet")); }, 60); },
+    async sticker(code) { this.form(code); const b = await wait(() => doc.querySelector('#fdet .ftabs [data-t="l"]')); if (b) b.click(); },
+    // Fills the log form only. Lot and expiry come from the form's own rules, and a person presses save.
+    async log(f, code, q) {
+      go("docs/pl"); const at = i => doc.querySelector(`#dbody>[data-k=pl] #${i}`), sel = await wait(() => at("plp")); if (!sel) return;
+      const i = ST.plog.prod.findIndex(x => x.p === code), qty = at("plq"), msg = at("pladm"); show(at("plf"));
+      if (qty.value.trim()) return msg.textContent = "มีรายการที่กรอกค้างอยู่ น้องพร้อมจึงไม่ใส่ทับ";
+      if (i < 0) return msg.textContent = `ไม่พบรหัส ${code} ในรายการยาของบันทึกการผลิต`;
+      sel.value = i; at("pld").value = A.todayISO(); sel.dispatchEvent(new Event("change", { bubbles: true })); if (q) qty.value = q;
+      const book = expiry(f[4]), exp = at("ple").value, long = book && isD(exp) && left(exp) - left(book) > 1;
+      msg.innerHTML = (long ? `<strong style="color:light-dark(#b91c1c,#fca5a5)">ตรวจวันหมดอายุก่อนบันทึก: ค่าที่ตั้งไว้คือ ${dShort(exp)} ยาวกว่าคู่มือ (BUD ${esc(f[4])} = ${dShort(book)})</strong><br>` : "") + "ใส่รายการให้แล้ว ตรวจ Lot วันหมดอายุ และจำนวน แล้วกด + บันทึก";
+    },
     dil(n) { go("dilute"); type("dq", n); setTimeout(() => { const d = [...doc.querySelectorAll("#dl details")].find(e => e.querySelector("b").textContent === n); if (d) { d.open = true; show(d); } }, 80); },
     ped(g, kg) { go("peds"); const b = $("pseg").querySelector(`[data-t=${g.tab}]`); if (b) b.click(); if (kg) type("pw", kg); type("pq", g.rows[0].n.replace(/\s*\/$/, "").split(" ")[0]); setTimeout(() => show($("pw")), 80); }, // the weight stays in view above the results
     arv(kg) { go("arv"); if (kg) type("w", kg); },
@@ -227,9 +238,9 @@
     const o = A.tempOut(), n = o.fridge + o.room; if (n > out.filter(a => a.bad).length) out.push({ bad: 1, id: "o" + n, t: `เดือนนี้มีอุณหภูมินอกช่วง ${n} ครั้ง`, b: toTemp });
     const E = lots().filter(e => isD(e.exp)), soon = E.filter(e => left(e.exp) >= 0 && left(e.exp) <= 7).sort((a, b) => a.exp.localeCompare(b.exp)), past = E.filter(e => left(e.exp) < 0 && left(e.exp) >= -7);
     const h3 = soon.filter(e => left(e.exp) <= 3);
-    if (h3.length) out.push({ hot: 1, id: "e" + t + h3.length, t: `มี ${h3.length} Lot ที่หมดอายุภายใน 3 วัน`, x: list(h3.slice(0, 5).map(lotRow)), b: toLot });
+    if (h3.length) out.push({ hot: 1, id: "e" + t + h3.length, t: `มี ${h3.length} Lot ที่หมดอายุภายใน 3 วัน`, x: list(h3.slice(0, 5).map(lotRow)), l: h3.map(e => e.lot), b: toLot });
     if (soon.length > h3.length) out.push({ id: "s" + t, t: `มีอีก ${soon.length - h3.length} Lot ที่หมดอายุภายใน 4–7 วัน`, b: toLot });
-    if (past.length) out.push({ id: "p" + t, t: `${past.length} Lot หมดอายุไปในสัปดาห์นี้ ตรวจว่าเก็บออกจากชั้นแล้ว`, x: list(past.slice(0, 5).map(lotRow)), b: toLot });
+    if (past.length) out.push({ id: "p" + t, t: `${past.length} Lot หมดอายุไปในสัปดาห์นี้ ตรวจว่าเก็บออกจากชั้นแล้ว`, x: list(past.slice(0, 5).map(lotRow)), l: past.map(e => e.lot), b: toLot });
     const dup = A.dupLots(); if (dup.length) out.push({ hot: 1, id: "d" + dup.join(), t: `พบเลข Lot ซ้ำ ${dup.slice(0, 4).join(", ")}`, b: toLot });
     const s = $("syb"); if (s && s.classList.contains("bad")) out.push({ hot: 1, bad: 1, id: "sync", t: "มีข้อมูลที่ยังส่งขึ้นระบบกลางไม่สำเร็จ", b: ["ดูสถานะ", () => s.click()] });
     return out;
@@ -240,7 +251,7 @@
     if (locked()) return needLogin("งานที่ต้องเตือน");
     const L = alerts();
     if (!L.length) { const h = new Date().getHours(); return { m: "hi", t: `เช็กให้แล้วครับพี่ ตอนนี้ไม่มีเรื่องค้าง ${h < 9 ? "ยังไม่ถึงรอบลงอุณหภูมิ 09.00 น." : `อุณหภูมิ${h < 15 ? "รอบเช้า" : ""}ลงครบแล้ว`} และไม่มี Lot ที่หมดอายุภายใน 7 วันครับ` }; }
-    return { m: "warn", t: `มีเรื่องที่พี่ควรดู ${L.length} เรื่องครับ`, c: L.map(a => `<div class="pmc al${a.bad ? " bad" : ""}"><p>${esc(a.t)}</p>${a.x || ""}<div class="bt">${btn(a.b[0], a.b[1])}</div></div>`) };
+    return { m: "warn", t: `มีเรื่องที่พี่ควรดู ${L.length} เรื่องครับ${L.some(a => /^m\d/.test(a.id)) ? "<br>ลงอุณหภูมิตรงนี้ได้เลย พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25" : ""}`, c: L.map(a => `<div class="pmc al${a.bad ? " bad" : ""}"><p>${esc(a.t)}</p>${a.x || ""}<div class="bt">${btn(a.b[0], a.b[1])}</div></div>`) };
   }
   function temps(p) {
     const range = TP.map(k => `${esc(A.TLOC[k].n)} ${tcfg(k).lo}–${tcfg(k).hi} °C`).join(" · ");
@@ -249,6 +260,94 @@
     const d = `${D.getFullYear()}-${String(D.getMonth() + 1).padStart(2, "0")}-${String(D.getDate()).padStart(2, "0")}`, o = A.tempOut(), n = o.fridge + o.room;
     return { m: n ? "warn" : "hi", t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
   }
+  // "ตู้เย็น 4.5 ห้องยา 25": readings to write down, or null when the sentence is a question
+  function readings(p) {
+    if (p.keys.length || /ไหม|มั้ย|กี่|ทำไม|ยังไง|อย่างไร|หรือ|เกิน|ต่ำกว่า|สูงกว่า|ช่วง|คือ|\d\s*[-–]\s*\d/.test(p.q)) return null;
+    const q = p.q.replace(/\b(0?9|15)[.:]00(\s*น\.?)?/g, " "), num = "[^\\d\\-ก-๙]*(?:เก็บยา|อุณหภูมิ|อ่านได้|ได้|เป็น|รอบ|เช้า|บ่าย|วันนี้|เมื่อวาน|[^\\d\\-ก-๙])*(-?\\d{1,2}(?:\\.\\d{1,2})?)(?![\\d.]|\\s*(?:วัน|เดือน|ชม|ชั่วโมง|นาที|เครื่อง|ตู้|ขวด|kg|กก|mg|ml))";
+    const v = {}; for (const [k, w] of [["fridge", "(?:ตู้เย็น|fridge)"], ["room", "(?:ห้องยา|ห้อง|room)"]]) { const m = q.match(new RegExp(w + num)); if (m) v[k] = m[1]; }
+    return Object.keys(v).length ? v : null;
+  }
+  const dayISO = back => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  // Nothing is written until the person presses the button under the values read back to them.
+  function logTemp(v, q) {
+    if (locked()) return needLogin("ค่าอุณหภูมิ");
+    const y = /เมื่อวาน/.test(q), d = dayISO(y ? 1 : 0), ks = TP.filter(k => k in v), h = new Date().getHours();
+    const s = /เช้า/.test(q) ? "a" : /บ่าย|(รอบ|ตอน)เย็น/.test(q) ? "p" : !y && h < 15 && (h < 12 || ks.some(k => !tval(k, d, "a"))) ? "a" : "p";
+    const odd = ks.find(k => !(+v[k] >= -30 && +v[k] <= 60));
+    if (odd) return { m: "sorry", t: `${esc(v[odd])} °C ไม่น่าใช่อุณหภูมิของ${esc(tcfg(odd).n)}ครับ ผมจึงยังไม่บันทึก พี่ดูจุดทศนิยมแล้วพิมพ์ใหม่นะครับ เช่น ตู้เย็น 4.5` };
+    const was = ks.map(k => tval(k, d, s)), old = ks.filter((k, i) => was[i] && was[i] !== v[k]), out = ks.filter(k => tbad(k, v[k])), n = k => esc(tcfg(k).n);
+    const save = b => {
+      if (locked()) return put(`<div class="pmm bot">พี่ออกจากระบบแล้ว ผมจึงยังไม่ได้บันทึกครับ</div>`);
+      if (d !== dayISO(y ? 1 : 0) || ks.some((k, i) => tval(k, d, s) !== was[i])) { b.disabled = true; put(`<div class="pmm bot">ข้อมูลเปลี่ยนไปหลังจากที่ผมถาม จึงยังไม่ได้บันทึกครับ พี่พิมพ์ค่าอีกครั้งนะครับ</div>`); return end(); }
+      const T = ST.temp = ST.temp || {}, D = +d.slice(8); T.v = T.v || {}; T.who = T.who || {};
+      for (const k of ks) { const m = k + "|" + d.slice(0, 7), w = T.who[m] = T.who[m] || {}; (T.v[m] = T.v[m] || {})[D + s] = v[k]; if (T.by && !w[D + "r"]) w[D + "r"] = T.by; }
+      A.save(); window.ARHC.soon(); A.redrawForms(); A.refreshAlerts(); check(); // soon() sends it to the other devices
+      b.closest(".bt").innerHTML = "<strong>บันทึกแล้ว</strong>"; mood(out.length ? "warn" : "hi");
+      put(`<div class="pmm bot">บันทึกอุณหภูมิแล้วครับ${out.length ? `<br>${out.map(n).join("และ")}อยู่นอกช่วง ให้ทำตามข้อปฏิบัติท้ายแบบบันทึก และแจ้งเภสัชกรผู้รับผิดชอบครับ` : ""}</div>`); put(`<div class="pmq">${btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp"))}</div>`); end();
+    };
+    return { m: out.length || old.length ? "warn" : "think", t: `ผมทวนค่าให้ก่อนนะครับ ถ้าถูกต้อง กดบันทึกได้เลยครับ${!y && h < (s === "a" ? 8 : 14) ? `<br>ตอนนี้ยังไม่ถึงรอบ${SLOT[s]} ดูรอบให้ตรงก่อนนะครับ` : ""}${ks.some(k => +v[k] > tcfg(k).hi + 12 || +v[k] < tcfg(k).lo - 12) ? "<br>ค่าห่างจากช่วงที่กำหนดมาก ดูจุดทศนิยมอีกครั้งนะครับ" : ""}`, c: [card({ k: "ลงอุณหภูมิ", h: `${dShort(d)} รอบ${SLOT[s]}`,
+      r: ks.map((k, i) => [n(k), `<strong class="${tbad(k, v[k]) ? "bad" : ""}">${esc(v[k])} °C${tbad(k, v[k]) ? " นอกช่วง" : ""}</strong><em>ช่วงที่กำหนด ${tcfg(k).lo}–${tcfg(k).hi} °C${was[i] && was[i] !== v[k] ? ` · จะแทนค่าเดิม ${esc(was[i])} °C` : ""}</em>`]),
+      b: btn(old.length ? "บันทึกแทนค่าเดิม" : "บันทึก", save, 1) + btn(`เปลี่ยนเป็นรอบ${s === "a" ? "บ่าย" : "เช้า"}`, () => say(`${y ? "เมื่อวาน " : ""}รอบ${s === "a" ? "บ่าย" : "เช้า"} ${ks.map(k => `${k === "fridge" ? "ตู้เย็น" : "ห้องยา"} ${v[k]}`).join(" ")}`), 1) })] };
+  }
+
+  /* ---------- สรุปส่งเวร ---------- */
+  async function clip(t, b) {
+    let ok = true; try { await navigator.clipboard.writeText(t); } catch { const x = doc.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;opacity:0"; P.append(x); x.select(); try { ok = doc.execCommand("copy"); } catch { ok = false; } x.remove(); b.focus(); }
+    const old = b.dataset.t = b.dataset.t || b.textContent; b.textContent = ok ? "คัดลอกแล้ว" : "คัดลอกไม่ได้ กดค้างที่ข้อความแทน"; clearTimeout(b.tm); b.tm = setTimeout(() => b.textContent = old, 2500);
+  }
+  // Lot receivers and notes are left out: people type names there.
+  function handover(q) {
+    if (locked()) return needLogin("สรุปส่งเวร");
+    const y = /เมื่อวาน/.test(q), d = dayISO(y ? 1 : 0), H = window.ARHH, now = new Date(), T = ["สรุปส่งเวร งานผลิตยา", `${dShort(d)}${y ? "" : ` เวลา ${String(now.getHours()).padStart(2, "0")}.${String(now.getMinutes()).padStart(2, "0")} น.`}`], sec = (h, L, no) => T.push("", h, ...(L.length ? L.map(x => "- " + x) : ["- " + no]));
+    const E = lots().filter(e => e.d === d), sl = H ? H.KS.flatMap(k => Object.keys(H.box(k)).filter(x => x.slice(0, 10) === d).sort().map(x => [k, H.box(k)[x]])) : [], qty = { chemo: 3, sal: 3, cs: 4 };
+    sec(`ผลิตยา ${E.length} Lot`, E.map(e => `${e.n} Lot ${e.lot || "ไม่ได้ระบุ"}${e.q ? ` จำนวน ${e.q}` : ""} หมดอายุ ${dShort(e.exp)}`), "ไม่มีบันทึก");
+    sec("อุณหภูมิ", TP.map(k => `${tcfg(k).n} ${["a", "p"].map(s => { const x = tval(k, d, s); return `${s === "a" ? "เช้า" : "บ่าย"} ${x ? `${x} °C${tbad(k, x) ? " (นอกช่วง)" : ""}` : "ยังไม่ลง"}`; }).join(", ")}`), "");
+    const rows = sl.map(([k, r]) => [k, (r.i || []).filter(x => A.nv(x[qty[k]]) > 0)]).filter(x => x[1].length);
+    sec("ใบเบิก", rows.map(([k, L]) => `${H.KIND[k].replace("ใบเบิก", "")} ${L.length} รายการ: ${L.slice(0, 12).map(x => `${x[0]} ${x[qty[k]]}`).join(", ")}${L.length > 12 ? ` และอีก ${L.length - 12} รายการ` : ""}`), "ไม่มีใบเบิก");
+    if (!y) sec("เรื่องที่ต้องติดตาม", alerts().map(a => a.t + (a.l ? `: ${a.l.join(", ")}` : "")), "ไม่มีเรื่องค้างในระบบ");
+    const t = T.join("\n"), of = b => b.closest(".pmc").querySelector("textarea").value;
+    return { m: "hi", t: "สรุปให้แล้วครับ พี่แก้หรือเติมข้อความก่อนคัดลอกได้เลย ผมไม่ได้เก็บข้อความนี้ไว้ และอย่าใส่ชื่อหรือ HN ผู้ป่วยนะครับ", c: [`<div class="pmc"><textarea aria-label="ข้อความสรุปส่งเวร" rows="${Math.min(18, T.length + 3)}">${esc(t)}</textarea><div class="bt">${btn("คัดลอก", b => clip(of(b), b), 1)}${navigator.share ? btn("แชร์", b => navigator.share({ text: of(b) }).catch(() => {}), 1) : ""}</div></div>`], b: y ? ask("สรุปส่งเวร") : ask("สรุปส่งเวรเมื่อวาน") };
+  }
+
+  /* ---------- คำถามที่ตอบไม่ได้ ---------- */
+  // Kept on this device only, 90 days, 100 questions at most. Anything that may name a patient waits for the person to say so.
+  const QK = "arh-pm-ask", asked = () => { try { const c = dayISO(90), L = JSON.parse(localStorage.getItem(QK) || "[]"); return Array.isArray(L) ? L.filter(x => x && typeof x.q === "string" && x.d >= c) : []; } catch { return []; } };
+  const keepQ = L => { try { L.length ? localStorage.setItem(QK, JSON.stringify(L.slice(0, 100))) : localStorage.removeItem(QK); return true; } catch { return false; } };
+  const dropQ = q => keepQ(asked().filter(x => low(x.q) !== low(q)));
+  const noteQ = q => { const L = asked(), o = L.find(x => low(x.q) === low(q)); return keepQ([{ q, d: dayISO(0), n: (o ? o.n : 0) + 1 }, ...L.filter(x => x !== o)]); };
+  function jot(q, hid) {
+    if (hid || q.length < 4 || q.length > 160) return;
+    const row = (t, b) => `<p>${t}</p>${b}`, done = () => row("จดคำถามนี้ไว้ในเครื่องนี้แล้ว เภสัชกรจะได้รู้ว่าควรเติมเรื่องไหน", btn("ไม่ต้องจด", b => { dropQ(q); b.parentNode.innerHTML = row("ลบคำถามนี้ออกแล้ว", ""); }, 1));
+    if (/คนไข้|ผู้ป่วย|เคส|คุณ|ชื่อ|\d{5}/.test(q)) put(`<div class="pmn">${row("ถ้าไม่มีชื่อหรือ HN ผู้ป่วยในคำถาม ผมจดไว้ให้เภสัชกรดูได้ครับ", btn("จดคำถามนี้", b => { if (noteQ(q)) b.parentNode.innerHTML = done(); }, 1))}</div>`);
+    else if (noteQ(q)) put(`<div class="pmn">${done()}</div>`);
+  }
+  function askedList() {
+    if (locked()) return { m: "sorry", t: "รายการคำถามที่ผมตอบไม่ได้ เปิดดูได้หลังเข้าสู่ระบบครับ", b: login() };
+    const L = asked().sort((a, b) => b.n - a.n || b.d.localeCompare(a.d)); if (!L.length) return { m: "hi", t: "ยังไม่มีคำถามที่จดไว้ในเครื่องนี้ครับ" };
+    const redo = b => { b.closest(".pmc").remove(); const r = askedList(); for (const c of r.c || [`<div class="pmm bot">${r.t}</div>`]) put(c); };
+    return { m: "think", t: `มี ${L.length} คำถามที่ผมตอบไม่ได้ครับ เก็บในเครื่องนี้ 90 วัน เครื่องอื่นมีรายการของตัวเอง`, c: [`<div class="pmc"><ul class="aq">${L.slice(0, 30).map(x => `<li><span>${esc(x.q)}<em>${x.n > 1 ? `ถาม ${x.n} ครั้ง · ` : ""}ล่าสุด ${dShort(x.d)}</em></span>${btn("ลบ", b => { dropQ(x.q); redo(b); }, 1)}</li>`).join("")}</ul>${L.length > 30 ? `<p class="src">และอีก ${L.length - 30} คำถาม อยู่ในข้อความที่คัดลอก</p>` : ""}<div class="bt">${btn("คัดลอกรายการ", b => clip(L.map((x, i) => `${i + 1}. ${x.q}${x.n > 1 ? ` (${x.n} ครั้ง)` : ""}`).join("\n"), b), 1)}${btn("ลบทั้งหมด", b => { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = `กดอีกครั้งเพื่อลบ ${L.length} คำถาม`; return; } keepQ([]); redo(b); }, 1)}</div></div>`] };
+  }
+
+  /* ---------- ช่วยเตรียมยาตามสูตร ---------- */
+  // Product codes in the production log and their formulas. FAP is the oral paste, not the solution (ARH-DEN-02).
+  const PROD = { AB: ["ARH-OPH-01"], FZ: ["ARH-OPH-02"], CZ: ["ARH-OPH-03"], VC: ["ARH-OPH-04"], NC: ["ARH-OPH-07"], GC: ["ARH-OPH-08"], SB: ["ARH-EAR-01"], BA: ["ARH-EAR-02"], GS: ["ARH-EAR-03"], CH: ["ARH-ORL-01"], JS: ["ARH-ORL-02"], LG: ["ARH-ORL-03"], FAP: ["ARH-DEN-03", "ARH-DEN-04"], NAF: ["ARH-DEN-01"] };
+  function expiry(bud) {
+    const m = String(bud).match(/^(\d+)\s*(วัน|เดือน)$/); if (!m) return "";
+    const d = new Date(today() + "T00:00"); if (m[2] === "วัน") d.setDate(d.getDate() + +m[1]); else { const n = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + +m[1]); d.setDate(Math.min(n, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  const PREP = /(จะ|ขอ|ช่วย|เริ่ม|อยาก|ต้องการ)\s*(เตรียม|ผลิต)|^(เตรียม|ผลิต)|(เตรียม|ผลิต).*\d\s*(ขวด|หลอด|กระปุก)/;
+  function prep(p) {
+    const code = p.q.match(/arh-[a-z]{3}-\d\d/), cat = FC.find(x => x[0].test(p.q)), [, q, u] = p.q.match(/(\d{1,4})\s*(ขวด|หลอด|กระปุก)/) || [], F = kb().d.FORM;
+    let L = code ? F.filter(f => low(f[0]) === code[0]) : p.keys.length ? find("form", p.keys) : []; if (cat && L.length > 1) { const x = L.filter(f => f[1] === cat[1]); if (x.length) L = x; }
+    if (!L.length) return null;
+    if (L.length > 1) return { m: "think", t: "มีหลายสูตรครับ พี่จะเตรียมสูตรไหน", b: L.map(f => btn(esc(f[2]), () => say(`จะเตรียม ${f[0]}${q ? ` ${q} ${u}` : ""}`), 1)).join("") };
+    const f = L[0], pc = Object.keys(PROD).find(k => PROD[k].includes(f[0])), e = expiry(f[4]);
+    const step = (t, n, fn) => `<li><span>${t}</span>${btn(n, b => { b.closest("li").classList.add("dn"); return fn(); })}</li>`;
+    return { m: "hi", t: `ได้ครับพี่ ผมเรียงขั้นตอนไว้ให้แล้ว เปิดทีละข้อได้เลยครับ`, c: [card({ k: "ช่วยเตรียมยา · " + f[0], h: f[2], r: [["จำนวน", q && `<strong>${q}</strong> ${u}`], ["BUD", `<strong>${esc(f[4])}</strong>${e ? `<em>เตรียมวันนี้ หมดอายุ ${dShort(e)} ตามคู่มือ</em>` : ""}`], ["เก็บรักษา", esc(f[5])]],
+      html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step("ลงบันทึกการผลิต ผมใส่รายการให้ แล้วพี่กดบันทึกเอง", "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
+  }
+
   function lotAns(p) {
     if (locked()) return needLogin("Lot ที่ผลิต");
     const E = lots(), q = p.q;
@@ -315,21 +414,21 @@
 
   /* ---------- ตอบ ---------- */
   const ask = t => `<button type="button" class="pmx q" data-q="${esc(t)}">${esc(t)}</button>`;
-  const HELP = ["วันนี้มีอะไรต้องเตือน", "BUD ยาหยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร"];
+  const HELP = ["วันนี้มีอะไรต้องเตือน", "จะเตรียม Vancomycin หยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร"];
   const PAGES = [[/อุณหภูมิ/, "docs/tp", "บันทึกอุณหภูมิ"], [/บันทึก(การ)?ผลิต|ลง\s*lot/, "docs/pl", "บันทึกการผลิตยา"], [/จ่ายกลาง|cssd/, "docs/cs", "ใบเบิกหน่วยจ่ายกลาง"], [/กรณีพิเศษ|ขออนุมัติ/, "docs/sp", "ขออนุมัติยากรณีพิเศษ"], [/บัญชียา/, "docs/fm", "บัญชียา ปีงบ 69"], [/สูตรตำรับ|สติกเกอร์|ฉลาก/, "formula", "สูตรตำรับและสติกเกอร์"], [/\bsop\b|คู่มือ/, "sop", "SOP / คู่มือ"], [/ใบเบิก/, "req", "ใบเบิกยาเคมี/น้ำเกลือ"], [/น้ำเกลือ|สารน้ำ/, "saline", "คำนวณน้ำเกลือ"], [/\barv\b|ทารก/, "arv", "ARV ทารก"], [/เจือจาง/, "dilute", "เจือจางยาฉีด"], [/ขนาดยา|ตามน้ำหนัก/, "peds", "ขนาดยาเด็กตามน้ำหนัก"], [/ลิงก์|ลิ้งค์|ลิงค์/, "links", "ลิงก์งาน"]];
   const FC = [[/หยอดตา|\beye\b/, "ยาหยอดตาปราศจากเชื้อ"], [/หยอดหู|\bear\b/, "ยาหยอดหู"], [/รับประทาน|ไซรัป|น้ำเชื่อม|ยาน้ำ|syrup/, "ยารับประทานชนิดน้ำ"], [/ภายนอก|ฆ่าเชื้อ/, "ยาใช้ภายนอก / น้ำยาฆ่าเชื้อ"], [/ทันต|ฟัน|dental/, "ยาเตรียมทางทันตกรรม"]];
   const FOUND = "น่าจะอยู่ในหน้าเหล่านี้ครับ ข้อความเป็นบางส่วน พี่เปิดอ่านทั้งหน้าก่อนใช้นะครับ";
-  const none = (name, x = {}) => ({ m: "sorry", t: `ผมหา${name ? ` “${esc(name)}” ` : "เรื่องนี้"}ในระบบไม่เจอครับ เรื่องยาผมไม่เดาให้นะครับ ${REF} หรือถามเภสัชกรผู้รับผิดชอบ`, ...x });
+  const none = (name, x = {}) => ({ m: "sorry", na: 1, t: `ผมหา${name ? ` “${esc(name)}” ` : "เรื่องนี้"}ในระบบไม่เจอครับ เรื่องยาผมไม่เดาให้นะครับ ${REF} หรือถามเภสัชกรผู้รับผิดชอบ`, ...x });
 
   function drug(p) {
     const ks = p.keys, it = p.it, name = names(p), c = [], b = [], miss = [];
-    if (it.has("mix")) return { m: "sorry", t: `ในระบบยังไม่มีตารางความเข้ากันได้ (Y-site) ของ ${esc(name)} ครับ ผมไม่เดาให้ ${REF} ก่อนให้ยาร่วมสายครับ`, c: ks.slice(0, 3).flatMap(k => find("dil", [k]).slice(0, 1).map(cDil)), b: ks.slice(0, 3).map(mono).join("") };
+    if (it.has("mix")) return { m: "sorry", na: 1, t: `ในระบบยังไม่มีตารางความเข้ากันได้ (Y-site) ของ ${esc(name)} ครับ ผมไม่เดาให้ ${REF} ก่อนให้ยาร่วมสายครับ`, c: ks.slice(0, 3).flatMap(k => find("dil", [k]).slice(0, 1).map(cDil)), b: ks.slice(0, 3).map(mono).join("") };
     const all = {}; for (const t of ["form", "dil", "ped", "arv", "fm"]) all[t] = find(t, ks);
     const got = k => all[k].length;
     // two different drugs in one question
     if (ks.length > 1 && !Object.values(all).some(a => a.length)) {
       const L = ks.slice(0, 3).map(k => drug({ ...p, keys: [k], it: new Set(it) }));
-      return { m: L.some(x => x.m === "sorry") ? "sorry" : "hi", t: L.map(x => x.t).join("<br>"), c: L.flatMap(x => (x.c || []).slice(0, 2)), b: L.map(x => x.b || "").join("") };
+      return { m: L.some(x => x.m === "sorry") ? "sorry" : "hi", na: L.some(x => x.na), t: L.map(x => x.t).join("<br>"), c: L.flatMap(x => (x.c || []).slice(0, 2)), b: L.map(x => x.b || "").join("") };
     }
     if (it.has("lot") || (/หมดอายุ/.test(p.q) && !got("form"))) return lotAns(p);
     if (it.has("req")) return slips(p);
@@ -359,13 +458,13 @@
     if (on.has("ped") && it.has("dose") && !/เด็ก|ทารก/.test(p.q)) t += " ในระบบมีเฉพาะขนาดยาเด็กนะครับ";
     if (miss.length) t += `${t ? "<br>" : ""}ในระบบยังไม่มีข้อมูล${miss.join("และ")}ของ ${esc(name)} ผมไม่เดาให้ครับ ${REF}`;
     if (!c.length && !miss.length) return none(name, { b: b.join("") + mono(ks[0]) });
-    return { m: miss.length ? "sorry" : "hi", t, c, b: b.join("") };
+    return { m: miss.length ? "sorry" : "hi", na: miss.length, t, c, b: b.join("") };
   }
 
   async function answer(q0) {
     const [q1, hid] = scrub(q0), r = await think(q1);
     if (hid) r.t = `ผมปิดชื่อหรือเลขประจำตัวผู้ป่วยไว้ให้แล้ว คราวหน้าไม่ต้องพิมพ์มานะครับ<br>${r.t}`;
-    return { ...r, shown: q1 };
+    return { ...r, shown: q1, hid };
   }
   async function think(q0) {
     await Promise.all([loadFm(), loadIdx()]);
@@ -374,12 +473,16 @@
     if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
     if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
     if (/^(น้อง|หนู|เธอ|พร้อม|คุณ)?.{0,8}(ชื่ออะไร|เป็นใคร|คือใคร|กี่ขวบ|อายุเท่า)/.test(q) && short) return { m: "hi", t: "ผมชื่อพร้อม อายุ 10 ขวบครับ เป็นผู้ช่วยของงานผลิตยา รพ.อรัญประเทศ ผมค้นข้อมูลที่มีในหน้านี้ให้ได้ แต่ไม่ได้ตัดสินใจแทนเภสัชกรนะครับ", b: HELP.map(ask).join("") };
-    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
+    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
     if (/ติดต่อ|คุยกับ(คน|เภสัช|เจ้าหน้าที่)|เบอร์โทร|โทรศัพท์|แอดมิน/.test(q) && !p.keys.length) return { m: "hi", t: "ในระบบมีลิงก์เบอร์โทรศัพท์สถานพยาบาลครับ ถ้าเร่งด่วนให้โทรหาเภสัชกรผู้รับผิดชอบโดยตรงนะครับ ผมส่งข้อความแทนไม่ได้", c: [cLinks(link(/โทรศัพท์/))] };
     if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
     if (/ราคา|กี่บาท|มูลค่า/.test(q)) return { m: "sorry", t: "ผมไม่มีข้อมูลราคายาครับ ราคาไม่ได้อยู่บนเว็บสาธารณะ พี่อัปโหลดไฟล์ราคาได้ที่หน้าใบเบิกยาเคมี ข้อมูลจะอยู่เฉพาะในเครื่องนั้นครับ", b: btn("เปิดใบเบิกยาเคมี", () => open.req("chemo")) };
-    if (/extravas|รั่ว(ซึม)?(ออก)?.{0,4}(นอก|เส้น|หลอด)|ยารั่ว/.test(q)) { const R = books(p, ["รั่วออกนอกเส้นเลือด", ...p.keys], p.keys); return { m: "warn", t: `ในระบบยังไม่มีขั้นตอนจัดการยารั่วออกนอกหลอดเลือด (extravasation) สำหรับเจ้าหน้าที่ครับ ผมไม่เดาให้ ถ้ากำลังเกิดเหตุ ให้แจ้งแพทย์และทำตามแนวทางของโรงพยาบาลทันที${R.length ? "<br>มีเฉพาะคำแนะนำในคู่มือผู้ป่วยครับ" : ""}`, c: R.map(cBook), b: "" }; }
+    if (/extravas|รั่ว(ซึม)?(ออก)?.{0,4}(นอก|เส้น|หลอด)|ยารั่ว/.test(q)) { const R = books(p, ["รั่วออกนอกเส้นเลือด", ...p.keys], p.keys); return { m: "warn", na: 1, t: `ในระบบยังไม่มีขั้นตอนจัดการยารั่วออกนอกหลอดเลือด (extravasation) สำหรับเจ้าหน้าที่ครับ ผมไม่เดาให้ ถ้ากำลังเกิดเหตุ ให้แจ้งแพทย์และทำตามแนวทางของโรงพยาบาลทันที${R.length ? "<br>มีเฉพาะคำแนะนำในคู่มือผู้ป่วยครับ" : ""}`, c: R.map(cBook), b: "" }; }
     if (p.lot) return lotAns(p);
+    if (/(ส่ง|สรุป|รับ)เวร|สรุปงาน(วันนี้|เมื่อวาน)|สรุปเมื่อวาน/.test(q) && !/sop|คู่มือ/.test(q)) return handover(q);
+    if (/คำถาม.*(ตอบไม่ได้|ค้าง|จด)|(ตอบ|หา)ไม่ได้.*(อะไร|เรื่อง|คำถาม)/.test(q) && !p.keys.length) return askedList();
+    const rd = readings(p); if (rd) return logTemp(rd, q);
+    if (PREP.test(q) && !/อะไร|กี่|เมื่อ|ล่าสุด|ยังไง|อย่างไร|เดือน|bud|lot|เตรียมตัว/.test(q)) { const r = prep(p); if (r) return r; }
     if (!p.keys.length && /เตือน|แจ้งเตือน|สรุปวันนี้|งานวันนี้|ค้างอะไร|มีอะไรค้าง|เรื่องค้าง|วันนี้มีอะไร|วันนี้ต้องทำ/.test(q)) return digest();
     if (!p.keys.length && /(กี่|จำนวน|เท่าไ|ยอด|สถิติ).*(เคมี|chemo)|(เคมี|chemo).*(กี่|จำนวน|เท่าไ|ยอด|สถิติ)/.test(q) && !it.has("req") && !/ชั้น|ชั่วโมง|วัน(?!นี้)|นาที|องศา|สี/.test(q)) return chemoCount();
     if (/อุณหภูมิ|ตู้เย็น|องศา/.test(q) && !p.keys.length && !it.has("bud") && !/ห้องสะอาด|clean|buffer|ante|ความชื้น|sop|คู่มือ|เก็บยา(ได้|กี่|อะไร)/.test(q) && (/ตู้เย็น|ห้องยา|วันนี้|เมื่อวาน|เดือน|ลง|บันทึก|ครบ|นอกช่วง|ล่าสุด|เช็[กค]/.test(q) || short)) return /^(เปิด|ไป|ขอ)/.test(q) ? page(p) : temps(p);
@@ -453,6 +556,9 @@
 .pmc ul{margin:6px 0 0;padding:0;list-style:none}.pmc li{padding:7px 0;border-bottom:1px solid var(--line)}.pmc li:last-child{border:0}.pmc em{display:block;font-style:normal;color:var(--mute);font-size:16px;line-height:1.35}.pmc .lk li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .lk .pmx{flex:none}
 .pmc table{width:100%;border-collapse:collapse;margin-top:6px;font-size:17px}.pmc th{color:var(--mute);font-size:16px;font-weight:600;text-align:start}.pmc :is(th,td){padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;width:58%}.pmc :is(th,td):first-child{width:42%}.pmc details summary{cursor:pointer;color:var(--brand2);font-weight:600;min-height:40px;display:flex;align-items:center}.pmc details p{white-space:pre-line;margin:0;background:var(--warn);border-radius:12px;padding:8px 12px}
 .pmc.al{border-inline-start:5px solid var(--brand2)}.pmc.al.bad{border-inline-start-color:light-dark(#dc2626,#f87171)}.pmc.al>p:first-child{margin:0;font-weight:600}
+.pmc .st{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}.pmc .st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);line-height:1.4}.pmc .st li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--brand2);font-weight:700;display:grid;place-items:center}.pmc .st li.dn::before{content:"✓";background:var(--brand);color:#fff}.pmc .st .pmx{justify-self:start}
+.pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
+.pmn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:2px 4px;color:var(--mute);font-size:16px;line-height:1.4}.pmn p{margin:0;flex:1 1 200px}
 .pmc .bt,.pmq{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pmq{margin:0}.pmx{display:inline-flex;align-items:center;font:inherit;font-size:17px;font-weight:600;line-height:1.3;min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;text-align:start}.pmx.q,.pmc .bt .pmx~.pmx{background:var(--card);color:var(--brand2);border-color:var(--brand2)}
 #pmf{flex:none;display:flex;gap:8px;padding:10px 12px 6px;background:var(--card);border-top:1px solid var(--line)}#pmf input{flex:1;min-height:50px;font:inherit;font-size:18px;border-radius:16px;padding:6px 14px}#pmf button{flex:none;width:60px;border:0;border-radius:16px;background:var(--brand);color:#fff;cursor:pointer;display:grid;place-items:center}#pmf svg{width:24px;height:24px}#pmn{flex:none;background:var(--card);color:var(--mute);font-size:15px;line-height:1.35;margin:0;padding:0 14px 10px;text-align:center}
 @media(max-width:760px){#pmb{width:66px;height:66px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}#pmb .n{font-size:14px;bottom:-10px;padding:1px 8px}#pms{right:14px;bottom:calc(178px + env(safe-area-inset-bottom,0px))}body.kb :is(#pmb,#pms){display:none}#pmb.tk:not(:focus-visible){opacity:0;pointer-events:none}[data-motion=on] #pmb{transition:opacity .2s}body{padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
@@ -471,11 +577,12 @@
   const phone = matchMedia("(max-width:760px)"), mood = m => { av.dataset.m = m; };
   let run = 0, who = null;
   const put = h => { LG.insertAdjacentHTML("beforeend", h); return LG.lastElementChild; };
+  const end = () => LG.scrollTo({ top: LG.scrollHeight, behavior: doc.documentElement.dataset.motion === "on" ? "smooth" : "auto" });
   function hello() {
     LG.innerHTML = ""; acts.clear(); mood("hi");
     const n = alerts().filter(a => a.hot).length;
     put(`<div class="pmm bot">สวัสดีครับพี่ ผมชื่อพร้อม ให้ผมค้นสูตรตำรับ การเจือจางยา บัญชียา SOP หรือลิงก์งานได้เลยครับ${n ? `<br>ตอนนี้มีเรื่องต้องดู <strong>${n} เรื่อง</strong>ครับ` : ""}</div>`);
-    put(`<div class="pmq">${HELP.map(ask).join("")}</div>`);
+    put(`<div class="pmq">${[...HELP, ...(locked() ? [] : ["สรุปส่งเวร"])].map(ask).join("")}</div>`);
   }
   async function say(q) {
     q = q.trim(); if (!q) return;
@@ -486,7 +593,7 @@
     await new Promise(f => setTimeout(f, Math.max(0, 260 - (Date.now() - t0))));
     if (!d.isConnected) return;
     d.remove(); if (me === run) mood(r.m || "hi");
-    put(`<div class="pmm bot">${r.t}</div>`); for (const c of r.c || []) put(c); if (r.b) put(`<div class="pmq">${r.b}</div>`);
+    put(`<div class="pmm bot">${r.t}</div>`); for (const c of r.c || []) put(c); if (r.b) put(`<div class="pmq">${r.b}</div>`); if (r.na) jot(r.shown, r.hid);
     LG.scrollTo({ top: u.offsetTop - LG.offsetTop - 12, behavior: doc.documentElement.dataset.motion === "on" ? "smooth" : "auto" });
   }
   function toggle(on) {
