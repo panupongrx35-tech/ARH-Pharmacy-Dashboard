@@ -290,6 +290,39 @@
       b: btn(old.length ? "บันทึกแทนค่าเดิม" : "บันทึก", save, 1) + btn(`เปลี่ยนเป็นรอบ${s === "a" ? "บ่าย" : "เช้า"}`, () => say(`${y ? "เมื่อวาน " : ""}รอบ${s === "a" ? "บ่าย" : "เช้า"} ${ks.map(k => `${k === "fridge" ? "ตู้เย็น" : "ห้องยา"} ${v[k]}`).join(" ")}`), 1) })] };
   }
 
+  /* ---------- BSA ---------- */
+  // Mosteller on actual weight, shown with 2 decimals: the default of ARH Chemo Dose, so both apps give the same value.
+  const mosteller = (h, w) => Math.sqrt(h * w / 3600);
+  // {h: cm, w: kg, sure}. A value is null when it is missing or could be read two ways; sure = both were labelled.
+  function body(q) {
+    const t = q.replace(/m2|m²|ตร\.?\s*ม\.?|ตารางเมตร/g, " "), N = "(\\d{1,3}(?:\\.\\d{1,2})?)(?!\\d|\\.\\d)", all = [...t.matchAll(/\d+(?:\.\d+)?/g)];
+    const pick = (...L) => { const m = new Map(); for (const x of L) for (const k of t.matchAll(new RegExp(x, "g"))) m.set(k.index + k[0].indexOf(k[1]), +k[1]); return [...m]; };
+    const cm = x => x < 3 ? Math.round(x * 1e4) / 100 : x; // 1.6 m
+    if (!/\d\s*[\/x×*,–-]\s*\d/.test(t) && !/ปอนด์|ฟุต|นิ้ว|\b(lbs?|ft|inch|in)\b/.test(t)) {
+      const H = pick(`(?:สูง|\\bht|\\bheight)\\s*[:=]?\\s*${N}`, `(?<![\\d.])${N}\\s*(?:cm|ซม|เซน|ซ\\.ม)`), W = pick(`(?:หนัก|นน\\.?|\\bwt|\\bbw|\\bweight)\\s*[:=]?\\s*${N}`, `(?<![\\d.])${N}\\s*(?:kg|กก|ก\\.ก|กิโล|โล)`);
+      const one = L => L.length === 1 ? L[0][1] : null, h = one(H), w = one(W);
+      if (H.length && W.length && H.some(x => W.some(y => y[0] === x[0]))) return { h: null, w: null }; // "สูง 60 กก."
+      if (H.length || W.length) return { h: h && cm(h), w, sure: !!(h && w) };
+    } else if (/ปอนด์|ฟุต|นิ้ว|\b(lbs?|ft|inch|in)\b/.test(t)) return { h: null, w: null, unit: 1 };
+    const v = all.map(x => +x[0]); if (v.length !== 2) return { h: null, w: null };
+    const [a, b] = v[0] > v[1] ? v : [v[1], v[0]]; return a >= 100 && a <= 230 && b < 100 ? { h: a, w: b } : { h: null, w: null };
+  }
+  const bsaForm = (t, h, w) => ({ m: "think", t, c: [`<div class="pmc bf"><h5>คำนวณ BSA</h5><label>ส่วนสูง (ซม.)<input inputmode="decimal" autocomplete="off" maxlength="6" value="${h || ""}"></label><label>น้ำหนักจริง (กก.)<input inputmode="decimal" autocomplete="off" maxlength="6" value="${w || ""}"></label><div class="bt">${btn("คำนวณ", b => { const [x, y] = [...b.closest(".pmc").querySelectorAll("input")].map(i => i.value.trim()); say(`BSA สูง ${x || "?"} หนัก ${y || "?"}`); }, 1)}</div></div>`] });
+  function bsa(p) {
+    const { h, w, sure, unit } = body(p.q), dose = p.keys.length || /ขนาด|โดส|dose|\bmg\b|\bauc\b|calvert|crcl/.test(p.q);
+    if (unit) return bsaForm("ผมคิดจากเซนติเมตรกับกิโลกรัมครับ พี่แปลงหน่วยแล้วใส่ตรงนี้นะครับ");
+    if (!h || !w) return bsaForm(/\d/.test(p.q) ? "ผมอ่านส่วนสูงหรือน้ำหนักได้ไม่ครบ พี่ใส่ตรงนี้นะครับ" : "ใส่ส่วนสูงกับน้ำหนักได้เลยครับ", h, w);
+    if (!sure) return bsaForm("ผมไม่แน่ใจว่าตัวเลขไหนเป็นส่วนสูง พี่ตรวจให้ถูกก่อนกดคำนวณนะครับ", h, w);
+    const bmi = w / (h / 100) ** 2;
+    if (h < 40 || h > 230 || w < 1 || w > 250 || bmi < 8 || bmi > 100) return { ...bsaForm(`ส่วนสูง ${h} ซม. น้ำหนัก ${w} กก. ไม่น่าเป็นไปได้ ผมจึงไม่คำนวณ พี่ดูว่าสลับช่องหรือจุดทศนิยมผิดไหมครับ`), m: "warn" };
+    const x = h * w / 3600, b = mosteller(h, w), odd = [];
+    if (bmi < 12 || bmi > 50) odd.push(`BMI ${bmi.toFixed(1)} ผิดปกติมาก ตรวจส่วนสูงและน้ำหนักอีกครั้ง`);
+    if (h < 100 || h > 220 || w < 20) odd.push("ค่านี้อยู่นอกช่วงที่แอป ARH Chemo Dose รับ (สูง 100–220 ซม. หนัก 20–250 กก.)");
+    if (b > 2) odd.push("BSA เกิน 2.0 m² ผมแสดงค่าจริง ไม่ได้จำกัดที่ 2.0 ให้ดูตามโปรโตคอลและคำสั่งแพทย์");
+    return { m: odd.length ? "warn" : "hi", t: `BSA เท่ากับ <strong>${b.toFixed(2)} m²</strong> ครับ${dose ? "<br>ขนาดยาเคมีบำบัดและ AUC ให้คำนวณในแอป ARH Chemo Dose นะครับ" : ""}`,
+      c: [card({ k: "BSA · สูตร Mosteller", h: `${b.toFixed(2)} m²`, r: [["ส่วนสูง", `<strong>${h}</strong> ซม.`], ["น้ำหนักจริง", `<strong>${w}</strong> กก.`], ["วิธีคิด", `√(${h} × ${w} ÷ 3600)<br>= √${x.toFixed(4)}<br>= ${b.toFixed(4)} ปัดเป็น <strong>${b.toFixed(2)}</strong>`]], html: odd.map(o => `<p class="wn">${o}</p>`).join("") + `<p class="src">สูตรตั้งต้นเดียวกับ ARH Chemo Dose · เภสัชกรตรวจซ้ำก่อนใช้</p>`, b: btn("แก้ตัวเลข", () => { const f = bsaForm("", h, w); put(f.c[0]); end(); }, 1) }), ...(dose ? [cLinks(link(/chemo dose/i))] : [])] };
+  }
+
   /* ---------- ชื่อที่ให้เรียก ---------- */
   // Every sentence is written with "พี่"; a signed-in person can choose another name. Kept on this device, one per account.
   const NK = "arh-pm-call", NOK = /^[ก-๙a-z][ก-๙a-z .]{1,23}$/i, uid = () => locked() ? "" : (ST.cloud || {}).uid || "";
@@ -432,7 +465,7 @@
 
   /* ---------- ตอบ ---------- */
   const ask = t => `<button type="button" class="pmx q" data-q="${esc(t)}">${esc(t)}</button>`;
-  const HELP = ["วันนี้มีอะไรต้องเตือน", "จะเตรียม Vancomycin หยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร"];
+  const HELP = ["วันนี้มีอะไรต้องเตือน", "จะเตรียม Vancomycin หยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร", "คำนวณ BSA"];
   const PAGES = [[/อุณหภูมิ/, "docs/tp", "บันทึกอุณหภูมิ"], [/บันทึก(การ)?ผลิต|ลง\s*lot/, "docs/pl", "บันทึกการผลิตยา"], [/จ่ายกลาง|cssd/, "docs/cs", "ใบเบิกหน่วยจ่ายกลาง"], [/กรณีพิเศษ|ขออนุมัติ/, "docs/sp", "ขออนุมัติยากรณีพิเศษ"], [/บัญชียา/, "docs/fm", "บัญชียา ปีงบ 69"], [/สูตรตำรับ|สติกเกอร์|ฉลาก/, "formula", "สูตรตำรับและสติกเกอร์"], [/\bsop\b|คู่มือ/, "sop", "SOP / คู่มือ"], [/ใบเบิก/, "req", "ใบเบิกยาเคมี/น้ำเกลือ"], [/น้ำเกลือ|สารน้ำ/, "saline", "คำนวณน้ำเกลือ"], [/\barv\b|ทารก/, "arv", "ARV ทารก"], [/เจือจาง/, "dilute", "เจือจางยาฉีด"], [/ขนาดยา|ตามน้ำหนัก/, "peds", "ขนาดยาเด็กตามน้ำหนัก"], [/ลิงก์|ลิ้งค์|ลิงค์/, "links", "ลิงก์งาน"]];
   const FC = [[/หยอดตา|\beye\b/, "ยาหยอดตาปราศจากเชื้อ"], [/หยอดหู|\bear\b/, "ยาหยอดหู"], [/รับประทาน|ไซรัป|น้ำเชื่อม|ยาน้ำ|syrup/, "ยารับประทานชนิดน้ำ"], [/ภายนอก|ฆ่าเชื้อ/, "ยาใช้ภายนอก / น้ำยาฆ่าเชื้อ"], [/ทันต|ฟัน|dental/, "ยาเตรียมทางทันตกรรม"]];
   const FOUND = "น่าจะอยู่ในหน้าเหล่านี้ครับ ข้อความเป็นบางส่วน พี่เปิดอ่านทั้งหน้าก่อนใช้นะครับ";
@@ -491,9 +524,11 @@
     if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
     if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
     if (/^(น้อง|หนู|เธอ|พร้อม|คุณ)?.{0,8}(ชื่ออะไร|เป็นใคร|คือใคร|กี่ขวบ|อายุเท่า)/.test(q) && short) return { m: "hi", t: "ผมชื่อพร้อม อายุ 10 ขวบครับ เป็นผู้ช่วยของงานผลิตยา รพ.อรัญประเทศ ผมค้นข้อมูลที่มีในหน้านี้ให้ได้ แต่ไม่ได้ตัดสินใจแทนเภสัชกรนะครับ", b: HELP.map(ask).join("") };
-    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
+    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>คำนวณ BSA</strong> พิมพ์เช่น สูง 160 หนัก 60 BSA เท่าไร", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
     if (/ติดต่อ|คุยกับ(คน|เภสัช|เจ้าหน้าที่)|เบอร์โทร|โทรศัพท์|แอดมิน/.test(q) && !p.keys.length) return { m: "hi", t: "ในระบบมีลิงก์เบอร์โทรศัพท์สถานพยาบาลครับ ถ้าเร่งด่วนให้โทรหาเภสัชกรผู้รับผิดชอบโดยตรงนะครับ ผมส่งข้อความแทนไม่ได้", c: [cLinks(link(/โทรศัพท์/))] };
     if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
+    if (/\bbsa\b|bsa(?![a-z])|พื้นที่ผิว/.test(q)) return bsa(p);
+    if (!p.keys.length && /สูง/.test(q) && /หนัก/.test(q)) { const b = body(q); if (b.h && b.w) return bsa(p); }
     if (/ราคา|กี่บาท|มูลค่า/.test(q)) return { m: "sorry", t: "ผมไม่มีข้อมูลราคายาครับ ราคาไม่ได้อยู่บนเว็บสาธารณะ พี่อัปโหลดไฟล์ราคาได้ที่หน้าใบเบิกยาเคมี ข้อมูลจะอยู่เฉพาะในเครื่องนั้นครับ", b: btn("เปิดใบเบิกยาเคมี", () => open.req("chemo")) };
     if (/extravas|รั่ว(ซึม)?(ออก)?.{0,4}(นอก|เส้น|หลอด)|ยารั่ว/.test(q)) { const R = books(p, ["รั่วออกนอกเส้นเลือด", ...p.keys], p.keys); return { m: "warn", na: 1, t: `ในระบบยังไม่มีขั้นตอนจัดการยารั่วออกนอกหลอดเลือด (extravasation) สำหรับเจ้าหน้าที่ครับ ผมไม่เดาให้ ถ้ากำลังเกิดเหตุ ให้แจ้งแพทย์และทำตามแนวทางของโรงพยาบาลทันที${R.length ? "<br>มีเฉพาะคำแนะนำในคู่มือผู้ป่วยครับ" : ""}`, c: R.map(cBook), b: "" }; }
     if (p.lot) return lotAns(p);
@@ -504,7 +539,7 @@
     if (!p.keys.length && /เตือน|แจ้งเตือน|สรุปวันนี้|งานวันนี้|ค้างอะไร|มีอะไรค้าง|เรื่องค้าง|วันนี้มีอะไร|วันนี้ต้องทำ/.test(q)) return digest();
     if (!p.keys.length && /(กี่|จำนวน|เท่าไ|ยอด|สถิติ).*(เคมี|chemo)|(เคมี|chemo).*(กี่|จำนวน|เท่าไ|ยอด|สถิติ)/.test(q) && !it.has("req") && !/ชั้น|ชั่วโมง|วัน(?!นี้)|นาที|องศา|สี/.test(q)) return chemoCount();
     if (/อุณหภูมิ|ตู้เย็น|องศา/.test(q) && !p.keys.length && !it.has("bud") && !/ห้องสะอาด|clean|buffer|ante|ความชื้น|sop|คู่มือ|เก็บยา(ได้|กี่|อะไร)/.test(q) && (/ตู้เย็น|ห้องยา|วันนี้|เมื่อวาน|เดือน|ลง|บันทึก|ครบ|นอกช่วง|ล่าสุด|เช็[กค]/.test(q) || short)) return /^(เปิด|ไป|ขอ)/.test(q) ? page(p) : temps(p);
-    if (/bsa|\bauc\b|calvert|crcl|พื้นที่ผิว/.test(q)) return { m: "hi", t: "ขนาดยาเคมีบำบัด BSA และ AUC คำนวณในแอป ARH Chemo Dose ครับ ผมไม่คำนวณในแชทนะครับ", c: [cLinks(link(/chemo dose/i))] };
+    if (/\bauc\b|calvert|crcl/.test(q)) return { m: "hi", t: "ขนาดยาเคมีบำบัด AUC และ CrCl คำนวณในแอป ARH Chemo Dose ครับ ในแชทผมคำนวณให้เฉพาะ BSA", c: [cLinks(link(/chemo dose/i))] };
     const nav = /^(ช่วย)?(เปิด|ไปที่|ไปหน้า|พาไป|ขอลิ|หาลิ|ลิงก์|ลิ้งค์|ลิงค์|link)/.test(q);
     if (nav && it.has("req") && !p.keys.length && /น้ำเกลือ|เคมี|จ่ายกลาง/.test(q)) return slips(p);
     if (nav) { const L = linkHits(p); if (L.length || page(p)) return { m: "hi", t: "ได้เลยครับพี่", c: L.length ? [cLinks(L)] : [], b: (page(p) || {}).b || "" }; }
@@ -575,7 +610,7 @@
 .pmc table{width:100%;border-collapse:collapse;margin-top:6px;font-size:17px}.pmc th{color:var(--mute);font-size:16px;font-weight:600;text-align:start}.pmc :is(th,td){padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;width:58%}.pmc :is(th,td):first-child{width:42%}.pmc details summary{cursor:pointer;color:var(--brand2);font-weight:600;min-height:40px;display:flex;align-items:center}.pmc details p{white-space:pre-line;margin:0;background:var(--warn);border-radius:12px;padding:8px 12px}
 .pmc.al{border-inline-start:5px solid var(--brand2)}.pmc.al.bad{border-inline-start-color:light-dark(#dc2626,#f87171)}.pmc.al>p:first-child{margin:0;font-weight:600}
 .pmc .st{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}.pmc .st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);line-height:1.4}.pmc .st li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--brand2);font-weight:700;display:grid;place-items:center}.pmc .st li.dn::before{content:"✓";background:var(--brand);color:#fff}.pmc .st .pmx{justify-self:start}
-.pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
+.pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc.bf label{display:block;margin-top:8px;font-size:17px;font-weight:600}.pmc.bf input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px;font:inherit;font-size:20px;color:inherit;background:var(--card,Canvas);border:1px solid var(--line);border-radius:12px}.pmc .wn{margin:10px 0 0;padding:8px 12px;border-radius:12px;font-weight:600;line-height:1.4;background:light-dark(#fff4e0,#3a2a10);color:light-dark(#7a3d00,#ffd9a0)}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
 .pmn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:2px 4px;color:var(--mute);font-size:16px;line-height:1.4}.pmn p{margin:0;flex:1 1 200px}
 .pmc .bt,.pmq{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pmq{margin:0}.pmx{display:inline-flex;align-items:center;font:inherit;font-size:17px;font-weight:600;line-height:1.3;min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;text-align:start}.pmx.q,.pmc .bt .pmx~.pmx{background:var(--card);color:var(--brand2);border-color:var(--brand2)}
 #pmf{flex:none;display:flex;gap:8px;padding:10px 12px 6px;background:var(--card);border-top:1px solid var(--line)}#pmf input{flex:1;min-height:50px;font:inherit;font-size:18px;border-radius:16px;padding:6px 14px}#pmf button{flex:none;width:60px;border:0;border-radius:16px;background:var(--brand);color:#fff;cursor:pointer;display:grid;place-items:center}#pmf svg{width:24px;height:24px}#pmn{flex:none;background:var(--card);color:var(--mute);font-size:15px;line-height:1.35;margin:0;padding:0 14px 10px;text-align:center}
@@ -627,7 +662,7 @@
   // On a phone the button leaves while the page scrolls down, so it never sits on a dose, and returns on the way up.
   let y0 = 0; addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 24) return; B.classList.toggle("tk", y > y0 && y > 200 && phone.matches && S.hidden); y0 = y; }, { passive: true });
   P.querySelector(".pmcl").onclick = () => toggle(false); P.querySelector(".nw").onclick = () => { run++; hello(); };
-  P.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  P.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); else if (e.key === "Enter" && !e.isComposing && e.target.matches(".bf input")) e.target.closest(".bf").querySelector(".pmx").click(); });
   $("pmf").addEventListener("submit", e => { e.preventDefault(); const q = IN.value; IN.value = ""; say(q); });
   P.addEventListener("click", e => {
     const q = e.target.closest("[data-q]"), a = e.target.closest("[data-act]");
