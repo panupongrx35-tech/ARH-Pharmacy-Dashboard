@@ -18,7 +18,7 @@
   // Interchangeable names (INN, BAN, brand or abbreviation used on the ward). The first one is the main name.
   const SAME = [["paracetamol", "acetaminophen"], ["epinephrine", "adrenaline"], ["norepinephrine", "noradrenaline", "levophed"], ["acyclovir", "aciclovir"], ["zidovudine", "azt"], ["lamivudine", "3tc"], ["nevirapine", "nvp"], ["nitroglycerin", "nitroglycerine", "glyceryl trinitrate", "ntg"], ["acetylcysteine", "nac"], ["potassium chloride", "kcl"], ["magnesium sulfate", "mgso4"], ["sodium chloride", "nacl"], ["sodium bicarbonate", "nahco3"], ["sodium fluoride", "naf"], ["chlorpheniramine", "cpm"], ["cephalexin", "cefalexin"], ["amoxicillin", "amoxycillin"], ["leucovorin", "calcium folinate", "folinate"], ["fluorouracil", "5-fu", "5fu"], ["valproate", "depakine"], ["glycerin", "glycerine"], ["famotidine", "fomotidine"], ["furosemide", "lasix"], ["phenytoin", "dilantin"], ["levetiracetam", "keppra"], ["metoclopramide", "plasil"], ["tranexamic", "transamin"], ["succinylcholine", "suxamethonium"], ["thiamazole", "methimazole"], ["co-trimoxazole", "sulfamethoxazole", "bactrim"], ["phenobarbital", "phenobarb", "phenobarbitone"], ["piperacillin", "tazocin"], ["cefoperazone", "sulperazone"], ["augmentin", "clavulanate", "clavulanic"], ["joulie", "joulies", "joulie's"], ["lugol", "lugols", "lugol's"]];
   // Thai spellings that mean one drug only
-  const THAI = { "พาราเซตามอล": "paracetamol", "พารา": "paracetamol", "ไอบูโพรเฟน": "ibuprofen", "แวนโคมัยซิน": "vancomycin", "แวนโค": "vancomycin", "เจนตามัยซิน": "gentamicin", "อะมิคาซิน": "amikacin", "เซฟไตรอะโซน": "ceftriaxone", "เซฟตาซิดีม": "ceftazidime", "เซฟาโซลิน": "cefazolin", "อะม็อกซีซิลลิน": "amoxicillin", "อะม็อกซิซิลลิน": "amoxicillin", "อะมอกซีซิลลิน": "amoxicillin", "มอร์ฟีน": "morphine", "เฟนทานิล": "fentanyl", "อะดรีนาลีน": "epinephrine", "เฮปาริน": "heparin", "ลาซิก": "furosemide", "ลาซิกซ์": "furosemide", "ไดแลนติน": "phenytoin", "โอเมพราโซล": "omeprazole", "ออนดาเซตรอน": "ondansetron", "พลาซิล": "metoclopramide", "ทรานซามิน": "tranexamic", "คลอรัล": "chloral", "ลูกอล": "lugol", "จูลี": "joulie", "จูลี่": "joulie", "จูลีส์": "joulie", "อินซูลิน": "insulin", "กลีเซอรีน": "glycerin", "ฟลูออไรด์": "sodium fluoride", "กรดบอริก": "boric acid", "คลอร์เฮกซิดีน": "chlorhexidine" };
+  const THAI = { "พาราเซตามอล": "paracetamol", "พารา": "paracetamol", "ไอบูโพรเฟน": "ibuprofen", "แวนโคมัยซิน": "vancomycin", "แวนโค": "vancomycin", "เจนตามัยซิน": "gentamicin", "อะมิคาซิน": "amikacin", "อะมิกาซิน": "amikacin", "เซฟไตรอะโซน": "ceftriaxone", "เซฟตาซิดีม": "ceftazidime", "เซฟาโซลิน": "cefazolin", "อะม็อกซีซิลลิน": "amoxicillin", "อะม็อกซิซิลลิน": "amoxicillin", "อะมอกซีซิลลิน": "amoxicillin", "มอร์ฟีน": "morphine", "เฟนทานิล": "fentanyl", "อะดรีนาลีน": "epinephrine", "เฮปาริน": "heparin", "ลาซิก": "furosemide", "ลาซิกซ์": "furosemide", "ไดแลนติน": "phenytoin", "โอเมพราโซล": "omeprazole", "ออนดาเซตรอน": "ondansetron", "พลาซิล": "metoclopramide", "ทรานซามิน": "tranexamic", "คลอรัล": "chloral", "ลูกอล": "lugol", "จูลี": "joulie", "จูลี่": "joulie", "จูลีส์": "joulie", "อินซูลิน": "insulin", "กลีเซอรีน": "glycerin", "ฟลูออไรด์": "sodium fluoride", "กรดบอริก": "boric acid", "คลอร์เฮกซิดีน": "chlorhexidine" };
 
   const words = s => low(s).split(/[^a-z0-9\-']+/).map(w => w.replace(/^[-']+|[-']+$/g, "")).filter(w => w.length > 2 && /[a-z]/.test(w));
   const phrase = s => low(s).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9\-]+/g, " ").trim();
@@ -258,7 +258,7 @@
     if (locked()) return { ...needLogin("ค่าอุณหภูมิที่บันทึก"), t: `ช่วงที่กำหนดในแบบบันทึกคือ ${range} ลงวันละ 2 รอบ 09.00 น. และ 15.00 น. ครับ ส่วนค่าที่บันทึกไว้ พี่ต้องเข้าสู่ระบบก่อนนะครับ` };
     const y = /เมื่อวาน/.test(p.q), D = new Date(); if (y) D.setDate(D.getDate() - 1);
     const d = `${D.getFullYear()}-${String(D.getMonth() + 1).padStart(2, "0")}-${String(D.getDate()).padStart(2, "0")}`, o = A.tempOut(), n = o.fridge + o.room;
-    return { m: n ? "warn" : "hi", t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
+    return { m: n ? "warn" : "hi", cx: { k: "day", w: "อุณหภูมิ" }, t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
   }
   // "ตู้เย็น 4.5 ห้องยา 25": readings to write down, or null when the sentence is a question
   function readings(p) {
@@ -285,9 +285,60 @@
       b.closest(".bt").innerHTML = "<strong>บันทึกแล้ว</strong>"; mood(out.length ? "warn" : "hi");
       put(`<div class="pmm bot">บันทึกอุณหภูมิแล้วครับ${out.length ? `<br>${out.map(n).join("และ")}อยู่นอกช่วง ให้ทำตามข้อปฏิบัติท้ายแบบบันทึก และแจ้งเภสัชกรผู้รับผิดชอบครับ` : ""}</div>`); put(`<div class="pmq">${btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp"))}</div>`); end();
     };
-    return { m: out.length || old.length ? "warn" : "think", t: `ผมทวนค่าให้ก่อนนะครับ ถ้าถูกต้อง กดบันทึกได้เลยครับ${!y && h < (s === "a" ? 8 : 14) ? `<br>ตอนนี้ยังไม่ถึงรอบ${SLOT[s]} ดูรอบให้ตรงก่อนนะครับ` : ""}${ks.some(k => +v[k] > tcfg(k).hi + 12 || +v[k] < tcfg(k).lo - 12) ? "<br>ค่าห่างจากช่วงที่กำหนดมาก ดูจุดทศนิยมอีกครั้งนะครับ" : ""}`, c: [card({ k: "ลงอุณหภูมิ", h: `${dShort(d)} รอบ${SLOT[s]}`,
+    return { m: out.length || old.length ? "warn" : "think", cx: { k: "tlog", v, s, y }, t: `ผมทวนค่าให้ก่อนนะครับ ถ้าถูกต้อง กดบันทึกได้เลยครับ${!y && h < (s === "a" ? 8 : 14) ? `<br>ตอนนี้ยังไม่ถึงรอบ${SLOT[s]} ดูรอบให้ตรงก่อนนะครับ` : ""}${ks.some(k => +v[k] > tcfg(k).hi + 12 || +v[k] < tcfg(k).lo - 12) ? "<br>ค่าห่างจากช่วงที่กำหนดมาก ดูจุดทศนิยมอีกครั้งนะครับ" : ""}`, c: [card({ k: "ลงอุณหภูมิ", h: `${dShort(d)} รอบ${SLOT[s]}`,
       r: ks.map((k, i) => [n(k), `<strong class="${tbad(k, v[k]) ? "bad" : ""}">${esc(v[k])} °C${tbad(k, v[k]) ? " นอกช่วง" : ""}</strong><em>ช่วงที่กำหนด ${tcfg(k).lo}–${tcfg(k).hi} °C${was[i] && was[i] !== v[k] ? ` · จะแทนค่าเดิม ${esc(was[i])} °C` : ""}</em>`]),
       b: btn(old.length ? "บันทึกแทนค่าเดิม" : "บันทึก", save, 1) + btn(`เปลี่ยนเป็นรอบ${s === "a" ? "บ่าย" : "เช้า"}`, () => say(`${y ? "เมื่อวาน " : ""}รอบ${s === "a" ? "บ่าย" : "เช้า"} ${ks.map(k => `${k === "fridge" ? "ตู้เย็น" : "ห้องยา"} ${v[k]}`).join(" ")}`), 1) })] };
+  }
+
+  /* ---------- BSA ---------- */
+  // Mosteller on actual weight, shown with 2 decimals: the default of ARH Chemo Dose, so both apps give the same value.
+  const mosteller = (h, w) => Math.sqrt(h * w / 3600);
+  // {h: cm, w: kg, sure}. A value is null when it is missing or could be read two ways; sure = both were labelled.
+  function body(q) {
+    const t = q.replace(/m2|m²|ตร\.?\s*ม\.?|ตารางเมตร/g, " "), N = "(\\d{1,3}(?:\\.\\d{1,2})?)(?!\\d|\\.\\d)", all = [...t.matchAll(/\d+(?:\.\d+)?/g)];
+    const pick = (...L) => { const m = new Map(); for (const x of L) for (const k of t.matchAll(new RegExp(x, "g"))) m.set(k.index + k[0].indexOf(k[1]), +k[1]); return [...m]; };
+    const cm = x => x < 3 ? Math.round(x * 1e4) / 100 : x; // 1.6 m
+    if (!/\d\s*[\/x×*,–-]\s*\d/.test(t) && !/ปอนด์|ฟุต|นิ้ว|\b(lbs?|ft|inch|in)\b/.test(t)) {
+      const H = pick(`(?:สูง|\\bht|\\bheight)\\s*[:=]?\\s*${N}`, `(?<![\\d.])${N}\\s*(?:cm|ซม|เซน|ซ\\.ม)`), W = pick(`(?:หนัก|นน\\.?|\\bwt|\\bbw|\\bweight)\\s*[:=]?\\s*${N}`, `(?<![\\d.])${N}\\s*(?:kg|กก|ก\\.ก|กิโล|โล)`);
+      const one = L => L.length === 1 ? L[0][1] : null, h = one(H), w = one(W);
+      if (H.length && W.length && H.some(x => W.some(y => y[0] === x[0]))) return { h: null, w: null }; // "สูง 60 กก."
+      if (H.length || W.length) return { h: h && cm(h), w, sure: !!(h && w) };
+    } else if (/ปอนด์|ฟุต|นิ้ว|\b(lbs?|ft|inch|in)\b/.test(t)) return { h: null, w: null, unit: 1 };
+    const v = all.map(x => +x[0]); if (v.length !== 2) return { h: null, w: null };
+    const [a, b] = v[0] > v[1] ? v : [v[1], v[0]]; return a >= 100 && a <= 230 && b < 100 ? { h: a, w: b } : { h: null, w: null };
+  }
+  const bsaForm = (t, h, w) => ({ m: "think", cx: { k: "bsa", h, w }, t, c: [`<div class="pmc bf"><h5>คำนวณ BSA</h5><label>ส่วนสูง (ซม.)<input inputmode="decimal" autocomplete="off" maxlength="6" value="${h || ""}"></label><label>น้ำหนักจริง (กก.)<input inputmode="decimal" autocomplete="off" maxlength="6" value="${w || ""}"></label><div class="bt">${btn("คำนวณ", b => { const [x, y] = [...b.closest(".pmc").querySelectorAll("input")].map(i => i.value.trim()); say(`BSA สูง ${x || "?"} หนัก ${y || "?"}`); }, 1)}</div></div>`] });
+  function bsa(p) {
+    const { h, w, sure, unit } = body(p.q), dose = p.keys.length || /ขนาด|โดส|dose|\bmg\b|\bauc\b|calvert|crcl/.test(p.q);
+    if (unit) return bsaForm("ผมคิดจากเซนติเมตรกับกิโลกรัมครับ พี่แปลงหน่วยแล้วใส่ตรงนี้นะครับ");
+    if (!h || !w) return bsaForm(/\d/.test(p.q) ? "ผมอ่านส่วนสูงหรือน้ำหนักได้ไม่ครบ พี่ใส่ตรงนี้นะครับ" : "ใส่ส่วนสูงกับน้ำหนักได้เลยครับ", h, w);
+    if (!sure) return bsaForm("ผมไม่แน่ใจว่าตัวเลขไหนเป็นส่วนสูง พี่ตรวจให้ถูกก่อนกดคำนวณนะครับ", h, w);
+    const bmi = w / (h / 100) ** 2;
+    if (h < 40 || h > 230 || w < 1 || w > 250 || bmi < 8 || bmi > 100) return { ...bsaForm(`ส่วนสูง ${h} ซม. น้ำหนัก ${w} กก. ไม่น่าเป็นไปได้ ผมจึงไม่คำนวณ พี่ดูว่าสลับช่องหรือจุดทศนิยมผิดไหมครับ`), m: "warn" };
+    const x = h * w / 3600, b = mosteller(h, w), odd = [];
+    if (bmi < 12 || bmi > 50) odd.push(`BMI ${bmi.toFixed(1)} ผิดปกติมาก ตรวจส่วนสูงและน้ำหนักอีกครั้ง`);
+    if (h < 100 || h > 220 || w < 20) odd.push("ค่านี้อยู่นอกช่วงที่แอป ARH Chemo Dose รับ (สูง 100–220 ซม. หนัก 20–250 กก.)");
+    if (b > 2) odd.push("BSA เกิน 2.0 m² ผมแสดงค่าจริง ไม่ได้จำกัดที่ 2.0 ให้ดูตามโปรโตคอลและคำสั่งแพทย์");
+    return { m: odd.length ? "warn" : "hi", cx: { k: "bsa", h, w }, t: `BSA เท่ากับ <strong>${b.toFixed(2)} m²</strong> ครับ${dose ? "<br>ขนาดยาเคมีบำบัดและ AUC ให้คำนวณในแอป ARH Chemo Dose นะครับ" : ""}`,
+      c: [card({ k: "BSA · สูตร Mosteller", h: `${b.toFixed(2)} m²`, r: [["ส่วนสูง", `<strong>${h}</strong> ซม.`], ["น้ำหนักจริง", `<strong>${w}</strong> กก.`], ["วิธีคิด", `√(${h} × ${w} ÷ 3600)<br>= √${x.toFixed(4)}<br>= ${b.toFixed(4)} ปัดเป็น <strong>${b.toFixed(2)}</strong>`]], html: odd.map(o => `<p class="wn">${o}</p>`).join("") + `<p class="src">สูตรตั้งต้นเดียวกับ ARH Chemo Dose · เภสัชกรตรวจซ้ำก่อนใช้</p>`, b: btn("แก้ตัวเลข", () => { const f = bsaForm("", h, w); put(f.c[0]); end(); }, 1) }), ...(dose ? [cLinks(link(/chemo dose/i))] : [])] };
+  }
+
+  /* ---------- ชื่อที่ให้เรียก ---------- */
+  // Every sentence is written with "พี่"; a signed-in person can choose another name. Kept on this device, one per account.
+  const NK = "arh-pm-call", NOK = /^[ก-๙a-z][ก-๙a-z .]{1,23}$/i, uid = () => locked() ? "" : (ST.cloud || {}).uid || "";
+  const calls = () => { try { const o = JSON.parse(localStorage.getItem(NK) || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
+  function nick() {
+    const u = uid(), n = u && calls()[u], a = u ? String(ST.cloud.name || "").trim() : "";
+    return n && NOK.test(n) ? n : !n && /^เภสัช(?!กร)[ก-๙]{1,12}$/.test(a) ? a : "พี่"; // an account named like "เภสัช…" is already how that person is called
+  }
+  const polite = t => t.replace(/พี่/g, nick());
+  function callMe(q) {
+    const m = q.match(/^(?:ช่วย|ต่อไป)?\s*เรียก\s*(?:ผม|ฉัน|ดิฉัน|พี่|เรา|หนู)?\s*ว่า\s*(.*)$/); if (!m) return null;
+    if (!uid()) return { m: "sorry", t: "ชื่อที่ให้ผมเรียกจำแยกตามบัญชี พี่เข้าสู่ระบบก่อนนะครับ", b: login() };
+    const n = m[1].replace(/\s*(นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ|จ้า|ได้ไหม|ก็ได้)+\s*$/, "").replace(/\s+/g, " ").trim();
+    if (!NOK.test(n)) return { m: "sorry", t: "ชื่อที่ให้ผมเรียกใช้ตัวอักษรไทยหรืออังกฤษ 2–24 ตัวนะครับ เช่น เรียกผมว่าเภสัชเอ" };
+    const o = calls(); o[uid()] = n; try { localStorage.setItem(NK, JSON.stringify(o)); } catch { return { m: "sorry", t: "เครื่องนี้ไม่ยอมให้ผมจำชื่อครับ" }; }
+    return { m: "hi", t: "ได้ครับพี่ ต่อไปผมจะเรียกแบบนี้ในเครื่องนี้นะครับ" };
   }
 
   /* ---------- สรุปส่งเวร ---------- */
@@ -306,7 +357,7 @@
     sec("ใบเบิก", rows.map(([k, L]) => `${H.KIND[k].replace("ใบเบิก", "")} ${L.length} รายการ: ${L.slice(0, 12).map(x => `${x[0]} ${x[qty[k]]}`).join(", ")}${L.length > 12 ? ` และอีก ${L.length - 12} รายการ` : ""}`), "ไม่มีใบเบิก");
     if (!y) sec("เรื่องที่ต้องติดตาม", alerts().map(a => a.t + (a.l ? `: ${a.l.join(", ")}` : "")), "ไม่มีเรื่องค้างในระบบ");
     const t = T.join("\n"), of = b => b.closest(".pmc").querySelector("textarea").value;
-    return { m: "hi", t: "สรุปให้แล้วครับ พี่แก้หรือเติมข้อความก่อนคัดลอกได้เลย ผมไม่ได้เก็บข้อความนี้ไว้ และอย่าใส่ชื่อหรือ HN ผู้ป่วยนะครับ", c: [`<div class="pmc"><textarea aria-label="ข้อความสรุปส่งเวร" rows="${Math.min(18, T.length + 3)}">${esc(t)}</textarea><div class="bt">${btn("คัดลอก", b => clip(of(b), b), 1)}${navigator.share ? btn("แชร์", b => navigator.share({ text: of(b) }).catch(() => {}), 1) : ""}</div></div>`], b: y ? ask("สรุปส่งเวร") : ask("สรุปส่งเวรเมื่อวาน") };
+    return { m: "hi", cx: { k: "day", w: "สรุปส่งเวร" }, t: "สรุปให้แล้วครับ พี่แก้หรือเติมข้อความก่อนคัดลอกได้เลย ผมไม่ได้เก็บข้อความนี้ไว้ และอย่าใส่ชื่อหรือ HN ผู้ป่วยนะครับ", c: [`<div class="pmc"><textarea aria-label="ข้อความสรุปส่งเวร" rows="${Math.min(18, T.length + 3)}">${esc(t)}</textarea><div class="bt">${btn("คัดลอก", b => clip(of(b), b), 1)}${navigator.share ? btn("แชร์", b => navigator.share({ text: of(b) }).catch(() => {}), 1) : ""}</div></div>`], b: y ? ask("สรุปส่งเวร") : ask("สรุปส่งเวรเมื่อวาน") };
   }
 
   /* ---------- คำถามที่ตอบไม่ได้ ---------- */
@@ -341,11 +392,11 @@
     const code = p.q.match(/arh-[a-z]{3}-\d\d/), cat = FC.find(x => x[0].test(p.q)), [, q, u] = p.q.match(/(\d{1,4})\s*(ขวด|หลอด|กระปุก)/) || [], F = kb().d.FORM;
     let L = code ? F.filter(f => low(f[0]) === code[0]) : p.keys.length ? find("form", p.keys) : []; if (cat && L.length > 1) { const x = L.filter(f => f[1] === cat[1]); if (x.length) L = x; }
     if (!L.length) return null;
-    if (L.length > 1) return { m: "think", t: "มีหลายสูตรครับ พี่จะเตรียมสูตรไหน", b: L.map(f => btn(esc(f[2]), () => say(`จะเตรียม ${f[0]}${q ? ` ${q} ${u}` : ""}`), 1)).join("") };
+    if (L.length > 1) return { m: "think", opts: L.map(f => `จะเตรียม ${f[0]}${q ? ` ${q} ${u}` : ""}`), t: "มีหลายสูตรครับ พี่จะเตรียมสูตรไหน", b: L.map(f => btn(esc(f[2]), () => say(`จะเตรียม ${f[0]}${q ? ` ${q} ${u}` : ""}`), 1)).join("") };
     const f = L[0], pc = Object.keys(PROD).find(k => PROD[k].includes(f[0])), e = expiry(f[4]);
     const step = (t, n, fn) => `<li><span>${t}</span>${btn(n, b => { b.closest("li").classList.add("dn"); return fn(); })}</li>`;
-    return { m: "hi", t: `ได้ครับพี่ ผมเรียงขั้นตอนไว้ให้แล้ว เปิดทีละข้อได้เลยครับ`, c: [card({ k: "ช่วยเตรียมยา · " + f[0], h: f[2], r: [["จำนวน", q && `<strong>${q}</strong> ${u}`], ["BUD", `<strong>${esc(f[4])}</strong>${e ? `<em>เตรียมวันนี้ หมดอายุ ${dShort(e)} ตามคู่มือ</em>` : ""}`], ["เก็บรักษา", esc(f[5])]],
-      html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step("ลงบันทึกการผลิต ผมใส่รายการให้ แล้วพี่กดบันทึกเอง", "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
+    return { m: "hi", cx: { k: "prep", code: f[0], name: f[2], q, u, keys: p.keys.length ? p.keys : parse(f[2]).keys, as: p.as, it: [] }, t: `ได้ครับพี่ ผมเรียงขั้นตอนไว้ให้แล้ว เปิดทีละข้อได้เลยครับ`, c: [card({ k: "ช่วยเตรียมยา · " + f[0], h: f[2], r: [["จำนวน", q && `<strong>${q}</strong> ${u}`], ["BUD", `<strong>${esc(f[4])}</strong>${e ? `<em>เตรียมวันนี้ หมดอายุ ${dShort(e)} ตามคู่มือ</em>` : ""}`], ["เก็บรักษา", esc(f[5])]],
+      html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step(`ลงบันทึกการผลิต ผมใส่รายการให้ แล้ว${nick()}กดบันทึกเอง`, "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
   }
 
   function lotAns(p) {
@@ -358,9 +409,10 @@
       return L.length ? { m: "hi", t: `${esc(names(p, ", "))} มี ${L.length} Lot ในบันทึกครับ`, c: [cLots("Lot ล่าสุด", L)] } : { m: "sorry", t: `ยังไม่มี Lot ของ ${esc(names(p, ", "))} ในบันทึกการผลิตครับ`, b: btn("เปิดบันทึกการผลิต", () => go("docs/pl")) };
     }
     if (/หมดอายุ|ใกล้หมด|\bexp\b/.test(q)) { const L = E.filter(e => isD(e.exp) && left(e.exp) >= 0 && left(e.exp) <= 30).sort((a, b) => a.exp.localeCompare(b.exp)); return L.length ? { m: left(L[0].exp) <= 3 ? "warn" : "hi", t: `มี ${L.length} Lot ที่จะหมดอายุใน 30 วันครับ`, c: [cLots("เรียงจากใกล้หมดอายุก่อน", L, 8)] } : { m: "hi", t: "ไม่มี Lot ที่จะหมดอายุใน 30 วันครับ" }; }
-    const t = today(), mo = /เดือน/.test(q), L = E.filter(e => mo ? String(e.d).startsWith(t.slice(0, 7)) : e.d === t);
-    if (!L.length && !mo) return { m: "hi", t: "วันนี้ยังไม่มีบันทึกการผลิตครับ Lot ล่าสุดคือ", c: [cLots("Lot ล่าสุด", E, 3)] };
-    return { m: "hi", t: `${mo ? "เดือนนี้" : "วันนี้"}บันทึกการผลิตไว้ ${L.length} Lot ครับ`, c: L.length ? [cLots(mo ? "ผลิตเดือนนี้" : "ผลิตวันนี้", L)] : [] };
+    const y = /เมื่อวาน/.test(q), t = y ? dayISO(1) : today(), mo = /เดือน/.test(q), L = E.filter(e => mo ? String(e.d).startsWith(t.slice(0, 7)) : e.d === t), cx = { k: "day", w: "ผลิตอะไร" }, dy = y ? "เมื่อวาน" : "วันนี้";
+    if (!L.length && y) return { m: "hi", cx, t: "เมื่อวานไม่มีบันทึกการผลิตครับ" };
+    if (!L.length && !mo) return { m: "hi", cx, t: "วันนี้ยังไม่มีบันทึกการผลิตครับ Lot ล่าสุดคือ", c: [cLots("Lot ล่าสุด", E, 3)] };
+    return { m: "hi", cx, t: `${mo ? "เดือนนี้" : dy}บันทึกการผลิตไว้ ${L.length} Lot ครับ`, c: L.length ? [cLots("ผลิต" + (mo ? "เดือนนี้" : dy), L)] : [] };
   }
   function slips(p) {
     const H = window.ARHH, kind = /น้ำเกลือ|saline/.test(p.q) ? "sal" : /จ่ายกลาง|cssd|ซัพพลาย/.test(p.q) ? "cs" : /เคมี|chemo/.test(p.q) || p.keys.length ? "chemo" : "";
@@ -370,7 +422,7 @@
     const rows = s => (s.r.i || []).filter(x => A.nv(x[qty[s.k]]) > 0 && (!p.keys.length || p.keys.some(k => same(k).some(w => (" " + phrase(x[0]) + " ").includes(" " + w + " ")))));
     const L = all.map(s => ({ ...s, i: rows(s) })).filter(s => s.i.length).slice(0, 3);
     if (!L.length) return { m: "sorry", t: p.keys.length ? `ผมไม่เจอ ${esc(names(p, ", "))} ในใบเบิกที่เก็บไว้ครับ` : "ยังไม่มีใบเบิกในประวัติครับ", b: btn("เปิดใบเบิก", () => open.req(kind || "chemo")) };
-    return { m: "hi", t: p.keys.length ? `${esc(names(p, ", "))} อยู่ในใบเบิกเหล่านี้ครับ` : "ใบเบิกล่าสุดครับ", c: L.slice(0, p.keys.length ? 3 : 1).map(s => card({ k: H.KIND[s.k], h: dShort(s.d), html: list(s.i.slice(0, 12).map(x => `${esc(x[0])} <strong>${esc(x[qty[s.k]])}</strong> ${esc(s.k === "cs" ? "" : x[1])}`)) + (s.i.length > 12 ? `<p class="src">และอีก ${s.i.length - 12} รายการ</p>` : ""), b: btn("เปิดใบเบิก", () => open.req(s.k)) })) };
+    return { m: "hi", t: p.keys.length ? `${esc(names(p, ", "))} อยู่ในใบเบิกเหล่านี้ครับ` : "ใบเบิกล่าสุดครับ", cx: p.keys.length ? null : { k: "slip" }, c: L.slice(0, p.keys.length ? 3 : 1).map(s => card({ k: H.KIND[s.k], h: dShort(s.d), html: list(s.i.slice(0, 12).map(x => `${esc(x[0])} <strong>${esc(x[qty[s.k]])}</strong> ${esc(s.k === "cs" ? "" : x[1])}`)) + (s.i.length > 12 ? `<p class="src">และอีก ${s.i.length - 12} รายการ</p>` : ""), b: btn("เปิดใบเบิก", () => open.req(s.k)) })) };
   }
   // chemo.n: "YYYY-MM" = count. With n.t the counts are visits from ARH Chemo Dose, plus "vYYYY-MM" vials and "xYYYY-MM" visits without a dose.
   function chemoCount() {
@@ -414,7 +466,7 @@
 
   /* ---------- ตอบ ---------- */
   const ask = t => `<button type="button" class="pmx q" data-q="${esc(t)}">${esc(t)}</button>`;
-  const HELP = ["วันนี้มีอะไรต้องเตือน", "จะเตรียม Vancomycin หยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร"];
+  const HELP = ["วันนี้มีอะไรต้องเตือน", "จะเตรียม Vancomycin หยอดตา", "Vancomycin เจือจางด้วยอะไร", "ยาหกต้องทำอย่างไร", "คำนวณ BSA"];
   const PAGES = [[/อุณหภูมิ/, "docs/tp", "บันทึกอุณหภูมิ"], [/บันทึก(การ)?ผลิต|ลง\s*lot/, "docs/pl", "บันทึกการผลิตยา"], [/จ่ายกลาง|cssd/, "docs/cs", "ใบเบิกหน่วยจ่ายกลาง"], [/กรณีพิเศษ|ขออนุมัติ/, "docs/sp", "ขออนุมัติยากรณีพิเศษ"], [/บัญชียา/, "docs/fm", "บัญชียา ปีงบ 69"], [/สูตรตำรับ|สติกเกอร์|ฉลาก/, "formula", "สูตรตำรับและสติกเกอร์"], [/\bsop\b|คู่มือ/, "sop", "SOP / คู่มือ"], [/ใบเบิก/, "req", "ใบเบิกยาเคมี/น้ำเกลือ"], [/น้ำเกลือ|สารน้ำ/, "saline", "คำนวณน้ำเกลือ"], [/\barv\b|ทารก/, "arv", "ARV ทารก"], [/เจือจาง/, "dilute", "เจือจางยาฉีด"], [/ขนาดยา|ตามน้ำหนัก/, "peds", "ขนาดยาเด็กตามน้ำหนัก"], [/ลิงก์|ลิ้งค์|ลิงค์/, "links", "ลิงก์งาน"]];
   const FC = [[/หยอดตา|\beye\b/, "ยาหยอดตาปราศจากเชื้อ"], [/หยอดหู|\bear\b/, "ยาหยอดหู"], [/รับประทาน|ไซรัป|น้ำเชื่อม|ยาน้ำ|syrup/, "ยารับประทานชนิดน้ำ"], [/ภายนอก|ฆ่าเชื้อ/, "ยาใช้ภายนอก / น้ำยาฆ่าเชื้อ"], [/ทันต|ฟัน|dental/, "ยาเตรียมทางทันตกรรม"]];
   const FOUND = "น่าจะอยู่ในหน้าเหล่านี้ครับ ข้อความเป็นบางส่วน พี่เปิดอ่านทั้งหน้าก่อนใช้นะครับ";
@@ -461,21 +513,103 @@
     return { m: miss.length ? "sorry" : "hi", na: miss.length, t, c, b: b.join("") };
   }
 
+  /* ---------- คุยต่อจากเรื่องเดิม ---------- */
+  // cx = what the last answer was about. Only in memory, for 10 minutes; a new chat or a change of account clears it.
+  // A follow-up is rewritten into a full question, and the rewritten question is always shown above the answer.
+  let cx = null; const CX_MIN = 10;
+  const CUE = /^(แล้ว|งั้น|ถ้า|ส่วน|เปลี่ยน|เพิ่ม|ลด|แก้|ปรับ|เป็น(?=\s*\d)|ขอเป็น|เอาเป็น|เหลือ|อยากได้)|(ล่ะ|หละ|ละ)\s*(ครับ|คับ|คะ|ค่ะ)?\s*\??$/;
+  const core = q => q.replace(/[?？!]/g, " ").replace(/^(แล้ว|งั้น|ถ้า|ส่วน)+\s*/, "").replace(/เปลี่ยน|เพิ่ม(ขึ้น)?|ลด(ลง)?|แก้(ไข)?|ปรับ|ต้องการ|อยากได้|เหลือ|ดีกว่า|ก็พอ|ขอ(?!ง)|เอา|(เป็น|ให้|แทน|หน่อย|ด้วย(?!อะไร)|นะ|ครับ|คับ|ค่ะ|คะ|ล่ะ|หละ|ละ(?!ลาย)|แล้ว|ถ้า)(?=\s|$|\d|[a-z]|ครับ|คับ|ค่ะ|คะ|ตู้|ห้อง|รอบ|หนัก|สูง)/g, " ").replace(/\s+/g, " ").trim();
+  // Words that no rule explains. Anything here means the sentence has its own subject.
+  const extra = q => { let t = core(q); for (const k in I) t = t.replace(new RegExp(I[k].source, "g"), " "); return cut(t).map(x => x.trim()).filter(x => x && !STOP.has(x) && !/^([\d.,%()\-+]+|ยา|วัน|นี้|ใช้|นาน|แค่|ไหน|ใส่|ตัว|กัน|ล่าสุด)$/.test(x)); };
+  const WORD = { dil: "เจือจาง", bud: "BUD", form: "สูตรตำรับ", dose: "ขนาดยาเด็ก", fm: "บัญชียา", lot: "Lot" };
+  const about = c => c.k === "saline" ? "น้ำเกลือ " + c.name : c.k === "bsa" ? "BSA" : c.k === "tlog" || c.w === "อุณหภูมิ" ? "อุณหภูมิ" : c.k === "prep" ? "เตรียม " + c.name : c.keys ? names(c, " + ") : c.w || "ใบเบิก";
+  const unsure = (c, b) => ({ r: { m: "think", keep: 1, t: c ? `ต่อจากเรื่อง ${esc(about(c))} ใช่ไหมครับ ผมยังไม่แน่ใจว่าให้เปลี่ยนค่าไหน ${b ? "เลือกได้เลยครับ" : "พี่พิมพ์เพิ่มอีกนิดนะครับ"}` : "ผมไม่มีเรื่องก่อนหน้าให้ต่อครับ พี่พิมพ์เต็ม ๆ อีกครั้งนะครับ เช่น D10N/2 1000 ml", b: b || "" } });
+  const pick = L => L.map(([t, q]) => btn(esc(t), () => say(q), 1)).join("");
+  const sText = (D, n, v) => [`D${D || 0}${n === "w" ? "W" : n ? " " + n.toUpperCase() : ""}`, v && v + " ml"].filter(Boolean).join(" ");
+
+  function follow(q0) {
+    const c = cx && Date.now() - cx.at < CX_MIN * 6e4 ? cx : null, p = parse(q0), q = p.q, cue = CUE.test(q), k = core(q), num = (k.match(/^(\d+(?:\.\d+)?)\s*%?$/) || [])[1], up = /เพิ่ม/.test(q), dn = /ลด/.test(q);
+    if (!q || p.lot) return null;
+    if (!c) return num && cue || /^(เพิ่ม|ลด|เปลี่ยน|ปรับ|แก้)?\s*(เป็น)?$/.test(q) ? unsure(null) : null;
+    if (c.opts) {
+      const n = /^(ใช่|ถูก|yes|ok|โอเค)/.test(q) && c.opts.length === 1 ? 1 : /^(ตัว|อัน|ข้อ|สูตร|ยา)(ที่)?\s*แรก/.test(q) ? 1 : +(q.match(/^(?:ตัว|อัน|ข้อ|สูตร)\s*(?:ที่)?\s*(\d)(?!\d)/) || [])[1];
+      if (n && c.opts[n - 1]) return { q: c.opts[n - 1] };
+      if (/^(ใช่|ถูก|yes|ok|โอเค)/.test(q)) return { r: { m: "think", keep: 1, t: "มีหลายตัวที่ชื่อคล้ายกัน พี่กดเลือกจากปุ่ม หรือพิมพ์ ตัวที่ 1 ได้เลยครับ" } };
+    }
+    if (/^ไม่ใช่/.test(q) && !p.keys.length) return { r: { m: "think", t: "ขอโทษครับ พี่พิมพ์ชื่อยาหรือเรื่องที่ต้องการอีกครั้งนะครับ" } };
+
+    if (c.k === "saline" && !p.keys.length) {
+      let { D, n, v } = c, t = " " + k + " ", m;
+      if (num) {
+        if (/%/.test(k)) return +num <= 50 ? { q: sText(num, n, v) } : unsure(c);
+        const x = +num, L = [];
+        if (x <= 50 && x !== +D && (!up || x > +D) && (!dn || x < +D)) L.push([`Dextrose ${num}%`, sText(num, n, v)]);
+        if (x >= 50 && x !== +v && (!up || !v || x > +v) && (!dn || !v || x < +v)) L.push([`ปริมาตร ${num} mL`, sText(D, n, num)]);
+        return L.length === 1 && cue ? { q: L[0][1] } : unsure(c, pick(L));
+      }
+      if (m = t.match(/(\d{2,4})\s*(ml|cc|ซีซี|มล\.?)/)) { v = m[1]; t = t.replace(m[0], " "); }
+      if (m = t.match(/\bd\s?(\d+(?:\.\d+)?)\s*(w)?|(?:dextrose|เดกซ์โทรส)\s*(\d+(?:\.\d+)?)\s*%?|(\d+(?:\.\d+)?)\s*%/)) { D = m[1] || m[3] || m[4]; if (m[2]) n = "w"; t = t.replace(m[0], " "); }
+      if (m = t.match(/n?(?:ss|s)?\s*\/\s*([2-5])/)) { n = "nss/" + m[1]; t = t.replace(m[0], " "); } else if (m = t.match(/\bnss?\b/)) { n = "nss"; t = t.replace(m[0], " "); }
+      t = t.replace(/ปริมาตร|น้ำเกลือ|ความเข้มข้น|dextrose/g, " ").trim();
+      if (!t && (D !== c.D || n !== c.n || v !== c.v)) return +D > 50 ? unsure(c) : { q: sText(D, n, v) };
+    }
+    if (c.k === "bsa" && !p.keys.length) {
+      const b = body(q), h = b.h, w = b.w, one = /สูง|หนัก|\b(ht|wt|bw)\b|kg|กก|กิโล|cm|ซม/.test(q);
+      if (num || (one && !(h && w) && (h || w || cue) && !extra(q.replace(/สูง|(น้ำ)?หนัก|ส่วน|kg|กก\.?|กิโล(กรัม)?|cm|ซม\.?|\b(ht|wt|bw)\b/g, " ")).length)) {
+        const H = num ? (+num >= 100 && +num <= 230 ? +num : c.h) : h || c.h, W = num ? (+num < 100 ? +num : c.w) : w || c.w;
+        return !num && cue && H && W ? { q: `BSA สูง ${H} หนัก ${W}` } : { r: { ...bsaForm("ผมใส่ค่าเดิมกับค่าใหม่ไว้ให้ ตรวจว่าเป็นคนเดียวกันก่อนกดคำนวณนะครับ", H, W), cx: { k: "bsa", h: H, w: W } } };
+      }
+    }
+    if (c.k === "tlog" && !p.keys.length) {
+      const L = { fridge: "ตู้เย็น", room: "ห้องยา" }, T = (v, x) => TP.filter(a => a in v).map(a => `${L[a]} ${v[a]}`).join(" ") + ` รอบ${x.s === "a" ? "เช้า" : "บ่าย"}${x.y ? " เมื่อวาน" : ""}`;
+      const day = k.replace(/\s/g, "").match(/^(เมื่อวาน(?:นี้)?|วันนี้)?(?:รอบ|ตอน)?(เช้า|บ่าย)?$/), ks = Object.keys(c.v);
+      if (k && day) return { q: T(c.v, { s: day[2] ? (day[2] === "เช้า" ? "a" : "p") : c.s, y: day[1] ? /เมื่อวาน/.test(day[1]) : c.y }) };
+      if (num) return ks.length === 1 ? { q: T({ [ks[0]]: num }, c) } : unsure(c, pick(ks.map(a => [`${L[a]} ${num} °C`, T({ ...c.v, [a]: num }, c)])));
+      const v = cue && readings(p); if (v) return { q: T({ ...c.v, ...v }, /เช้า|บ่าย|เมื่อวาน/.test(q) ? { s: /บ่าย/.test(q) ? "p" : /เช้า/.test(q) ? "a" : c.s, y: /เมื่อวาน/.test(q) || c.y } : c) };
+    }
+    if (c.k === "day") {
+      const d = k.replace(/\s|ของ/g, "").match(/^(เมื่อวาน|วันนี้|เดือนนี้)(นี้)?$/); if (d) return d[1] === "เดือนนี้" && c.w !== "ผลิตอะไร" ? null : { q: c.w + d[1] };
+      if (cue && c.w === "ผลิตอะไร" && p.keys.length && !p.it.size && !extra(q).filter(x => !p.keys.some(y => y.includes(x))).length) return { q: "Lot " + names(p) };
+    }
+    if (c.k === "slip" && cue) { const d = /น้ำเกลือ/.test(q) ? "น้ำเกลือ" : /จ่ายกลาง/.test(q) ? "หน่วยจ่ายกลาง" : /เคมี/.test(q) ? "ยาเคมี" : ""; if (d) return { q: `ใบเบิก${d}ล่าสุด` }; }
+    if (c.k === "prep") {
+      const m = k.match(/^(\d{1,4})\s*(ขวด|หลอด|กระปุก)?$/); if (m && +m[1] && (cue || m[2])) return { q: `จะเตรียม ${c.code} ${m[1]} ${m[2] || c.u || "ขวด"}` };
+      if (cue && p.keys.length && !p.it.size) return { q: `จะเตรียม ${names(p)}${c.q ? ` ${c.q} ${c.u}` : ""}` };
+    }
+    if (c.keys && c.keys.length) {
+      const nm = names(c, " + "), it = [...p.it], ref = /(ยา|ตัว|อัน)(นี้|เดิม|เดียวกัน)/;
+      if (p.it.has("mix") && p.keys.length === 1 && c.keys.length === 1 && !c.keys.includes(p.keys[0])) return { q: `${nm} เข้ากันกับ ${names(p)} ไหม` };
+      if (p.keys.length) { const w = c.it.filter(x => WORD[x]).map(x => WORD[x]); return cue && !it.length && w.length && !/\d/.test(q) ? { q: `${w.join(" ")} ${names(p)}${c.kg && c.it.includes("dose") ? ` ${c.kg} กิโล` : ""}` } : null; }
+      if (ref.test(q) && !extra(q).some(x => /[a-z]{4}/.test(x))) return { q: `${nm} ${q.replace(ref, " ").replace(/^(แล้ว|ส่วน)\s*/, "").replace(/\s+/g, " ").trim()}` };
+      if (p.kg && !extra(q.replace(/(น้ำ)?หนัก|เด็ก|กรัม|ตัว/g, " ")).length) return { q: `ขนาดยาเด็ก ${nm} ${p.kg} กิโล` };
+      if (/เก็บ(ใน|ที่)?\s*(ตู้เย็น|อุณหภูมิห้อง|นอกตู้)/.test(q) && !extra(q.replace(/เก็บ(ใน|ที่)?\s*(ตู้เย็น|อุณหภูมิห้อง|นอกตู้(เย็น)?)/, " ")).length) return { q: `BUD ${nm}` };
+      if (num && cue) return unsure(c, c.kg ? pick([[`น้ำหนัก ${num} กก.`, `ขนาดยาเด็ก ${nm} ${num} กิโล`]]) : "");
+      if (it.length && !extra(q).length && (cue || (it.some(x => /dil|bud|dose|mix/.test(x)) && !/หมดอายุ|lot|เบิก/.test(q)) || /^มี.*(ไหม|มั้ย|ไม)$/.test(k))) return p.it.has("mix") ? { r: { m: "think", keep: 1, t: `ให้ดูว่า ${esc(nm)} เข้ากันกับยาตัวไหนครับ` } } : { q: `${it.filter(x => WORD[x]).map(x => WORD[x]).join(" ") || k} ${nm}` };
+    }
+    return cue && (num || !k || (!p.keys.length && !p.it.size && !extra(q).length)) ? unsure(c) : null;
+  }
+
   async function answer(q0) {
-    const [q1, hid] = scrub(q0), r = await think(q1);
+    const [q1, hid] = scrub(q0); await Promise.all([loadFm(), loadIdx()]);
+    const call = !hid && callMe(q1.trim()), f = call ? null : follow(q1), q2 = f && f.q || q1, r = call || (f && f.r) || await think(q2);
+    // A failed search keeps the subject, but never a drug: the next question could land on the wrong one.
+    if (!call && !r.keep && !(r.na && cx && !cx.keys && !parse(q2).keys.length)) { const p = parse(q2), c = r.cx || (p.keys.length ? { k: "drug", keys: p.keys, as: p.as, it: [...p.it], kg: p.kg } : r.opts ? { k: "drug" } : null); cx = c && { ...c, opts: r.opts, at: Date.now() }; } else if (cx) cx.at = Date.now();
+    if (f && f.q) r.t = `<span class="cx">ต่อจากเดิม ผมอ่านเป็น “${esc(q2)}”</span>${r.t}`;
     if (hid) r.t = `ผมปิดชื่อหรือเลขประจำตัวผู้ป่วยไว้ให้แล้ว คราวหน้าไม่ต้องพิมพ์มานะครับ<br>${r.t}`;
-    return { ...r, shown: q1, hid };
+    return { ...r, t: polite(r.t), shown: q2, hid };
   }
   async function think(q0) {
     await Promise.all([loadFm(), loadIdx()]);
     const b = kb(), p = parse(q0), q = p.q, it = p.it, short = q.length < 26 && !p.keys.length;
     if (!q) return { m: "hi", t: "พิมพ์ชื่อยา หรือเรื่องที่อยากค้นได้เลยครับ", b: HELP.map(ask).join("") };
-    if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
-    if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
+    if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", keep: 1, t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
+    if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", keep: 1, t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
     if (/^(น้อง|หนู|เธอ|พร้อม|คุณ)?.{0,8}(ชื่ออะไร|เป็นใคร|คือใคร|กี่ขวบ|อายุเท่า)/.test(q) && short) return { m: "hi", t: "ผมชื่อพร้อม อายุ 10 ขวบครับ เป็นผู้ช่วยของงานผลิตยา รพ.อรัญประเทศ ผมค้นข้อมูลที่มีในหน้านี้ให้ได้ แต่ไม่ได้ตัดสินใจแทนเภสัชกรนะครับ", b: HELP.map(ask).join("") };
-    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
+    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>ถามต่อจากเรื่องเดิมได้</strong> เช่น D10N/2 1000 ml แล้วพิมพ์ เพิ่มเป็น 20", "<strong>คำนวณ BSA</strong> พิมพ์เช่น สูง 160 หนัก 60 BSA เท่าไร", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
     if (/ติดต่อ|คุยกับ(คน|เภสัช|เจ้าหน้าที่)|เบอร์โทร|โทรศัพท์|แอดมิน/.test(q) && !p.keys.length) return { m: "hi", t: "ในระบบมีลิงก์เบอร์โทรศัพท์สถานพยาบาลครับ ถ้าเร่งด่วนให้โทรหาเภสัชกรผู้รับผิดชอบโดยตรงนะครับ ผมส่งข้อความแทนไม่ได้", c: [cLinks(link(/โทรศัพท์/))] };
-    if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
+    if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", keep: 1, t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
+    if (/\bbsa\b|bsa(?![a-z])|พื้นที่ผิว/.test(q)) return bsa(p);
+    if (!p.keys.length && /สูง/.test(q) && /หนัก/.test(q)) { const b = body(q); if (b.h && b.w) return bsa(p); }
     if (/ราคา|กี่บาท|มูลค่า/.test(q)) return { m: "sorry", t: "ผมไม่มีข้อมูลราคายาครับ ราคาไม่ได้อยู่บนเว็บสาธารณะ พี่อัปโหลดไฟล์ราคาได้ที่หน้าใบเบิกยาเคมี ข้อมูลจะอยู่เฉพาะในเครื่องนั้นครับ", b: btn("เปิดใบเบิกยาเคมี", () => open.req("chemo")) };
     if (/extravas|รั่ว(ซึม)?(ออก)?.{0,4}(นอก|เส้น|หลอด)|ยารั่ว/.test(q)) { const R = books(p, ["รั่วออกนอกเส้นเลือด", ...p.keys], p.keys); return { m: "warn", na: 1, t: `ในระบบยังไม่มีขั้นตอนจัดการยารั่วออกนอกหลอดเลือด (extravasation) สำหรับเจ้าหน้าที่ครับ ผมไม่เดาให้ ถ้ากำลังเกิดเหตุ ให้แจ้งแพทย์และทำตามแนวทางของโรงพยาบาลทันที${R.length ? "<br>มีเฉพาะคำแนะนำในคู่มือผู้ป่วยครับ" : ""}`, c: R.map(cBook), b: "" }; }
     if (p.lot) return lotAns(p);
@@ -486,7 +620,7 @@
     if (!p.keys.length && /เตือน|แจ้งเตือน|สรุปวันนี้|งานวันนี้|ค้างอะไร|มีอะไรค้าง|เรื่องค้าง|วันนี้มีอะไร|วันนี้ต้องทำ/.test(q)) return digest();
     if (!p.keys.length && /(กี่|จำนวน|เท่าไ|ยอด|สถิติ).*(เคมี|chemo)|(เคมี|chemo).*(กี่|จำนวน|เท่าไ|ยอด|สถิติ)/.test(q) && !it.has("req") && !/ชั้น|ชั่วโมง|วัน(?!นี้)|นาที|องศา|สี/.test(q)) return chemoCount();
     if (/อุณหภูมิ|ตู้เย็น|องศา/.test(q) && !p.keys.length && !it.has("bud") && !/ห้องสะอาด|clean|buffer|ante|ความชื้น|sop|คู่มือ|เก็บยา(ได้|กี่|อะไร)/.test(q) && (/ตู้เย็น|ห้องยา|วันนี้|เมื่อวาน|เดือน|ลง|บันทึก|ครบ|นอกช่วง|ล่าสุด|เช็[กค]/.test(q) || short)) return /^(เปิด|ไป|ขอ)/.test(q) ? page(p) : temps(p);
-    if (/bsa|\bauc\b|calvert|crcl|พื้นที่ผิว/.test(q)) return { m: "hi", t: "ขนาดยาเคมีบำบัด BSA และ AUC คำนวณในแอป ARH Chemo Dose ครับ ผมไม่คำนวณในแชทนะครับ", c: [cLinks(link(/chemo dose/i))] };
+    if (/\bauc\b|calvert|crcl/.test(q)) return { m: "hi", t: "ขนาดยาเคมีบำบัด AUC และ CrCl คำนวณในแอป ARH Chemo Dose ครับ ในแชทผมคำนวณให้เฉพาะ BSA", c: [cLinks(link(/chemo dose/i))] };
     const nav = /^(ช่วย)?(เปิด|ไปที่|ไปหน้า|พาไป|ขอลิ|หาลิ|ลิงก์|ลิ้งค์|ลิงค์|link)/.test(q);
     if (nav && it.has("req") && !p.keys.length && /น้ำเกลือ|เคมี|จ่ายกลาง/.test(q)) return slips(p);
     if (nav) { const L = linkHits(p); if (L.length || page(p)) return { m: "hi", t: "ได้เลยครับพี่", c: L.length ? [cLinks(L)] : [], b: (page(p) || {}).b || "" }; }
@@ -506,7 +640,7 @@
     const L = linkHits(p), R = books(p), lat = p.un.filter(u => !isTh(u)), sug = (lat.length ? lat : p.un).flatMap(u => near(u).map(k => [u, k])), pg = page(p);
     if (sug.length && (!R.length || !isTh(sug[0][0]) || sndTh(sug[0][0]) === sndEn(sug[0][1]))) {
       const ks = [...new Set(sug.map(x => x[1]))].slice(0, 4), rest = Object.keys(NAME).filter(k => it.has(k)).map(k => NAME[k])[0] || "";
-      return { m: "think", t: `พี่หมายถึงยาตัวนี้ใช่ไหมครับ ชื่อยาคล้ายกันเยอะ ผมขอให้พี่เลือกเองนะครับ`, b: ks.map(k => btn(esc(nice(k)), () => say(rest ? `${nice(k)} ${rest}` : nice(k)), 1)).join("") + (R.length ? ask("ค้นคู่มือ " + sug[0][0]) : "") };
+      return { m: "think", opts: ks.map(k => rest ? `${nice(k)} ${rest}` : nice(k)), t: `พี่หมายถึงยาตัวนี้ใช่ไหมครับ ชื่อยาคล้ายกันเยอะ ผมขอให้พี่เลือกเองนะครับ`, b: ks.map(k => btn(esc(nice(k)), () => say(rest ? `${nice(k)} ${rest}` : nice(k)), 1)).join("") + (R.length ? ask("ค้นคู่มือ " + sug[0][0]) : "") };
     }
     const nm = lat.find(u => u.length > 4);
     if (L.length && (!R.length || L[0].hit >= 1)) return { m: "hi", t: "เจอลิงก์ที่ตรงกันครับ", c: [cLinks(L), ...R.slice(0, 1).map(cBook)], b: pg ? pg.b : "" };
@@ -525,7 +659,7 @@
   function saline(q, m) {
     const N = { "": null, 2: "0.45", 3: "0.3", 4: "0.225", 5: "0.18" }, v = q.match(/(\d{2,4})\s*(ml|cc|ซีซี|มล)/), D = m && +m[1] <= 50 ? m[1] : "", n = !m ? null : m[2] === "w" ? "0" : m[3] ? N[m[3]] : /^(nss|ns)$/.test(m[2] || "") ? "0.9" : null;
     const name = D ? `D${D}${n === "0" ? "W" : n ? "NSS" + (m[3] ? "/" + m[3] : "") : ""}` : "";
-    return { m: "hi", t: name || v ? `ผมเปิดเครื่องคำนวณน้ำเกลือแล้วใส่ค่า ${[name, v && v[1] + " mL"].filter(Boolean).join(" ")} ให้ได้ครับ พี่ตรวจค่าอื่นและ Osmolarity ที่หน้านั้นก่อนใช้นะครับ` : "เรื่องผสมน้ำเกลือ ใช้เครื่องคำนวณในระบบได้เลยครับ", b: btn("เปิดเครื่องคำนวณน้ำเกลือ", () => { go("saline"); if (D) type("sd", D); if (n != null) type("sn", n); if (v) type("sv", v[1]); }) + ask("ใบเบิกน้ำเกลือล่าสุด") };
+    return { m: "hi", cx: { k: "saline", D, n: n === "0" ? "w" : n === "0.9" ? "nss" : n ? "nss/" + m[3] : "", v: v ? v[1] : "", name: [name, v && v[1] + " mL"].filter(Boolean).join(" ") }, t: name || v ? `ผมเปิดเครื่องคำนวณน้ำเกลือแล้วใส่ค่า ${[name, v && v[1] + " mL"].filter(Boolean).join(" ")} ให้ได้ครับ พี่ตรวจค่าอื่นและ Osmolarity ที่หน้านั้นก่อนใช้นะครับ` : "เรื่องผสมน้ำเกลือ ใช้เครื่องคำนวณในระบบได้เลยครับ", b: btn("เปิดเครื่องคำนวณน้ำเกลือ", () => { go("saline"); if (D) type("sd", D); if (n != null) type("sn", n); if (v) type("sv", v[1]); }) + ask("ใบเบิกน้ำเกลือล่าสุด") };
   }
 
   /* ---------- ตัวละคร ---------- */
@@ -557,7 +691,7 @@
 .pmc table{width:100%;border-collapse:collapse;margin-top:6px;font-size:17px}.pmc th{color:var(--mute);font-size:16px;font-weight:600;text-align:start}.pmc :is(th,td){padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;width:58%}.pmc :is(th,td):first-child{width:42%}.pmc details summary{cursor:pointer;color:var(--brand2);font-weight:600;min-height:40px;display:flex;align-items:center}.pmc details p{white-space:pre-line;margin:0;background:var(--warn);border-radius:12px;padding:8px 12px}
 .pmc.al{border-inline-start:5px solid var(--brand2)}.pmc.al.bad{border-inline-start-color:light-dark(#dc2626,#f87171)}.pmc.al>p:first-child{margin:0;font-weight:600}
 .pmc .st{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}.pmc .st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);line-height:1.4}.pmc .st li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--brand2);font-weight:700;display:grid;place-items:center}.pmc .st li.dn::before{content:"✓";background:var(--brand);color:#fff}.pmc .st .pmx{justify-self:start}
-.pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
+.pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc.bf label{display:block;margin-top:8px;font-size:17px;font-weight:600}.pmc.bf input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px;font:inherit;font-size:20px;color:inherit;background:var(--card,Canvas);border:1px solid var(--line);border-radius:12px}.pmc .wn{margin:10px 0 0;padding:8px 12px;border-radius:12px;font-weight:600;line-height:1.4;background:light-dark(#fff4e0,#3a2a10);color:light-dark(#7a3d00,#ffd9a0)}.pmm .cx{display:block;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;color:var(--mute)}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
 .pmn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:2px 4px;color:var(--mute);font-size:16px;line-height:1.4}.pmn p{margin:0;flex:1 1 200px}
 .pmc .bt,.pmq{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pmq{margin:0}.pmx{display:inline-flex;align-items:center;font:inherit;font-size:17px;font-weight:600;line-height:1.3;min-height:44px;padding:6px 14px;border-radius:14px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;text-align:start}.pmx.q,.pmc .bt .pmx~.pmx{background:var(--card);color:var(--brand2);border-color:var(--brand2)}
 #pmf{flex:none;display:flex;gap:8px;padding:10px 12px 6px;background:var(--card);border-top:1px solid var(--line)}#pmf input{flex:1;min-height:50px;font:inherit;font-size:18px;border-radius:16px;padding:6px 14px}#pmf button{flex:none;width:60px;border:0;border-radius:16px;background:var(--brand);color:#fff;cursor:pointer;display:grid;place-items:center}#pmf svg{width:24px;height:24px}#pmn{flex:none;background:var(--card);color:var(--mute);font-size:15px;line-height:1.35;margin:0;padding:0 14px 10px;text-align:center}
@@ -576,10 +710,10 @@
   const B = $("pmb"), P = $("pmp"), S = $("pms"), LG = $("pml"), IN = $("pmi"), av = P.querySelector(".pm"), bd = B.querySelector(".bd");
   const phone = matchMedia("(max-width:760px)"), mood = m => { av.dataset.m = m; };
   let run = 0, who = null;
-  const put = h => { LG.insertAdjacentHTML("beforeend", h); return LG.lastElementChild; };
+  const put = h => { if (h.startsWith(`<div class="pmm bot">`)) h = polite(h); LG.insertAdjacentHTML("beforeend", h); return LG.lastElementChild; };
   const end = () => LG.scrollTo({ top: LG.scrollHeight, behavior: doc.documentElement.dataset.motion === "on" ? "smooth" : "auto" });
   function hello() {
-    LG.innerHTML = ""; acts.clear(); mood("hi");
+    LG.innerHTML = ""; acts.clear(); cx = null; mood("hi");
     const n = alerts().filter(a => a.hot).length;
     put(`<div class="pmm bot">สวัสดีครับพี่ ผมชื่อพร้อม ให้ผมค้นสูตรตำรับ การเจือจางยา บัญชียา SOP หรือลิงก์งานได้เลยครับ${n ? `<br>ตอนนี้มีเรื่องต้องดู <strong>${n} เรื่อง</strong>ครับ` : ""}</div>`);
     put(`<div class="pmq">${[...HELP, ...(locked() ? [] : ["สรุปส่งเวร"])].map(ask).join("")}</div>`);
@@ -609,7 +743,7 @@
   // On a phone the button leaves while the page scrolls down, so it never sits on a dose, and returns on the way up.
   let y0 = 0; addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - y0) < 24) return; B.classList.toggle("tk", y > y0 && y > 200 && phone.matches && S.hidden); y0 = y; }, { passive: true });
   P.querySelector(".pmcl").onclick = () => toggle(false); P.querySelector(".nw").onclick = () => { run++; hello(); };
-  P.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  P.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); else if (e.key === "Enter" && !e.isComposing && e.target.matches(".bf input")) e.target.closest(".bf").querySelector(".pmx").click(); });
   $("pmf").addEventListener("submit", e => { e.preventDefault(); const q = IN.value; IN.value = ""; say(q); });
   P.addEventListener("click", e => {
     const q = e.target.closest("[data-q]"), a = e.target.closest("[data-act]");
@@ -623,10 +757,10 @@
   const seen = () => { try { return JSON.parse(sessionStorage.getItem("arh-pm") || "[]"); } catch { return []; } };
   function bubble(t, b) {
     if (!P.hidden || $("sydlg").open || doc.body.classList.contains("kb")) return false;
-    S.innerHTML = `<button type="button" class="pmcl cl" aria-label="ปิดข้อความ">×</button><p>${t}</p>${b}`; S.hidden = false; S.querySelector(".cl").onclick = hush; B.classList.remove("tk"); clearTimeout(bubble.t); bubble.t = setTimeout(function f() { S.matches(":hover,:focus-within") ? bubble.t = setTimeout(f, 4000) : hush(); }, 15000); return true; // the badge stays
+    S.innerHTML = `<button type="button" class="pmcl cl" aria-label="ปิดข้อความ">×</button><p>${polite(t)}</p>${b}`; S.hidden = false; S.querySelector(".cl").onclick = hush; B.classList.remove("tk"); clearTimeout(bubble.t); bubble.t = setTimeout(function f() { S.matches(":hover,:focus-within") ? bubble.t = setTimeout(f, 4000) : hush(); }, 15000); return true; // the badge stays
   }
   function check() {
-    const on = !locked(); if (who !== null && who !== on) { run++; if (P.hidden) LG.innerHTML = ""; else hello(); hush(); } who = on; // records seen after signing in never stay on screen after signing out
+    const on = !locked(); if (who !== null && who !== on) { run++; cx = null; if (P.hidden) LG.innerHTML = ""; else hello(); hush(); } who = on; // records seen after signing in never stay on screen after signing out
     const H = alerts().filter(a => a.hot), id = H.map(a => a.id);
     bd.hidden = !H.length; bd.textContent = H.length; B.setAttribute("aria-label", "คุยกับน้องพร้อม" + (H.length ? ` มีเรื่องเตือน ${H.length} เรื่อง` : ""));
     const old = seen(), fresh = H.filter(a => !old.includes(a.id));
