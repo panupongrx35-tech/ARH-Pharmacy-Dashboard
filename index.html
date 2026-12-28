@@ -603,6 +603,7 @@ button.mark{border:0;padding:0;cursor:pointer}
 <footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิต อุณหภูมิ และประวัติใบเบิกใช้ร่วมกันทุกเครื่องเมื่อเข้าสู่ระบบ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="lots.js"></script>
 <script>
 {
 const SHEET="1go7BBgFMGs0dxt9K-P5rAfAJlwLWHfHBJSxbyNOYuZc";
@@ -1234,8 +1235,7 @@ function cAcc(){const d=OV.fm;if(!d)return`<header><h3>บัญชียาโ�
  const K=[["พื้นฐาน (b)","b","#7e22ce"],["ทางเลือก (s)","s","#db2777"],["เฉพาะโรค (ex, R2)","ex","#c2660c"],["นอกบัญชียาหลัก (NED)","ned","#2563eb"]],n={};
  for(const r of d){const S=new Set((r[4]||[]).flatMap(p=>String(p[2]||"").toLowerCase().split(",")).map(x=>x.trim()==="r2"?"ex":x.trim()));for(const k of S)n[k]=(n[k]||0)+1}
  const R=K.map(([t,k,c])=>[t,n[k]||0,c]);return`<header><h3>บัญชียาโรงพยาบาล</h3><small>ปีงบ 69</small></header><div><span class="num" data-n="${d.length}">${f(d.length,0)}</span> รายการ</div>${hb(R,Math.max(...R.map(r=>r[1])))}<a class="lk" href="#docs/fm">ค้นบัญชียา <svg class="i"><use href="#i-arrow"/></svg></a>`}
-function cExp(E){const t=todayISO(),day=s=>Math.round((new Date(s+"T00:00")-new Date(t+"T00:00"))/864e5),L=E.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.exp||"")).map(e=>[e,day(e.exp)]).filter(([,n])=>n>=0&&n<=30).sort((a,b)=>a[1]-b[1]);
- return`<header><h3>Lot ใกล้หมดอายุ</h3><small>ภายใน 30 วัน</small></header>${L.length?hb(L.slice(0,5).map(([e,n])=>[`${e.n} · ${e.lot}`,n||.3,n<=3?"#db2777":n<=7?"#c2660c":"#7e22ce",n?`${n} วัน`:"วันนี้"]),30)+(L.length>5?`<p class="sub">และอีก ${L.length-5} Lot</p>`:""):`<p class="sub">ไม่มี Lot ที่จะหมดอายุใน 30 วัน จากบันทึกบนเครื่องนี้</p>`}<a class="lk" href="#docs/pl">ดูทุก Lot <svg class="i"><use href="#i-arrow"/></svg></a>`}
+function cExp(E){return`<header><h3>อายุยาแต่ละ Lot</h3><small>ใกล้หมดก่อน</small></header>${window.ARHL?ARHL.card(E):`<p class="sub">โหลดกราฟไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง</p>`}<a class="lk" href="#docs/pl">ดูทุก Lot <svg class="i"><use href="#i-arrow"/></svg></a>`}
 const GT={"5 Infections":"ยาต้านการติดเชื้อ","4 Central nervous system":"ระบบประสาท","2 Cardiovascular system":"หัวใจและหลอดเลือด","9 Nutrition and blood":"โภชนาการและเลือด","8 Malignant disease and immunosuppression":"มะเร็งและกดภูมิคุ้มกัน","6 Endocrine system":"ต่อมไร้ท่อ","11 Eye":"ยาตา","16 Drugs used in poisoning and toxicology":"ยาต้านพิษ"};
 function cGrp(){const d=OV.fm;if(!d)return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3></header><p class="dload">กำลังโหลด…</p>`;const n={};for(const r of d)n[r[0]]=(n[r[0]]||0)+1;const R=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,8);
  return`<header><h3>กลุ่มยาที่มีรายการมากที่สุด</h3><small>จากบัญชียา ปีงบ 69</small></header>${hb(R.map(([k,v])=>[GT[k]||k.replace(/^\d+\s/,""),v,"#9333ea"]),R[0][1])}`}
@@ -1243,11 +1243,12 @@ const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){
 // With accounts turned on, shared records are shown only to a signed-in user.
 const locked=()=>!OV.demo&&!!(window.ARHC&&window.ARHC.locked());
 const cLock=t=>`<header><h3>${t}</h3></header><p class="sub">เข้าสู่ระบบเพื่อดูข้อมูลที่ใช้ร่วมกันทุกเครื่อง</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`;
-const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>locked()?cLock("Lot ใกล้หมดอายุ"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
+const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>locked()?cLock("อายุยาแต่ละ Lot"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=ST.ovm=b.dataset.m;save();renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
 $("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","d"])});
+if(!((ST.plog||{}).prod||[]).length)loadMod("pl").then(()=>renderOv(["d"])).catch(()=>{});// default shelf lives, for the lot colours
 getFormulary().then(c=>{OV.fm=c.d;renderOv(["c","e"])}).catch(()=>{for(const k of ["c","e"]){const p=$("ov").querySelector(`[data-c=${k}] .dload`);if(p){p.className="sub";p.textContent="โหลดบัญชียาไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"}}});
 $("q").addEventListener("input",()=>document.querySelector(".hero").classList.toggle("sr",!!$("q").value.trim()));
 // KPI counts: number up once, keep the live value afterwards
