@@ -65,6 +65,7 @@ main{padding:28px 0 50px}main:has(section:not([hidden])){}main:not(:has(section:
 section[hidden]{display:none}
 h2{font-size:30px;line-height:1.15;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 20px}
+.cath{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}.cath .lead{margin:0;flex:1 1 300px}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
 .cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .cat h3{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}
@@ -154,7 +155,7 @@ nav a svg.i{width:18px;height:18px}
 .kpi:hover{background:rgba(255,255,255,.2)}
 .kpi.on{background:#fff;color:var(--brand)}.kpi.on svg.i{background:#f1e9f6}
 .kpi:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.cat h3 .ic.big{width:36px;height:36px;border-radius:11px;background:var(--brand);color:#fff}
+.cat :is(h3,summary) .ic.big{width:36px;height:36px;border-radius:11px;background:var(--brand);color:#fff}
 .ic svg.i{width:17px;height:17px}
 .cat li a::after{content:none!important}
 .cat li a .go{margin-inline-start:auto;width:16px;height:16px;color:var(--mute);opacity:.6;transition:opacity .15s,translate .15s}
@@ -265,7 +266,14 @@ dialog{border:0;border-radius:var(--r);padding:24px;width:min(480px,calc(100% - 
 .oc.e .hb{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 28px;flex:1;align-content:space-evenly}
 /* cards & tools */
 .cat,.panel,.dl{border-color:transparent;border-radius:var(--r);box-shadow:var(--sh)}
-.cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.cats{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start;gap:14px}
+details.cat{padding:0}details.cat>summary{display:flex;align-items:center;gap:12px;padding:14px 18px;min-height:64px;cursor:pointer;list-style:none;border-radius:var(--r)}details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary:focus-visible{outline:3px solid var(--brand2);outline-offset:-3px}
+details.cat .ct{flex:1;min-width:0;line-height:1.25}details.cat .ct b{display:block;font-size:21px}details.cat .ct small{display:block;margin-top:2px;color:var(--mute);font-size:16px}
+details.cat summary i{font-style:normal;font-size:16px;font-weight:700;background:var(--soft);color:var(--brand2);border-radius:999px;padding:2px 10px;flex:none}
+details.cat>summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none;margin-inline:2px 4px}details.cat[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+details.cat>ul{margin:0 18px;padding-bottom:8px}details.cat>.nolk{margin:0 18px;padding:10px 4px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:16px}
+@media(max-width:760px){details.cat>summary{padding:12px 14px;gap:10px}details.cat .ct b{font-size:20px}.cats{gap:10px}}
 #v-saline .grid2{grid-template-areas:"f r" "b r";grid-template-rows:auto 1fr}#v-saline #sf2{grid-area:f}#sres{grid-area:r}#sbag{grid-area:b}
 .mix[role=button]{cursor:pointer;border-radius:12px}.mix.sel{box-shadow:inset 0 0 0 2px var(--brand2);padding-inline:10px}
 .bagw{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:18px;align-items:center}.bagw svg{width:100%;display:block}
@@ -324,7 +332,7 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 [data-motion=on] :is(.btn,.demo,.kpi,.sopc,.seg button,.subnav a,.star,.mo):active{transform:scale(.95)}
 [data-motion=on] .talert:not([hidden]){animation:up .5s var(--ez)}
 [data-motion=on] .dload::after{content:"";display:block;width:140px;height:8px;margin:14px auto 0;border-radius:8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px) 0 0/22.63px 22.63px,var(--brand2);animation:str 1s linear infinite}
-@supports(interpolate-size:allow-keywords){[data-motion=on]{interpolate-size:allow-keywords}[data-motion=on] .dl details::details-content{height:0;overflow:clip;transition:height .3s var(--ez),content-visibility .3s allow-discrete}[data-motion=on] .dl details[open]::details-content{height:auto}}
+@supports(interpolate-size:allow-keywords){[data-motion=on]{interpolate-size:allow-keywords}[data-motion=on] :is(.dl details,details.cat)::details-content{height:0;overflow:clip;transition:height .3s var(--ez),content-visibility .3s allow-discrete}[data-motion=on] :is(.dl details,details.cat)[open]::details-content{height:auto}}
 @media(hover:hover){[data-motion=on] .kpi{transition:transform .25s var(--ez)}[data-motion=on] .kpi:hover{transform:translateY(-4px)}[data-motion=on] .kpi svg.i{transition:transform .35s var(--ez)}[data-motion=on] .kpi:hover svg.i{transform:rotate(-8deg) scale(1.1)}[data-motion=on] .cat{transition:transform .3s var(--ez),box-shadow .3s}[data-motion=on] .cat:hover{transform:translateY(-3px)}}
 @media(hover:none){.kpi:hover{transform:none}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -359,7 +367,7 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 @media(min-width:1101px){.oc.v{grid-column:span 5}.oc.d{grid-column:span 4}.oc.c{grid-column:span 3}.oc.e{grid-column:span 12}}
 @media(min-width:761px) and (max-width:1100px){.oc.c{grid-column:span 12}}
 button.mark{border:0;padding:0;cursor:pointer}
-.lgc{background:var(--card,#fff);border-radius:22px;padding:22px;margin-top:26px;box-shadow:0 8px 28px rgba(99,57,116,.1)}.lgc h2{margin:0 0 10px}
+.lgc{background:var(--card,#fff);border-radius:22px;padding:22px;margin-top:26px;box-shadow:0 8px 28px rgba(99,57,116,.1)}.lgi{padding:4px 18px 18px}
 .lgn{display:flex;gap:14px;align-items:center}.lgn p{margin:0;font-size:19px}
 .lgp,.lgs i{display:block;background:#fff center/86% no-repeat;border-radius:14px}.lgp{width:76px;height:76px;flex:none;border:1px solid rgba(99,57,116,.2)}
 .lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin:16px 0}
@@ -451,15 +459,15 @@ button.mark{border:0;padding:0;cursor:pointer}
 <div class="seg subnav" id="subnav" role="tablist" hidden></div>
 <section id="v-links">
   <h2>ลิงก์งาน</h2>
-  <p class="lead">กดรูปดาวเพื่อปักหมุดลิงก์ที่ใช้บ่อยไว้ด้านบน</p>
+  <div class="cath"><p class="lead">กดชื่อหมวดเพื่อเปิดดู กดดาวเพื่อปักหมุดไว้บนสุด</p><button type="button" class="demo" id="cata">เปิดทุกหมวด</button></div>
   <div class="cats" id="cats"></div>
   <p class="note">ชื่อผู้ใช้และรหัสผ่านของระบบเครือข่ายไม่แสดงในหน้านี้ ดูได้จากชีตต้นฉบับ · ลิงก์ที่เป็น http (ระบบภายใน) แสดงเป็นปุ่มคัดลอก ให้วางในเบราว์เซอร์เอง · <a href="https://docs.google.com/spreadsheets/d/1go7BBgFMGs0dxt9K-P5rAfAJlwLWHfHBJSxbyNOYuZc/edit">เปิดชีตต้นฉบับ</a></p>
-  <div class="lgc" id="lgc"><h2>โลโก้ในเว็บและใบพิมพ์</h2>
+  <details class="cat lgc" id="lgc"><summary><span class="ct"><b>โลโก้ในเว็บและใบพิมพ์</b><small>เปลี่ยนหรืออัปโหลดโลโก้</small></span></summary><div class="lgi">
    <div class="lgn"><span class="lgp" id="lgp" role="img" aria-label="โลโก้ปัจจุบัน"></span><p>ใช้ที่หัวเว็บ ใบเบิก บันทึกการผลิต แบบหน่วยจ่ายกลาง และแบบบันทึกอุณหภูมิ เก็บในเครื่องนี้</p></div>
    <div class="lgs" id="lgs" role="group" aria-label="เลือกโลโก้"></div>
    <div class="lgb"><button type="button" class="btn" id="lgu">อัปโหลดโลโก้เอง (PNG/JPG/WebP)</button><button type="button" class="btn ghost" id="lgr">คืนค่าโลโก้ รพ.</button><input type="file" id="lgf" accept="image/png,image/jpeg,image/webp" hidden></div>
    <label class="lgk"><input type="checkbox" id="lgq"> ใส่โลโก้ในใบพิมพ์</label>
-   <p class="saved" id="lgm" aria-live="polite"></p></div>
+   <p class="saved" id="lgm" aria-live="polite"></p></div></details>
 </section>
 
 <section id="v-arv" hidden>
@@ -629,7 +637,7 @@ const $=id=>document.getElementById(id);
 const KEY="arh-pharm-v1";
 let ST={};try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const SNAPV="2026-12-16b";if(ST.snap!==SNAPV){delete ST.links;delete ST.dil;delete ST.at;ST.snap=SNAPV}
-ST.fav=ST.fav||[];ST.favD=ST.favD||[];
+ST.fav=ST.fav||[];ST.favD=ST.favD||[];ST.lo=Array.isArray(ST.lo)?ST.lo:[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch{}};
 if(Array.isArray(ST.links)&&ST.links.length)LINKS=ST.links;
 // A copy cached before the dilution update of 22 Dec 2026 is out of date, so it is not used.
@@ -637,12 +645,12 @@ if(Array.isArray(ST.dil)&&ST.dil.length&&(ST.at||0)>=Date.parse("2026-12-22T06:2
 const starBtn=(id,on,kind,name)=>`<button type="button" class="star" data-k="${kind}" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${on?"เลิกปักหมุด":"ปักหมุด"} ${esc(name)}"><svg class="i"><use href="#i-star"/></svg></button>`;
 
 const CATS=[
- {k:"sop",t:"SOP และสูตรตำรับ 2569",d:"มาตรฐานการปฏิบัติงานและสูตรตำรับของโรงพยาบาล",ic:"sop"},
- {k:"sheet",t:"ชีตบันทึกงาน",d:"Google Sheets ที่ใช้บันทึกและติดตามงานประจำ",ic:"sheet"},
- {k:"folder",t:"โฟลเดอร์และเอกสาร",d:"แบบฟอร์ม เอกสารเบิก-ยืม และคู่มือใน Google Drive",ic:"folder"},
- {k:"app",t:"โปรแกรมและระบบออนไลน์",d:"ระบบ สปสช. จังหวัด และโปรแกรมช่วยงาน",ic:"app"},
- {k:"emr",t:"ระบบ EMR โรงพยาบาลเครือข่าย",d:"ดูประวัติการใช้ยาผู้ป่วยส่งต่อ",ic:"hosp"},
- {k:"guide",t:"แนวทางการผลิตยา (อย.)",d:"แนวทางปฏิบัติการผลิตและเตรียมยาในโรงพยาบาล",ic:"book"}
+ {k:"sop",t:"SOP และสูตรตำรับ 2569",d:"มาตรฐานงานของโรงพยาบาล",ic:"sop"},
+ {k:"sheet",t:"ชีตบันทึกงาน",d:"Google Sheets งานประจำ",ic:"sheet"},
+ {k:"folder",t:"โฟลเดอร์และเอกสาร",d:"แบบฟอร์มและคู่มือในไดรฟ์",ic:"folder"},
+ {k:"app",t:"โปรแกรมและระบบออนไลน์",d:"สปสช. จังหวัด และอื่น ๆ",ic:"app"},
+ {k:"emr",t:"ระบบ EMR รพ.เครือข่าย",d:"ประวัติยาผู้ป่วยส่งต่อ",ic:"hosp"},
+ {k:"guide",t:"แนวทางการผลิตยา (อย.)",d:"การผลิตและเตรียมยาใน รพ.",ic:"book"}
 ];
 function cat(l,u){
  if(/SOP|สูตรตำรับ/.test(l))return"sop";
@@ -658,11 +666,11 @@ function clean(l){
  s=s.replace(/\S*\d{5,}\S*/g,"").replace(/\S*@\S*/g,"").replace(/>>/g,":").replace(/\s+/g," ").trim();
  return s;
 }
-function linkRow(l,u){
- return linkRow0(l,u).replace(/<\/li>$/,starBtn(l+"|"+u,ST.fav.includes(l+"|"+u),"l",l)+"</li>");
+function linkRow(l,u,icon){
+ return linkRow0(l,u,icon).replace(/<\/li>$/,starBtn(l+"|"+u,ST.fav.includes(l+"|"+u),"l",l)+"</li>");
 }
-function linkRow0(l,u){
- const ic=`<span class="ic" aria-hidden="true"><svg class="i"><use href="#i-${CATS.find(c=>c.k===cat(l,u)).ic}"/></svg></span>`;
+function linkRow0(l,u,icon){
+ const ic=!icon?"":`<span class="ic" aria-hidden="true"><svg class="i"><use href="#i-${CATS.find(c=>c.k===cat(l,u)).ic}"/></svg></span>`;
  if(/^https:\/\//.test(u))return`<li><a href="${esc(u)}" target="_blank" rel="noopener">${ic}<span>${esc(l)}</span><svg class="i go"><use href="#i-ext"/></svg></a></li>`;
  if(/^http:\/\//.test(u))return`<li><span class="na">${ic}<span style="color:var(--ink)">${esc(l)}</span><button type="button" class="copy" data-u="${esc(u)}"><svg class="i"><use href="#i-copy"/></svg>คัดลอก</button></span></li>`;
  return`<li><span class="na">${ic}<span>${esc(l)}</span><em>ยังไม่มีลิงก์</em></span></li>`;
@@ -670,17 +678,18 @@ function linkRow0(l,u){
 function renderLinks(){
  const q=$("q").value.trim().toLowerCase();
  const list=LINKS.filter(([l])=>!q||l.toLowerCase().includes(q));
- $("cats").innerHTML=CATS.map(c=>{
+ // Groups stay closed until opened, and this device remembers which ones are open. A search opens every group that has a match.
+ const groups=CATS.map(c=>{
   const items=list.filter(([l,u])=>cat(l,u)===c.k);
   if(!items.length)return"";
-  return`<div class="cat"><h3><span class="ic big"><svg class="i"><use href="#i-${c.ic}"/></svg></span>${c.t}<i>${items.length}</i></h3><p>${c.d}</p><ul>${items.map(([l,u])=>linkRow(l,u)).join("")}</ul></div>`;
+  const ready=q?items:items.filter(([,u])=>u),none=q?[]:items.filter(([,u])=>!u);
+  return`<details class="cat" data-c="${c.k}"${q||ST.lo.includes(c.k)?" open":""}><summary><span class="ic big"><svg class="i"><use href="#i-${c.ic}"/></svg></span><span class="ct"><b>${c.t}</b><small>${c.d}</small></span><i aria-label="${ready.length} ลิงก์">${ready.length}</i></summary><ul>${ready.map(([l,u])=>linkRow(l,u)).join("")}</ul>${none.length?`<p class="nolk">ยังไม่มีลิงก์ในชีต: ${none.map(([l])=>esc(l)).join(" · ")}</p>`:""}</details>`;
  }).join("");
  const favs=list.filter(([l,u])=>ST.fav.includes(l+"|"+u));
- $("cats").innerHTML=(favs.length?`<div class="cat fav"><h3><span class="ic big"><svg class="i"><use href="#i-star"/></svg></span>ปักหมุดไว้<i>${favs.length}</i></h3><p>ลิงก์ที่คุณใช้บ่อย</p><ul>${favs.map(([l,u])=>linkRow(l,u)).join("")}</ul></div>`:"")+$("cats").innerHTML;
- if(!$("cats").innerHTML)$("cats").innerHTML=`<p class="empty">ไม่พบลิงก์ที่ตรงกับ “${esc(q)}”</p>`;
- return;
- (0)||`<p class="empty">ไม่พบลิงก์ที่ตรงกับ “${esc(q)}”</p>`;
+ $("cats").innerHTML=(favs.length?`<div class="cat fav"><h3><span class="ic big"><svg class="i"><use href="#i-star"/></svg></span>ปักหมุดไว้<i>${favs.length}</i></h3><p>ลิงก์ที่คุณใช้บ่อย</p><ul>${favs.map(([l,u])=>linkRow(l,u,true)).join("")}</ul></div>`:"")+groups||`<p class="empty">ไม่พบลิงก์ที่ตรงกับ “${esc(q)}”</p>`;
+ $("cata").hidden=!!q;catAll();
 }
+const catAll=()=>$("cata").textContent=CATS.every(c=>ST.lo.includes(c.k))?"ปิดทุกหมวด":"เปิดทุกหมวด";
 function renderKpis(){
  const k=[[LINKS.length,"ลิงก์งาน",'links','grid'],[ARV.length,"สูตร ARV ทารก",'arv','pill'],[DIL.length,"ยาฉีดเด็ก",'dilute','syringe'],[(PD.dose.concat(PD.atb)).filter(r=>String(r[1]||"").trim()&&!(String(r[7]).trim()==="Min")&&!/^\(/.test(String(r[1]).trim())).length,"ขนาดยาเด็ก",'peds','baby'],[BASES.length,"สูตรน้ำเกลือ",'saline','drop'],[ST.req.chemo.items.length+ST.req.sal.items.length,"รายการเบิก",'req','req']];
  $("kpis").innerHTML=k.map(([n,t,v,i])=>`<a class="kpi" href="#${v}" data-v="${v}"><svg class="i"><use href="#i-${i}"/></svg><strong>${n}</strong><span>${t}</span></a>`).join("");
@@ -1023,7 +1032,7 @@ $("lgu").onclick=()=>$("lgf").click();
 $("lgf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const u=URL.createObjectURL(f);
  try{if(!/^image\/(png|jpeg|webp)$/.test(f.type))throw 0;const im=new Image();im.src=u;await im.decode();const r=Math.min(1,256/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*r));c.height=Math.max(1,Math.round(im.naturalHeight*r));c.getContext("2d").drawImage(im,0,0,c.width,c.height);lgSet({k:"own",d:c.toDataURL("image/png")},"ใช้โลโก้ที่อัปโหลดแล้ว")}
  catch{$("lgm").textContent="เปิดไฟล์นี้ไม่ได้ ใช้ไฟล์ PNG, JPG หรือ WebP"}finally{URL.revokeObjectURL(u)}};
-$("mk").onclick=()=>{location.hash="links";setTimeout(()=>$("lgc").scrollIntoView({block:"center"}),120)};
+$("mk").onclick=()=>{location.hash="links";$("lgc").open=true;setTimeout(()=>$("lgc").scrollIntoView({block:"center"}),120)};
 lgDraw();
 window.ARH={printLogo,get ST(){return ST},save,esc,$,PCSS,PJS,thDate,todayISO,nv,money,f,printDocTo,getFormulary,refreshAlerts,TLOC};
 async function openDocTab(k){
@@ -1177,6 +1186,11 @@ function qrun(){
  if(q&&location.hash&&location.hash!=="#links"&&LINKS.some(([l])=>l.toLowerCase().includes(q)))location.hash="links";
 }
 $("dq").addEventListener("input",renderDil);
+$("cats").addEventListener("click",e=>{
+ const d=e.target.closest("summary")?.parentElement;if(!d||$("q").value.trim())return;
+ ST.lo=ST.lo.filter(k=>k!==d.dataset.c);if(!d.open)ST.lo.push(d.dataset.c);save();catAll(); // the click comes before the browser flips it
+});
+$("cata").addEventListener("click",()=>{ST.lo=CATS.every(c=>ST.lo.includes(c.k))?[]:CATS.map(c=>c.k);save();renderLinks()});
 $("cats").addEventListener("click",async e=>{
  const b=e.target.closest(".copy");if(!b)return;
  try{await navigator.clipboard.writeText(b.dataset.u);b.textContent="คัดลอกแล้ว"}catch{b.textContent=b.dataset.u}
