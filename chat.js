@@ -2,7 +2,7 @@
    - ค้นเฉพาะข้อมูลที่มีในระบบ (สูตรตำรับ เจือจางยา ขนาดยาเด็ก ARV บัญชียา ลิงก์ คู่มือ บันทึกการผลิต อุณหภูมิ ใบเบิก)
      ทำงานในเบราว์เซอร์ทั้งหมด ไม่ส่งคำถามออกไปที่ไหน และไม่เก็บประวัติแชท
    - ข้อความทางคลินิกแสดงตามต้นฉบับพร้อมที่มา ไม่มีข้อมูล = บอกว่าไม่มี ไม่คำนวณขนาดยาในแชท แต่เปิดเครื่องคำนวณเดิมให้
-   - Lot อุณหภูมิ และใบเบิก ตอบเฉพาะเมื่อเข้าสู่ระบบแล้ว
+   - Lot อุณหภูมิ ยอดผลิต และใบเบิก ตอบเฉพาะเมื่อเข้าสู่ระบบแล้ว
    - ARHP.answer(คำถาม) แยกจากหน้าจอ ถ้าจะต่อ AI ภายหลังให้เสียบที่จุดนี้ */
 (function () {
   "use strict";
@@ -256,6 +256,7 @@
   function temps(p) {
     const range = TP.map(k => `${esc(A.TLOC[k].n)} ${tcfg(k).lo}–${tcfg(k).hi} °C`).join(" · ");
     if (locked()) return { ...needLogin("ค่าอุณหภูมิที่บันทึก"), t: `ช่วงที่กำหนดในแบบบันทึกคือ ${range} ลงวันละ 2 รอบ 09.00 น. และ 15.00 น. ครับ ส่วนค่าที่บันทึกไว้ พี่ต้องเข้าสู่ระบบก่อนนะครับ` };
+    if (/กราฟ|แนวโน้ม|ย้อนหลัง|เดือน/.test(p.q) || MON.some(m => m.test(p.q))) return tempStat(p);
     const y = /เมื่อวาน/.test(p.q), D = new Date(); if (y) D.setDate(D.getDate() - 1);
     const d = `${D.getFullYear()}-${String(D.getMonth() + 1).padStart(2, "0")}-${String(D.getDate()).padStart(2, "0")}`, o = A.tempOut(), n = o.fridge + o.room;
     return { m: n ? "warn" : "hi", cx: { k: "day", w: "อุณหภูมิ" }, t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
@@ -399,17 +400,100 @@
       html: `<ol class="st">${step("อ่านสูตรผลิต ขั้นตอน และ PPE", "เปิดสูตร", () => open.form(f[0]))}${step("พิมพ์สติกเกอร์", "เปิดสติกเกอร์", () => open.sticker(f[0]))}${pc ? (locked() ? `<li><span>ลงบันทึกการผลิต (ต้องเข้าสู่ระบบก่อน)</span>${login()}</li>` : step(`ลงบันทึกการผลิต ผมใส่รายการให้ แล้ว${nick()}กดบันทึกเอง`, "เตรียมแบบบันทึก", () => open.log(f, pc, q))) : `<li><span>สูตรนี้ยังไม่มีในรายการยาของบันทึกการผลิต เพิ่มได้ที่ "ตั้งค่า" ในหน้านั้น</span>${btn("เปิดบันทึกการผลิต", () => go("docs/pl"))}</li>`}</ol><p class="src">เภสัชกรตรวจซ้ำสูตร จำนวน Lot และวันหมดอายุก่อนจ่าย</p>`, src: `คู่มือสูตรตำรับยาเตรียม 2569 หน้า ${f[6].join("–")}` })] };
   }
 
+  /* ---------- กราฟในแชท ----------
+     นับจากข้อมูลในหน้านี้ทั้งหมด ไม่ใช้ AI และไม่ส่งข้อมูลออก · วันที่หรือค่าที่ผิดไม่ถูกนับ แต่บอกจำนวนให้ตรวจ */
+  const MON = [["มกรา(?:คม)?", "ม\\.?ค\\."], ["กุมภา(?:พันธ์)?", "ก\\.?พ\\."], ["มีนา(?:คม)?", "มี\\.?ค\\."], ["เมษา(?:ยน)?", "เม\\.?ย\\."], ["พฤษภา(?:คม)?", "พ\\.?ค\\."], ["มิถุนา(?:ยน)?", "มิ\\.?ย\\."], ["กรกฎา(?:คม)?", "ก\\.?ค\\."], ["สิงหา(?:คม)?", "ส\\.?ค\\."], ["กันยา(?:ยน)?", "ก\\.?ย\\."], ["ตุลา(?:คม)?", "ต\\.?ค\\."], ["พฤศจิกา(?:ยน)?", "พ\\.?ย\\."], ["ธันวา(?:คม)?", "ธ\\.?ค\\."]].map(a => new RegExp(`(?:${a.join("|")})\\s*(?:ปี\\s*)?(25\\d\\d|\\d\\d(?!\\d))?`));
+  const GRAPH = /กราฟ|สถิติ|แนวโน้ม|รายเดือน|(ต่อ|แต่ละ|ทุก|ละ)\s*เดือน|เดือนละ|เทียบ|ย้อนหลัง|\d\s*เดือน|ปีนี้|ทั้งปี|1\s*ปี/;
+  const ymOf = (y, m) => { const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const ymAdd = (k, n) => ymOf(+k.slice(0, 4), +k.slice(5) - 1 + n);
+  const ymTh = (k, long) => new Date(k + "-01T00:00").toLocaleDateString("th-TH", long ? { month: "long", year: "2-digit" } : { month: "short" });
+  const days = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate();
+  const realD = s => isD(s) && +s.slice(5, 7) >= 1 && +s.slice(5, 7) <= 12 && +s.slice(8) >= 1 && +s.slice(8) <= days(s.slice(0, 7));
+  // The month a question is about. A month name without a year means the latest one that has started.
+  function monthOf(q) {
+    const now = today().slice(0, 7);
+    if (/เดือน\s*(ก่อน|ที่แล้ว|ที่ผ่านมา)/.test(q)) return ymAdd(now, -1);
+    for (let i = 0; i < 12; i++) { const m = q.match(MON[i]); if (!m) continue;
+      if (m[1]) return ymOf(m[1].length === 4 ? +m[1] - 543 : 1957 + +m[1], i);
+      const k = ymOf(+now.slice(0, 4), i); return k > now ? ymAdd(k, -12) : k; }
+    const n = q.match(/เดือน\s*(?:ที่\s*)?(\d{1,2})(?!\s*(?:\d|วัน|เดือน|lot))/);
+    if (n && +n[1] >= 1 && +n[1] <= 12) { const k = ymOf(+now.slice(0, 4), +n[1] - 1); return k > now ? ymAdd(k, -12) : k; }
+    return now;
+  }
+  const num = n => Number(n).toLocaleString("th-TH");
+  const tiles = L => `<div class="pmk">${L.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("")}</div>`;
+  // rows: [label, value or null when there is no data, is the current month]
+  const cols = (R, label) => { const mx = Math.max(1, ...R.map(r => r[1] || 0)); return `<div class="bars${R.length > 6 ? " y" : ""}" role="img" aria-label="${esc(label + " " + R.map(r => `${r[0]} ${r[1] == null ? "ไม่มีข้อมูล" : r[1]}`).join(", "))}">${R.map(([t, v, now]) => `<div class="${now ? "now" : ""}" style="--h:${v ? Math.max(3, v / mx * 100).toFixed(1) : 0}%"><b>${v == null ? "–" : num(v)}</b><u><i${v ? "" : ` style="min-height:0"`}></i></u><span>${esc(t)}</span></div>`).join("")}</div>`; };
+  const hbar = R => { const mx = Math.max(1, ...R.map(r => r[1])); return `<ul class="hb">${R.map(([t, v]) => `<li style="--h:${Math.max(2, v / mx * 100).toFixed(1)}%"><span>${esc(t)}</span><b>${num(v)}</b><u><i></i></u></li>`).join("")}</ul>`; };
+
+  function prodStat(p) {
+    if (locked()) return needLogin("ยอดผลิต");
+    const q = p.q, t = today(), now = t.slice(0, 7), all = lots().filter(e => !p.keys.length || p.keys.some(k => same(k).some(w => (" " + phrase(e.n) + " ").includes(" " + w + " "))));
+    const E = all.filter(e => realD(e.d) && e.d <= t), bad = all.length - E.length, who = p.keys.length ? names(p, ", ") : "";
+    const warn = bad ? `<p class="src">มีอีก ${num(bad)} Lot ที่วันที่เตรียมผิดหรือเป็นวันในอนาคต จึงไม่ได้นับ ควรเปิดบันทึกตรวจ</p>` : "", go1 = btn("เปิดบันทึกการผลิต", () => go("docs/pl")), src = "บันทึกการผลิตยา (นับเป็น Lot)";
+    const first = lots().filter(e => realD(e.d)).reduce((a, e) => e.d < a ? e.d : a, t).slice(0, 7); // before the first record there is no data, which is not the same as zero
+    const n = k => k < first ? null : E.filter(e => e.d.startsWith(k)).length, cnt = v => v == null ? "–" : num(v);
+    if (!E.length) return { m: "sorry", t: `ยังไม่มีบันทึกการผลิต${who ? "ของ " + esc(who) : ""}ที่นับได้ครับ`, c: warn ? [card({ k: "ยอดผลิต", h: "ต้องตรวจวันที่", html: warn, b: go1 })] : [], b: warn ? "" : go1 };
+    if (GRAPH.test(q) || p.keys.length && !/เดือน/.test(q)) {
+      const N = /ปี/.test(q) ? 12 : Math.min(12, Math.max(2, +(q.match(/(\d{1,2})\s*เดือน/) || [])[1] || 6)), K = Array.from({ length: N }, (_, i) => ymAdd(now, i - N + 1)), R = K.map(k => [ymTh(k), n(k), k === now]), sum = R.reduce((a, r) => a + (r[1] || 0), 0), none = R.some(r => r[1] == null);
+      return { m: "hi", cx: p.keys.length ? null : { k: "day", w: "ผลิตอะไร" }, t: `${N} เดือนล่าสุดผลิต${who ? " " + esc(who) : ""} ${num(sum)} Lot ครับ`, c: [card({ k: "ยอดผลิตต่อเดือน", h: who || "ทุกรายการ", html: cols(R, "จำนวน Lot ต่อเดือน") + `<p class="src">${esc(ymTh(now))} นับถึงวันนี้ ยังไม่เต็มเดือน${none ? " · – คือยังไม่มีบันทึกในระบบ" : ""}</p>` + warn, src, b: go1 })], b: ask("เดือนนี้ผลิตอะไรไปบ้าง") };
+    }
+    const k = monthOf(q), L = E.filter(e => e.d.startsWith(k)), pre = ymAdd(k, -1), M = new Map(), cur = k === now, name = cur ? "เดือนนี้" : ymTh(k, 1) + " ";
+    const nav = [k !== now ? "เดือนนี้ผลิตอะไรไปบ้าง" : "เดือนก่อนผลิตอะไรไปบ้าง", "ยอดผลิต 6 เดือนย้อนหลัง", "Lot ไหนใกล้หมดอายุ"].map(ask).join(""), cx = p.keys.length ? null : { k: "day", w: "ผลิตอะไร" };
+    if (!L.length) return { m: "hi", cx, t: `${name}ยังไม่มีบันทึกการผลิต${who ? " " + esc(who) : ""}ครับ`, c: warn ? [card({ k: "ยอดผลิต", h: "ต้องตรวจวันที่", html: warn, b: go1 })] : [], b: nav };
+    for (const e of L) { const x = String(e.n || "").replace(/\s+/g, " ").trim() || "ไม่ระบุชื่อยา", y = low(x), v = M.get(y); if (v) v[1]++; else M.set(y, [x, 1]); }
+    const R = [...M.values()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), rest = R.slice(8);
+    return { m: "hi", cx, t: `${name}บันทึกการผลิต${who ? " " + esc(who) : ""}ไว้ ${num(L.length)} Lot ครับ`, c: [card({ k: "ยอดผลิต", h: ymTh(k, 1) + (cur ? " (ถึงวันนี้)" : ""),
+      html: tiles([[num(L.length), "Lot"], [num(R.length), "รายการยา"], [cnt(n(pre)), `Lot ใน ${ymTh(pre)} ทั้งเดือน`]]) + hbar(R.slice(0, 8)) + (rest.length ? `<p class="src">และอีก ${rest.length} รายการ รวม ${num(rest.reduce((a, r) => a + r[1], 0))} Lot</p>` : "") + `<details><summary>ดูเลข Lot</summary>${list(L.slice(0, 30).map(lotRow))}${L.length > 30 ? `<p class="src">และอีก ${L.length - 30} Lot</p>` : ""}</details>` + warn, src, b: go1 })], b: nav };
+  }
+
+  // Same colours and rules as the shelf-life chart on the front page (lots.js).
+  function expStat(p, E) {
+    const H = window.ARHL, m = p.q.match(/(\d{1,3})\s*วัน/), N = m ? Math.min(90, Math.max(1, +m[1])) : 30;
+    if (!H) return null;
+    const A = H.groups(E, today()).G.flatMap(g => g.rows), bad = A.filter(([, L]) => L.n == null).length, R = A.filter(([, L]) => L.n >= 0 && L.n <= N).sort((a, b) => a[1].n - b[1].n);
+    const warn = bad ? `<p class="src">มีอีก ${num(bad)} Lot ที่ไม่มีวันหมดอายุหรือวันผิด คิดอายุไม่ได้ ควรเปิดบันทึกตรวจ</p>` : "", b = btn("เปิดบันทึกการผลิต", () => go("docs/pl")), nav = ["เดือนนี้ผลิตอะไรไปบ้าง", "ยอดผลิต 6 เดือนย้อนหลัง"].map(ask).join("");
+    if (!R.length) return { m: bad ? "warn" : "hi", t: `ไม่มี Lot ที่จะหมดอายุใน ${N} วันครับ`, c: warn ? [card({ k: "อายุยาแต่ละ Lot", h: "ต้องตรวจวันที่", html: warn, b })] : [], b: nav };
+    const row = ([e, L]) => `<div class="ll-r" data-lk="${L.k}"><span class="lt">${esc(e.n)}</span><span class="ll-p">${L.n ? `เหลือ ${L.n} วัน` : "หมดวันนี้"}</span><span class="ll-b" aria-hidden="true"><i style="--h:${Math.max(3, L.pct == null ? 100 : L.pct).toFixed(1)}%"></i></span><small>Lot ${esc(e.lot || "ไม่ระบุ")} · หมดอายุ <b>${dShort(e.exp)}</b>${L.why ? `<br><b>ต้องตรวจ: ${esc(L.why)}</b>` : ""}</small></div>`;
+    return { m: R[0][1].n <= 3 ? "warn" : "hi", t: `มี ${R.length} Lot ที่จะหมดอายุใน ${N} วันครับ`, c: [card({ k: "อายุยาแต่ละ Lot", h: "เรียงจากใกล้หมดอายุก่อน", html: `<div class="ll pml">${R.slice(0, 10).map(row).join("")}</div>${R.length > 10 ? `<p class="src">และอีก ${R.length - 10} Lot</p>` : ""}<p class="src">แถบยิ่งสั้นยิ่งใกล้หมด สีใช้เกณฑ์เดียวกับกราฟหน้าหลัก</p>${warn}`, src: "บันทึกการผลิตยา", b })], b: nav };
+  }
+
+  function tempStat(p) {
+    const q = p.q, k = monthOf(q), t = today(), now = t.slice(0, 7), h = new Date().getHours(), D = days(k), last = k === now ? +t.slice(8) : k > now ? 0 : D, both = /ตู้เย็น/.test(q) === /ห้อง/.test(q), KS = TP.filter(x => both || (x === "fridge" ? /ตู้เย็น/ : /ห้อง/).test(q));
+    let tot = 0, any = 0;
+    const C = KS.map(loc => {
+      const c = tcfg(loc), P = [], odd = []; let due = 0;
+      for (let d = 1; d <= last; d++) for (const s of ["a", "p"]) {
+        const x = tval(loc, `${k}-${String(d).padStart(2, "0")}`, s); if (d < last || k !== now || h >= (s === "a" ? 9 : 15) || x) due++;
+        if (!x) continue; if (/^-?\d+(\.\d+)?$/.test(x)) P.push({ d, s, v: +x, i: (d - 1) * 2 + (s === "p" ? 1 : 0), bad: +x < c.lo || +x > c.hi }); else odd.push([d, s, x]);
+      }
+      const out = P.filter(x => x.bad), W = 360, H = 176, L = 34, T = 10, B = 26, span = c.hi - c.lo, lim = Math.max(4, span), lo = Math.max(c.lo - lim, Math.min(c.lo - 1, ...P.map(x => x.v))), hi = Math.min(c.hi + lim, Math.max(c.hi + 1, ...P.map(x => x.v)));
+      const X = i => +(L + 6 + i / (D * 2 - 1) * (W - L - 14)).toFixed(1), Y = v => +(T + (hi - Math.min(hi, Math.max(lo, v))) / (hi - lo) * (H - T - B)).toFixed(1);
+      tot += out.length; any += P.length + odd.length;
+      // a missing reading breaks the line, so a gap is never drawn as a measured value
+      let path = "", at = -9; for (const x of P) { path += `${x.i === at + 1 ? "L" : "M"}${X(x.i)} ${Y(x.v)}`; at = x.i; }
+      const svg = P.length ? `<svg class="pmt" viewBox="0 0 ${W} ${H}" role="img" aria-label="อุณหภูมิ${esc(c.n)} ${esc(ymTh(k, 1))} ช่วงที่กำหนด ${c.lo} ถึง ${c.hi} องศา ต่ำสุด ${Math.min(...P.map(x => x.v))} สูงสุด ${Math.max(...P.map(x => x.v))} นอกช่วง ${out.length} ครั้ง"><rect class="ok" x="${L}" y="${Y(c.hi)}" width="${W - L - 2}" height="${(Y(c.lo) - Y(c.hi)).toFixed(1)}"/>${[c.hi, c.lo].map(v => `<path class="ax" d="M${L} ${Y(v)}H${W - 2}"/><text x="${L - 6}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join("")}${[1, 10, 20, D].map(d => `<text x="${X((d - 1) * 2)}" y="${H - 6}" text-anchor="${d === D ? "end" : "middle"}">${d}</text>`).join("")}<path class="ln" d="${path}"/>${P.map(x => x.bad ? `<path class="no" d="M${X(x.i)} ${Y(x.v) - 6}l6 6-6 6-6-6z"/>` : `<circle cx="${X(x.i)}" cy="${Y(x.v)}" r="2.4"/>`).join("")}</svg>` : `<p class="src">ยังไม่มีค่าที่บันทึก</p>`;
+      const say1 = x => `วันที่ ${x.d} ${x.s === "a" ? "เช้า" : "บ่าย"} <strong class="bad">${x.v} °C</strong>`;
+      return card({ k: "อุณหภูมิ · " + ymTh(k, 1), h: c.n, s: `ช่วงที่กำหนด ${c.lo}–${c.hi} °C`, html: tiles([[`${P.length + odd.length}/${due}`, "ค่าที่ลงแล้ว"], [num(out.length), "ครั้งนอกช่วง"], [P.length ? `${Math.min(...P.map(x => x.v))}–${Math.max(...P.map(x => x.v))}` : "–", "ต่ำสุดถึงสูงสุด °C"]]) + svg
+        + (out.length ? `<p>นอกช่วง: ${out.slice(0, 6).map(say1).join(", ")}${out.length > 6 ? ` และอีก ${out.length - 6} ครั้ง` : ""}</p>` : "") + (odd.length ? `<p class="src">มี ${odd.length} ค่าที่อ่านเป็นตัวเลขไม่ได้ (${odd.slice(0, 3).map(x => `วันที่ ${x[0]} “${esc(x[2])}”`).join(", ")}) ไม่ได้ใส่ในกราฟ ควรแก้ในแบบบันทึก</p>` : "") + (P.length ? `<p class="src">แถบสีคือช่วงที่กำหนด เส้นขาดคือช่วงที่ไม่ได้ลงค่า</p>` : ""), src: "แบบบันทึกอุณหภูมิ", b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) });
+    });
+    const name = k === now ? "เดือนนี้" : ymTh(k, 1) + " ";
+    return { m: tot ? "warn" : "hi", cx: { k: "day", w: "อุณหภูมิ" }, t: !any ? `${name}ยังไม่มีค่าอุณหภูมิในบันทึกครับ` : tot ? `${name}มีอุณหภูมินอกช่วง ${tot} ครั้งครับ` : `${name}ค่าที่ลงไว้อยู่ในช่วงทั้งหมดครับ`, c: any ? C : [], b: ask(k === now ? "กราฟอุณหภูมิเดือนก่อน" : "กราฟอุณหภูมิเดือนนี้") };
+  }
+
   function lotAns(p) {
     if (locked()) return needLogin("Lot ที่ผลิต");
     const E = lots(), q = p.q;
     if (p.lot) { const L = E.filter(e => low(e.lot).replace(/\s/g, "") === low(p.lot)); return L.length ? { m: "hi", t: `เจอ Lot ${esc(p.lot)} แล้วครับ`, c: [cLots("รายละเอียด Lot", L)] } : { m: "sorry", t: `ผมหา Lot ${esc(p.lot)} ในบันทึกการผลิตไม่เจอครับ พี่ลองตรวจตัวอักษรและปีท้าย Lot อีกครั้งนะครับ`, b: btn("เปิดบันทึกการผลิต", () => go("docs/pl")) }; }
     if (!E.length) return { m: "sorry", t: "ยังไม่มีบันทึกการผลิตในระบบครับ", b: btn("ไปบันทึก Lot แรก", () => go("docs/pl")) };
+    if (p.keys.length && GRAPH.test(q) && !/หมดอายุ/.test(q)) return prodStat(p);
     if (p.keys.length) {
       const L = E.filter(e => p.keys.some(k => same(k).some(w => (" " + phrase(e.n) + " ").includes(" " + w + " "))));
       return L.length ? { m: "hi", t: `${esc(names(p, ", "))} มี ${L.length} Lot ในบันทึกครับ`, c: [cLots("Lot ล่าสุด", L)] } : { m: "sorry", t: `ยังไม่มี Lot ของ ${esc(names(p, ", "))} ในบันทึกการผลิตครับ`, b: btn("เปิดบันทึกการผลิต", () => go("docs/pl")) };
     }
-    if (/หมดอายุ|ใกล้หมด|\bexp\b/.test(q)) { const L = E.filter(e => isD(e.exp) && left(e.exp) >= 0 && left(e.exp) <= 30).sort((a, b) => a.exp.localeCompare(b.exp)); return L.length ? { m: left(L[0].exp) <= 3 ? "warn" : "hi", t: `มี ${L.length} Lot ที่จะหมดอายุใน 30 วันครับ`, c: [cLots("เรียงจากใกล้หมดอายุก่อน", L, 8)] } : { m: "hi", t: "ไม่มี Lot ที่จะหมดอายุใน 30 วันครับ" }; }
-    const y = /เมื่อวาน/.test(q), t = y ? dayISO(1) : today(), mo = /เดือน/.test(q), L = E.filter(e => mo ? String(e.d).startsWith(t.slice(0, 7)) : e.d === t), cx = { k: "day", w: "ผลิตอะไร" }, dy = y ? "เมื่อวาน" : "วันนี้";
+    if (/หมดอายุ|ใกล้หมด|\bexp\b/.test(q)) { const r = expStat(p, E); if (r) return r; const L = E.filter(e => isD(e.exp) && left(e.exp) >= 0 && left(e.exp) <= 30).sort((a, b) => a.exp.localeCompare(b.exp)); return L.length ? { m: left(L[0].exp) <= 3 ? "warn" : "hi", t: `มี ${L.length} Lot ที่จะหมดอายุใน 30 วันครับ`, c: [cLots("เรียงจากใกล้หมดอายุก่อน", L, 8)] } : { m: "hi", t: "ไม่มี Lot ที่จะหมดอายุใน 30 วันครับ" }; }
+    if (/เดือน/.test(q) || MON.some(m => m.test(q)) || GRAPH.test(q)) return prodStat(p);
+    const y = /เมื่อวาน/.test(q), t = y ? dayISO(1) : today(), mo = false, L = E.filter(e => mo ? String(e.d).startsWith(t.slice(0, 7)) : e.d === t), cx = { k: "day", w: "ผลิตอะไร" }, dy = y ? "เมื่อวาน" : "วันนี้";
     if (!L.length && y) return { m: "hi", cx, t: "เมื่อวานไม่มีบันทึกการผลิตครับ" };
     if (!L.length && !mo) return { m: "hi", cx, t: "วันนี้ยังไม่มีบันทึกการผลิตครับ Lot ล่าสุดคือ", c: [cLots("Lot ล่าสุด", E, 3)] };
     return { m: "hi", cx, t: `${mo ? "เดือนนี้" : dy}บันทึกการผลิตไว้ ${L.length} Lot ครับ`, c: L.length ? [cLots("ผลิต" + (mo ? "เดือนนี้" : dy), L)] : [] };
@@ -426,10 +510,11 @@
   }
   // chemo.n: "YYYY-MM" = count. With n.t the counts are visits from ARH Chemo Dose, plus "vYYYY-MM" vials and "xYYYY-MM" visits without a dose.
   function chemoCount() {
-    const { n, last } = A.kb().chemo, own = +n.t > 0, u = own ? "visit" : "รายการ", k = Object.keys(n).filter(x => /^\d{4}-\d\d$/.test(x)).sort().slice(-3).reverse(), miss = own ? k.reduce((a, x) => a + (n["x" + x] || 0), 0) : 0;
+    const { n, last } = A.kb().chemo, own = +n.t > 0, u = own ? "visit" : "รายการเตรียมยา", now = today().slice(0, 7), K = Array.from({ length: 6 }, (_, i) => ymAdd(now, i - 5)), R = K.map(k => [ymTh(k), n[k] == null ? null : +n[k], k === now]), got = R.filter(r => r[1] != null), miss = own ? K.reduce((a, x) => a + (n["x" + x] || 0), 0) : 0;
+    if (!got.length) return { m: "sorry", t: "ยังไม่มียอดเคมีบำบัดใน 6 เดือนล่าสุดครับ" };
+    const v = K.map(k => n["v" + k]).filter(x => x != null);
     return { m: "hi", t: `จำนวน${own ? " visit " : "รายการเตรียมยา"}เคมีบำบัดต่อเดือนครับ`, c: [card({ k: "เคมีบำบัดต่อเดือน", h: `ข้อมูลถึง ${dShort(last)}`,
-      r: k.map(x => [new Date(x + "-01T00:00").toLocaleDateString("th-TH", { month: "long", year: "2-digit" }), `<strong>${n[x]}</strong> ${u}${own && n["v" + x] != null ? ` · ${n["v" + x]} vial` : ""}`]),
-      html: miss ? `<p class="src">ยังไม่รวม vial ของ ${miss} visit ที่ไม่มีขนาดยา</p>` : "", src: own ? "ARH Chemo Dose (นับเฉพาะจำนวน)" : "Chemo Prep Record (นับเฉพาะจำนวน)", b: btn("ดูกราฟ", () => go("links")) })] };
+      html: cols(R, `จำนวน${u}ต่อเดือน`) + (own && v.length ? `<p>${K.filter(k => n["v" + k] != null).map(k => `${esc(ymTh(k))} ${num(n["v" + k])} vial`).join(" · ")}</p>` : "") + `<p class="src">นับเป็น${own ? " visit" : "รายการเตรียมยา"} ไม่ใช่จำนวนคน · ${esc(ymTh(now))} ยังไม่เต็มเดือน${got.length < 6 ? " · – คือไม่มีข้อมูล" : ""}</p>` + (miss ? `<p class="src">ยังไม่รวม vial ของ ${miss} visit ที่ไม่มีขนาดยา</p>` : ""), src: own ? "ARH Chemo Dose (นับเฉพาะจำนวน)" : "Chemo Prep Record (นับเฉพาะจำนวน)", b: btn("ดูกราฟหน้าหลัก", () => go("links")) })] };
   }
 
   /* ---------- ค้นในคู่มือ ---------- */
@@ -568,7 +653,7 @@
       const v = cue && readings(p); if (v) return { q: T({ ...c.v, ...v }, /เช้า|บ่าย|เมื่อวาน/.test(q) ? { s: /บ่าย/.test(q) ? "p" : /เช้า/.test(q) ? "a" : c.s, y: /เมื่อวาน/.test(q) || c.y } : c) };
     }
     if (c.k === "day") {
-      const d = k.replace(/\s|ของ/g, "").match(/^(เมื่อวาน|วันนี้|เดือนนี้)(นี้)?$/); if (d) return d[1] === "เดือนนี้" && c.w !== "ผลิตอะไร" ? null : { q: c.w + d[1] };
+      const d = k.replace(/\s|ของ/g, "").match(/^(เมื่อวาน|วันนี้|เดือนนี้|เดือนก่อน|เดือนที่แล้ว)(นี้)?$/); if (d) return { q: c.w + d[1] };
       if (cue && c.w === "ผลิตอะไร" && p.keys.length && !p.it.size && !extra(q).filter(x => !p.keys.some(y => y.includes(x))).length) return { q: "Lot " + names(p) };
     }
     if (c.k === "slip" && cue) { const d = /น้ำเกลือ/.test(q) ? "น้ำเกลือ" : /จ่ายกลาง/.test(q) ? "หน่วยจ่ายกลาง" : /เคมี/.test(q) ? "ยาเคมี" : ""; if (d) return { q: `ใบเบิก${d}ล่าสุด` }; }
@@ -605,7 +690,7 @@
     if (short && /^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi\b|hey)/.test(q)) return { m: "hi", keep: 1, t: "สวัสดีครับพี่ วันนี้ให้ผมช่วยค้นอะไรดีครับ", b: HELP.map(ask).join("") };
     if (short && /ขอบคุณ|ขอบใจ|thank|เก่งมาก|น่ารัก/.test(q)) return { m: "hi", keep: 1, t: "ยินดีครับพี่ มีอะไรเรียกผมได้ตลอดเลยครับ" };
     if (/^(น้อง|หนู|เธอ|พร้อม|คุณ)?.{0,8}(ชื่ออะไร|เป็นใคร|คือใคร|กี่ขวบ|อายุเท่า)/.test(q) && short) return { m: "hi", t: "ผมชื่อพร้อม อายุ 10 ขวบครับ เป็นผู้ช่วยของงานผลิตยา รพ.อรัญประเทศ ผมค้นข้อมูลที่มีในหน้านี้ให้ได้ แต่ไม่ได้ตัดสินใจแทนเภสัชกรนะครับ", b: HELP.map(ask).join("") };
-    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>ถามต่อจากเรื่องเดิมได้</strong> เช่น D10N/2 1000 ml แล้วพิมพ์ เพิ่มเป็น 20", "<strong>คำนวณ BSA</strong> พิมพ์เช่น สูง 160 หนัก 60 BSA เท่าไร", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
+    if (/ทำอะไรได้|ช่วยอะไรได้|ใช้ยังไง|ใช้อย่างไร|วิธีใช้(น้อง|แชท|ระบบ)?$|^help$/.test(q) && !p.keys.length) return { m: "hi", t: "ผมช่วยได้ตามนี้ครับ", c: [`<div class="pmc">${list(["<strong>ดูกราฟ</strong> พิมพ์เช่น เดือนนี้ผลิตอะไรไปบ้าง, ยอดผลิต 6 เดือนย้อนหลัง, Lot ไหนใกล้หมดอายุ, กราฟอุณหภูมิเดือนนี้ (ต้องเข้าสู่ระบบ) หรือ เคมีบำบัดต่อเดือน", "<strong>ลงอุณหภูมิ</strong> พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25 ผมทวนให้ก่อนบันทึก (ต้องเข้าสู่ระบบ)", "<strong>ช่วยเตรียมยา</strong> พิมพ์เช่น จะเตรียม Vancomycin หยอดตา 10 ขวด", "<strong>ถามต่อจากเรื่องเดิมได้</strong> เช่น D10N/2 1000 ml แล้วพิมพ์ เพิ่มเป็น 20", "<strong>คำนวณ BSA</strong> พิมพ์เช่น สูง 160 หนัก 60 BSA เท่าไร", "<strong>สรุปส่งเวร</strong> พร้อมปุ่มคัดลอก (ต้องเข้าสู่ระบบ)", "<strong>คำถามที่ตอบไม่ได้</strong> ผมจดไว้ให้เภสัชกรดูว่าควรเติมเรื่องไหน", "<strong>ตั้งชื่อที่ให้ผมเรียก</strong> พิมพ์เช่น เรียกผมว่าเภสัชเอ (ต้องเข้าสู่ระบบ)", "ค้น<strong>สูตรตำรับ BUD</strong> และการเก็บรักษา 22 สูตร", "ค้น<strong>การเจือจางยาฉีด ขนาดยาเด็ก ARV ทารก</strong> แล้วเปิดเครื่องคำนวณพร้อมใส่น้ำหนักให้", "ค้น<strong>บัญชียา</strong>และเงื่อนไขการสั่งใช้", "ค้นข้อความใน <strong>SOP และคู่มือ</strong> แล้วเปิดหน้านั้นให้", "หา<strong>ลิงก์งาน</strong>และพาไปหน้าต่าง ๆ", "เมื่อเข้าสู่ระบบ: เตือน<strong>อุณหภูมิที่ยังไม่ลง Lot ใกล้หมดอายุ</strong> และค้น Lot หรือใบเบิก"])}</div>`], b: HELP.map(ask).join("") };
     if (/ติดต่อ|คุยกับ(คน|เภสัช|เจ้าหน้าที่)|เบอร์โทร|โทรศัพท์|แอดมิน/.test(q) && !p.keys.length) return { m: "hi", t: "ในระบบมีลิงก์เบอร์โทรศัพท์สถานพยาบาลครับ ถ้าเร่งด่วนให้โทรหาเภสัชกรผู้รับผิดชอบโดยตรงนะครับ ผมส่งข้อความแทนไม่ได้", c: [cLinks(link(/โทรศัพท์/))] };
     if (short && /กินข้าว|ทานข้าว/.test(q)) return { m: "hi", keep: 1, t: "กินแล้วครับพี่ พี่อย่าลืมพักกินข้าวด้วยนะครับ" };
     if (/\bbsa\b|bsa(?![a-z])|พื้นที่ผิว/.test(q)) return bsa(p);
@@ -618,7 +703,8 @@
     const rd = readings(p); if (rd) return logTemp(rd, q);
     if (PREP.test(q) && !/อะไร|กี่|เมื่อ|ล่าสุด|ยังไง|อย่างไร|เดือน|bud|lot|เตรียมตัว/.test(q)) { const r = prep(p); if (r) return r; }
     if (!p.keys.length && /เตือน|แจ้งเตือน|สรุปวันนี้|งานวันนี้|ค้างอะไร|มีอะไรค้าง|เรื่องค้าง|วันนี้มีอะไร|วันนี้ต้องทำ/.test(q)) return digest();
-    if (!p.keys.length && /(กี่|จำนวน|เท่าไ|ยอด|สถิติ).*(เคมี|chemo)|(เคมี|chemo).*(กี่|จำนวน|เท่าไ|ยอด|สถิติ)/.test(q) && !it.has("req") && !/ชั้น|ชั่วโมง|วัน(?!นี้)|นาที|องศา|สี/.test(q)) return chemoCount();
+    if (/ผลิต/.test(q) && !p.lot && (GRAPH.test(q) || /เดือน/.test(q) || MON.some(m => m.test(q))) && !["req", "bud", "form", "dil"].some(k => it.has(k)) && !/เคมี|chemo|น้ำเกลือ|ต้นทุน|วิธี|ขั้นตอน|sop|คู่มือ|อุณหภูมิ/.test(q)) return prodStat(p);
+    if (!p.keys.length && /(กี่|จำนวน|เท่าไ|ยอด|สถิติ|กราฟ|แนวโน้ม).*(เคมี|chemo)|(เคมี|chemo).*(กี่|จำนวน|เท่าไ|ยอด|สถิติ|กราฟ|แนวโน้ม|ต่อเดือน|รายเดือน|เดือนละ)/.test(q) && !it.has("req") && !/ชั้น|ชั่วโมง|วัน(?!นี้)|นาที|องศา|สี/.test(q)) return chemoCount();
     if (/อุณหภูมิ|ตู้เย็น|องศา/.test(q) && !p.keys.length && !it.has("bud") && !/ห้องสะอาด|clean|buffer|ante|ความชื้น|sop|คู่มือ|เก็บยา(ได้|กี่|อะไร)/.test(q) && (/ตู้เย็น|ห้องยา|วันนี้|เมื่อวาน|เดือน|ลง|บันทึก|ครบ|นอกช่วง|ล่าสุด|เช็[กค]/.test(q) || short)) return /^(เปิด|ไป|ขอ)/.test(q) ? page(p) : temps(p);
     if (/\bauc\b|calvert|crcl/.test(q)) return { m: "hi", t: "ขนาดยาเคมีบำบัด AUC และ CrCl คำนวณในแอป ARH Chemo Dose ครับ ในแชทผมคำนวณให้เฉพาะ BSA", c: [cLinks(link(/chemo dose/i))] };
     const nav = /^(ช่วย)?(เปิด|ไปที่|ไปหน้า|พาไป|ขอลิ|หาลิ|ลิงก์|ลิ้งค์|ลิงค์|link)/.test(q);
@@ -689,6 +775,9 @@
 .pmc .rw{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.pmc .rw>b{color:var(--mute);font-weight:600;font-size:16px;line-height:1.35;padding-top:2px}.pmc .rw strong{font-size:20px}.pmc a:not(.pmx){color:var(--brand2);font-weight:600}.pmc strong.bad{color:light-dark(#b91c1c,#fca5a5)}
 .pmc ul{margin:6px 0 0;padding:0;list-style:none}.pmc li{padding:7px 0;border-bottom:1px solid var(--line)}.pmc li:last-child{border:0}.pmc em{display:block;font-style:normal;color:var(--mute);font-size:16px;line-height:1.35}.pmc .lk li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .lk .pmx{flex:none}
 .pmc table{width:100%;border-collapse:collapse;margin-top:6px;font-size:17px}.pmc th{color:var(--mute);font-size:16px;font-weight:600;text-align:start}.pmc :is(th,td){padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;width:58%}.pmc :is(th,td):first-child{width:42%}.pmc details summary{cursor:pointer;color:var(--brand2);font-weight:600;min-height:40px;display:flex;align-items:center}.pmc details p{white-space:pre-line;margin:0;background:var(--warn);border-radius:12px;padding:8px 12px}
+.pmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.pmk div{background:var(--soft);border-radius:14px;padding:8px 10px}.pmk b{display:block;font-size:25px;line-height:1.2;color:var(--brand2);font-variant-numeric:tabular-nums}.pmk span{display:block;font-size:15px;line-height:1.3}
+.pmc .bars{height:200px;min-height:0;gap:8px;margin-top:10px}.pmc .bars b{font-size:17px}.pmc .bars.y{gap:3px}.pmc .bars.y b{font-size:14px}.pmc .bars.y span{font-size:12px}.pmc .hb{margin-top:12px}.pmc .hb li{padding:0;border:0}.pmc .pml{display:grid;gap:14px;margin-top:10px}.pmc details ul{margin:0}
+.pmt{display:block;width:100%;height:auto;margin-top:6px}.pmt text{font-size:13px;fill:var(--mute)}.pmt .ok{fill:light-dark(#d9f2e4,#17382a)}.pmt .ax{stroke:light-dark(#5aa27c,#4c9a72);stroke-dasharray:4 4;fill:none}.pmt .ln{fill:none;stroke:var(--brand2);stroke-width:1.800}.pmt circle{fill:var(--brand2)}.pmt .no{fill:light-dark(#dc2626,#f87171)}
 .pmc.al{border-inline-start:5px solid var(--brand2)}.pmc.al.bad{border-inline-start-color:light-dark(#dc2626,#f87171)}.pmc.al>p:first-child{margin:0;font-weight:600}
 .pmc .st{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}.pmc .st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);line-height:1.4}.pmc .st li::before{content:counter(s);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--brand2);font-weight:700;display:grid;place-items:center}.pmc .st li.dn::before{content:"✓";background:var(--brand);color:#fff}.pmc .st .pmx{justify-self:start}
 .pmc textarea{width:100%;font:inherit;font-size:17px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,Canvas);color:inherit;resize:vertical;max-height:46vh}.pmc.bf label{display:block;margin-top:8px;font-size:17px;font-weight:600}.pmc.bf input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px;font:inherit;font-size:20px;color:inherit;background:var(--card,Canvas);border:1px solid var(--line);border-radius:12px}.pmc .wn{margin:10px 0 0;padding:8px 12px;border-radius:12px;font-weight:600;line-height:1.4;background:light-dark(#fff4e0,#3a2a10);color:light-dark(#7a3d00,#ffd9a0)}.pmm .cx{display:block;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;color:var(--mute)}.pmc .aq li{display:flex;gap:10px;align-items:center;justify-content:space-between}.pmc .aq span{min-width:0;overflow-wrap:anywhere}.pmc .aq .pmx{flex:none}
@@ -716,7 +805,7 @@
     LG.innerHTML = ""; acts.clear(); cx = null; mood("hi");
     const n = alerts().filter(a => a.hot).length;
     put(`<div class="pmm bot">สวัสดีครับพี่ ผมชื่อพร้อม ให้ผมค้นสูตรตำรับ การเจือจางยา บัญชียา SOP หรือลิงก์งานได้เลยครับ${n ? `<br>ตอนนี้มีเรื่องต้องดู <strong>${n} เรื่อง</strong>ครับ` : ""}</div>`);
-    put(`<div class="pmq">${[...HELP, ...(locked() ? [] : ["สรุปส่งเวร"])].map(ask).join("")}</div>`);
+    put(`<div class="pmq">${[...HELP, "เคมีบำบัดต่อเดือน", ...(locked() ? [] : ["เดือนนี้ผลิตอะไรไปบ้าง", "Lot ไหนใกล้หมดอายุ", "กราฟอุณหภูมิเดือนนี้", "สรุปส่งเวร"])].map(ask).join("")}</div>`);
   }
   async function say(q) {
     q = q.trim(); if (!q) return;
