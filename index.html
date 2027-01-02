@@ -424,7 +424,7 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
 /* ===== kids pages: heading band, and a syringe / spoon filled to the calculated volume ===== */
 .kh{margin-bottom:18px;padding:16px 24px;border-radius:var(--r);background:linear-gradient(100deg,var(--card),var(--gs));box-shadow:var(--sh)}.kh h2{margin:0 0 4px}.kh .lead{margin:0}
 .syw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}.drug>.syw{grid-column:1/-1}.sy{width:100%;max-width:440px;display:block}.syw small{display:block;color:var(--mute);font-size:16px}
-.sy text{font-size:15px;fill:var(--mute);text-anchor:middle}.sy text.t{font-size:18px;font-weight:800;fill:var(--brand2)}
+.syw .sv{display:inline;font-size:18px;color:var(--ink)}.sy text{font-size:15px;fill:var(--mute);text-anchor:middle}.sy text.t{font-size:18px;font-weight:800;fill:var(--brand2)}
 .sy .fl1{transform-origin:24px 0;transform:scaleX(var(--l))}.sy .se{transform:translateX(calc(var(--l)*260px))}.sy .th{transform:translateX(calc(var(--l)*56px))}
 .spw{display:flex;flex-wrap:wrap;gap:4px}.spo{width:96px;display:block}.spo .lv{transform-origin:0 40px;transform:scaleY(var(--l))}
 [data-motion=on] .sy .fl1{animation:dr1 1.1s var(--ez)}[data-motion=on] .sy .se{animation:dr2 1.1s var(--ez)}[data-motion=on] .sy .th{animation:dr3 1.1s var(--ez)}[data-motion=on] .spo .lv{animation:dr4 .7s var(--d,0s) ease-out backwards}
@@ -734,14 +734,17 @@ function renderKpis(){
  const v=location.hash.slice(1)||"links";document.querySelectorAll(".kpi").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
 }
 const f=(n,d=2)=>Number.isFinite(n)?n.toLocaleString("th-TH",{maximumFractionDigits:d}):"–";
-// ---- syringe and spoon pictures: always filled to the volume in the table, rounded the same way. They draw once to the mark and stay there. ----
-const SYS=[[1,.1,.02,.2],[3,.5,.1,.5],[5,1,.2,1],[10,1,.5,2],[20,5,1,5],[50,10,2,10]],SYP={}; // size mL, long tick, short tick, number every
-function syringe(ml,lab,id){const S=SYS.find(x=>ml<=x[0]+1e-9);if(!(ml>0)||!S)return"";const [z,a,b,c]=S,l=ml/z,o=SYP[id],p=o&&o[0]===z?o[1]:0,x=24+l*260;SYP[id]=[z,l];let t="",n="";
- const near=(v,s)=>Math.abs(v/s-Math.round(v/s))<1e-6;for(let i=0,v=0;v<=z+1e-9;v=++i*b){const X=(24+v/z*260).toFixed(1);t+=`M${X} 56v-${near(v,a)?13:7}`;if(near(v,c))n+=`<text x="${X}" y="74">${+v.toFixed(2)}</text>`}
- return`<div style="flex:1 1 280px"><svg class="sy" viewBox="0 0 360 80" aria-hidden="true" style="--l:${l};--p:${p}"><g class="th" fill="var(--gc)"><rect x="226" y="35" width="66" height="10" opacity=".45"/><rect x="290" y="26" width="6" height="28" rx="3"/></g><path d="M4 37h12v-4h8v14h-8v-4H4z" fill="var(--card)" stroke="var(--gc)" stroke-width="2"/><rect x="24" y="24" width="260" height="32" fill="var(--card)"/><rect x="24" y="35" width="260" height="10" fill="var(--gc)" opacity=".3"/><rect class="fl1" x="24" y="24" width="260" height="32" fill="#fb923c"/><rect class="se" x="24" y="24" width="7" height="32" fill="var(--gc)"/><path d="${t}" stroke="light-dark(#0e1726,#fff)" stroke-width="1.5"/><path d="M284 18v44M24 24h260v32H24z" fill="none" stroke="var(--gc)" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x} 22v36" stroke="var(--brand2)" stroke-width="2.5"/><text class="t" x="${Math.min(316,Math.max(36,x))}" y="15">${lab} mL</text>${n}</svg><small>syringe ขนาด ${z} mL</small></div>`}
+// ---- syringe and spoon pictures: the calculated volume, set on the nearest mark of the syringe, never between two marks. They draw once to the mark and stay there. ----
+const SYS=[[1,.1,.01,.2],[3,.5,.1,.5],[5,1,.2,1],[10,1,.2,2],[20,5,1,5],[50,10,1,10]],SYP={}; // size mL, long tick, mark, number every
+// A volume halfway between two marks goes to the lower one, and so does one that would pass the MAX. The decimals shown are those of the scale.
+function onScale(ml,tooMuch){const S=SYS.find(x=>ml<=x[0]+1e-9);if(!(ml>0)||!S)return null;const b=S[2];let n=Math.ceil(ml/b-.5-1e-6);if(tooMuch&&tooMuch(n*b))n--;if(n<1)return null;const d=b<.1?2:b<1?1:0;return{S,v:+(n*b).toFixed(d),t:(n*b).toFixed(d)}}
+function syringe(o,calc,id){const [z,a,b,c]=o.S,l=o.v/z,q=SYP[id],p=q&&q[0]===z?q[1]:0,x=24+l*260;SYP[id]=[z,l];let t="",n="";
+ const near=(v,s)=>Math.abs(v/s-Math.round(v/s))<1e-6;for(let i=0,v=0;v<=z+1e-9;v=++i*b){const X=(24+v/z*260).toFixed(1);t+=`M${X} 56v-${near(v,a)?14:near(v,a/2)?10:6}`;if(near(v,c))n+=`<text x="${X}" y="74">${+v.toFixed(2)}</text>`}
+ return`<div style="flex:1 1 280px"><svg class="sy" viewBox="0 0 360 80" aria-hidden="true" style="--l:${l};--p:${p}"><g class="th" fill="var(--gc)"><rect x="226" y="35" width="66" height="10" opacity=".45"/><rect x="290" y="26" width="6" height="28" rx="3"/></g><path d="M4 37h12v-4h8v14h-8v-4H4z" fill="var(--card)" stroke="var(--gc)" stroke-width="2"/><rect x="24" y="24" width="260" height="32" fill="var(--card)"/><rect x="24" y="35" width="260" height="10" fill="var(--gc)" opacity=".3"/><rect class="fl1" x="24" y="24" width="260" height="32" fill="#fb923c"/><rect class="se" x="24" y="24" width="7" height="32" fill="var(--gc)"/><path d="${t}" stroke="light-dark(#0e1726,#fff)" stroke-width="${b/z<.015?.7:1.3}"/><path d="M284 18v44M24 24h260v32H24z" fill="none" stroke="var(--gc)" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x} 22v36" stroke="var(--brand2)" stroke-width="2"/><text class="t" x="${Math.min(316,Math.max(36,x))}" y="15">${o.t} mL</text>${n}</svg><small>ดูดถึงขีด <b class="sv">${o.t} mL</b> (คำนวณได้ ${calc} mL) · syringe ${z} mL ขีดละ ${b} mL</small></div>`}
 const spoonOne=(v,i)=>`<svg class="spo" viewBox="0 0 96 46" aria-hidden="true" style="--l:${v/5};--d:${.9+i*.35}s"><path d="M46 14q24 2 46-8" fill="none" stroke="var(--gc)" stroke-width="5" stroke-linecap="round"/><g clip-path="url(#cSp)"><path d="M6 6h40v34H6z" fill="var(--card)"/><rect class="lv" x="6" y="10" width="40" height="30" fill="#fb923c"/></g><path d="M6 25h9" stroke="light-dark(#0e1726,#fff)" stroke-width="1.5"/><path d="M6 6v20q0 14 14 14h12q14 0 14-14V6" fill="none" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round"/></svg>`;
-function spoon(ml){if(ml<2.5)return`<small>น้อยกว่า 2.5 mL ใช้ syringe ไม่แสดงช้อน</small>`;if(ml>20)return"";const n=Math.floor(ml/5+1e-9),r=+(ml-n*5).toFixed(2),o=[...Array(n).fill(5),...(r>0?[r]:[])];
- return`<div><div class="spw">${o.map(spoonOne).join("")}</div><small>ช้อนยาขนาด 5 mL: ${n?`เต็ม ${n} ช้อน`:""}${n&&r>0?" + ":""}${r>0?`${f(r,2)} mL`:""}</small></div>`}
+// the spoon has marks at 2.5 and 5 mL only, so it shows only for volumes that reach one of them exactly
+function spoon(ml){const h=ml/2.5;if(ml>20||Math.abs(h-Math.round(h))>1e-6||h<1)return"";const n=Math.floor(ml/5+1e-9),r=Math.round(h)%2;
+ return`<div><div class="spw">${[...Array(n).fill(5),...(r?[2.5]:[])].map(spoonOne).join("")}</div><small>หรือช้อนยา 5 mL: ${[n?`เต็ม ${n} ช้อน`:"",r?"ครึ่งช้อน (2.5 mL)":""].filter(Boolean).join(" + ")}</small></div>`}
 const volR=t=>parseFloat(String(t).replace(/,/g,"")); // the number exactly as the table shows it
 function renderArv(){
  const w=parseFloat($("w").value),bt=parseFloat($("bt").value),wk=parseFloat($("wk").value);
@@ -752,7 +755,7 @@ function renderArv(){
   return`<div class="drug"><div><b>${n}</b><small>${mk} mg/kg/dose · ทุก ${h} ชม. (วันละ ${per} ครั้ง)</small></div>
   <div><small>ต่อครั้ง</small><span class="big">${f(ml,2)}</span> mL<small>${f(mg,2)} mg</small></div>
   <div><small>รวม ${f(wk,0)} สัปดาห์</small><span class="big">${f(tot,1)}</span> mL</div>
-  <div><small>จ่ายยา</small><span class="big">${Math.ceil(b-1e-9)}</span> ขวด<small>คำนวณได้ ${f(b,2)} ขวด</small></div>${w>=.3&&w<=20?`<div class="syw">${syringe(volR(f(ml,2)),f(ml,2),"a"+n)}</div>`:""}</div>`;
+  <div><small>จ่ายยา</small><span class="big">${Math.ceil(b-1e-9)}</span> ขวด<small>คำนวณได้ ${f(b,2)} ขวด</small></div>${w>=.3&&w<=20&&onScale(ml)?`<div class="syw">${syringe(onScale(ml),f(ml,2),"a"+n)}</div>`:""}</div>`;
  }).join("");
 }
 // Split into lines before escaping, because an escaped "<" also contains a semicolon.
@@ -925,7 +928,7 @@ function pvOver(v,mx,iv,w){const q=String(iv).match(/q\s*(\d+)/),n=q?24/+q[1]:1;
 let pvSel=null;
 function pvRow(b,w){const two=b.pv.length>1,nm=[b.nm,b.prep0].filter(Boolean).join(" · ");let h;
  if(!(w>=.5&&w<=100))h=`<p class="pvx">ใส่น้ำหนัก 0.5–100 kg เพื่อดูภาพ</p>`;
- else h=`<div class="pvg">${b.pv.map((v,i)=>{const o=b.over?"ค่าสูงสุดในชีต":pvOver(v,b.mx,b.iv,w),r=volR(fmt(v.ml));return`<div>${two?`<h4>${i?"ขนาดสูง":"ขนาดต่ำ"} ${fmt(v.ml)} mL</h4>`:""}${o?`<p class="pvx"><b>ไม่แสดงภาพ</b> เพราะ ${fmt(v.ml)} mL เกิน ${esc(o)}</p>`:`<div class="syw">${syringe(r,fmt(v.ml),"p"+b.id+"-"+i)||`<small>${fmt(v.ml)} mL อยู่นอกช่วงที่แสดงภาพได้ (ไม่เกิน 50 mL)</small>`}${b.oral?spoon(r):""}</div>`}</div>`}).join("")}</div>`;
+ else h=`<div class="pvg">${b.pv.map((v,i)=>{const o=b.over?"ค่าสูงสุดในชีต":pvOver(v,b.mx,b.iv,w),r=volR(fmt(v.ml)),z=o?null:onScale(r,x=>pvOver({ml:x,mg:v.mg==null?null:v.mg*x/v.ml},b.mx,b.iv,w));return`<div>${two?`<h4>${i?"ขนาดสูง":"ขนาดต่ำ"} ${fmt(v.ml)} mL</h4>`:""}${o?`<p class="pvx"><b>ไม่แสดงภาพ</b> เพราะ ${fmt(v.ml)} mL เกิน ${esc(o)}</p>`:`<div class="syw">${z?syringe(z,fmt(v.ml),"p"+b.id+"-"+i):`<small>${fmt(v.ml)} mL อยู่นอกช่วงที่แสดงภาพได้ (0.01–50 mL)</small>`}${b.oral&&z?spoon(r)||spoon(z.v):""}</div>`}</div>`}).join("")}</div>`;
  return`<tr class="pvr"><td colspan="8" data-l=""><p class="pvh"><b>${esc(nm)}</b> ต่อครั้ง${b.fix?" (ขนาดตามช่วงอายุ)":` น้ำหนัก ${w>0?f(w):"–"} kg`}${b.mx.length?` · <span class="mx">${esc(b.mx.join(" · "))}</span>`:""}</p>${h}</td></tr>`}
 function renderPeds(){
  const w=parseFloat($("pw").value),now=w>0,k=now?w/PD.b[PT]:1,q=$("pq").value.trim().toLowerCase();
