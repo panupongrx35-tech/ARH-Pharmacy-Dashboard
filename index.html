@@ -367,7 +367,7 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 @media(min-width:1101px){.oc.v{grid-column:span 5}.oc.d{grid-column:span 4}.oc.c{grid-column:span 3}.oc.e{grid-column:span 12}}
 @media(min-width:761px) and (max-width:1100px){.oc.c{grid-column:span 12}}
 /* chemo patient totals */
-.oc.p{grid-column:span 12}.pt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}.pt3 h4{margin:0 0 10px;font-size:19px}.ptw{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn);font-size:17px}.pt3 .hb b small{font-weight:400;margin-left:4px}.ptg{display:none}
+.oc.p,.oc.m{grid-column:span 12}.pt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}.pt3 h4{margin:0 0 10px;font-size:19px}.ptw{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn);font-size:17px}.pt3 .hb b small{font-weight:400;margin-left:4px}.ptg{display:none}
 @media(max-width:760px){.pt3{grid-template-columns:minmax(0,1fr)}.ptg{display:flex;align-self:start}.ptg button{white-space:nowrap}.pt3>div:not(.on),.pt3 h4{display:none}}
 button.mark{border:0;padding:0;cursor:pointer}
 .lgc{background:var(--card,#fff);border-radius:22px;padding:22px;margin-top:26px;box-shadow:0 8px 28px rgba(99,57,116,.1)}.lgi{padding:4px 18px 18px}
@@ -544,7 +544,7 @@ button.mark{border:0;padding:0;cursor:pointer}
   </div>
 </section>
 <section id="v-docs" hidden>
-  <div class="seg dtab" id="dtab" role="tablist" hidden><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button><button type="button" data-k="pl">บันทึกการผลิตยา</button></div>
+  <div class="seg dtab" id="dtab" role="tablist" hidden><button type="button" data-k="fm">บัญชียา ปีงบ 69</button><button type="button" data-k="cs">ใบเบิกหน่วยจ่ายกลาง</button><button type="button" data-k="tp">บันทึกอุณหภูมิ</button><button type="button" data-k="sp">ขออนุมัติใช้ยากรณีพิเศษ</button><button type="button" data-k="pl">บันทึกการผลิตยา</button><button type="button" data-k="cv">ความคุ้มค่ายาผลิตเอง</button></div>
   <div id="dbody" class="dbody"></div>
 </section>
 <section id="v-formula" hidden>
@@ -983,7 +983,7 @@ async function sopSave(){
 }
 
 // ---- เอกสาร/แบบฟอร์ม (lazy modules) ----
-const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js",pl:"forms/prodlog.js",ri:"forms/reqimport.js"};
+const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js",pl:"forms/prodlog.js",ri:"forms/reqimport.js",cv:"forms/cost.js"};
 window.ARHF=window.ARHF||{};
 let fmP=null;const modP={},mounted={};let DK=null;
 function getFormulary(){if(fmP)return fmP;fmP=(async()=>{try{const c=JSON.parse(localStorage.getItem(FKEY)||"null");if(c&&c.v===FMV&&Array.isArray(c.d))return c}catch{}
@@ -1154,7 +1154,7 @@ function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.theme=b.dataset.m;save();applyTheme()});
 applyTheme();
 // ---- grouped navigation ----
-const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["formula","สูตรตำรับ"],["sop","SOP / คู่มือ"]]]];
+const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cv","ความคุ้มค่า"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["formula","สูตรตำรับ"],["sop","SOP / คู่มือ"]]]];
 ST.gl=ST.gl||{};
 const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
 function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;
@@ -1260,11 +1260,15 @@ const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){
 // With accounts turned on, shared records are shown only to a signed-in user.
 const locked=()=>!OV.demo&&!!(window.ARHC&&window.ARHC.locked());
 const cLock=t=>`<header><h3>${t}</h3></header><p class="sub">เข้าสู่ระบบเพื่อดูข้อมูลที่ใช้ร่วมกันทุกเครื่อง</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`;
-const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),p:()=>cPts(),v:()=>cVal(),d:E=>locked()?cLock("อายุยาแต่ละ Lot"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
+// Value of hospital-made drugs. forms/cost.js does the sums; it loads only once there is a card to fill.
+function cCost(){const C=(window.ARHF||{}).cv,h=`<header><h3>ความคุ้มค่ายาผลิตเอง</h3><small>${OV.demo?"ตัวเลขสมมติ":"สำหรับผู้บริหาร"}</small></header>`;if(!C||!C.ready){loadCost();return h+`<p class="dload">กำลังโหลด…</p>`}
+ return h+C.card(window.ARH,OV.demo)+`<a class="lk" href="#docs/cv">เปิดรายงานความคุ้มค่า <svg class="i"><use href="#i-arrow"/></svg></a>`}
+let costP=null;function loadCost(){return costP||(costP=Promise.all([loadMod("cv"),((ST.plog||{}).prod||[]).length?0:loadMod("pl")]).then(([m])=>{m.ready=1;renderOv(["m"])}).catch(()=>{costP=null;const p=$("ov").querySelector("[data-c=m] .dload");if(p){p.className="sub";p.textContent="โหลดส่วนนี้ไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"}}))}
+const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),p:()=>cPts(),m:()=>locked()?cLock("ความคุ้มค่ายาผลิตเอง"):cCost(),v:()=>cVal(),d:E=>locked()?cLock("อายุยาแต่ละ Lot"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=ST.ovm=b.dataset.m;save();renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
-$("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","p","d"])});
+$("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","p","m","d"])});
 if(!((ST.plog||{}).prod||[]).length)loadMod("pl").then(()=>renderOv(["d"])).catch(()=>{});// default shelf lives, for the lot colours
 getFormulary().then(c=>{OV.fm=c.d;renderOv(["c","e"])}).catch(()=>{for(const k of ["c","e"]){const p=$("ov").querySelector(`[data-c=${k}] .dload`);if(p){p.className="sub";p.textContent="โหลดบัญชียาไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"}}});
 $("q").addEventListener("input",()=>document.querySelector(".hero").classList.toggle("sr",!!$("q").value.trim()));
@@ -1363,9 +1367,9 @@ addEventListener("storage",e=>{if(e.key===PTS_KEY||e.key===null)pullPts()});docu
 // Accounts and data shared between devices live in cloud.js (loaded after this script).
 function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot&&!String(e.note||"").includes("เลข Lot ซ้ำในบันทึกเดิม"))n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
 // repaint an open form from the stored data, unless someone is typing in it
-function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}}
+function redrawForms(){for(const [box,id] of [["pl","plym"],["tp","tpym"]]){const el=document.querySelector(`#dbody>[data-k=${box}]`),m=el&&el.querySelector("#"+id);if(!m||el.contains(document.activeElement))continue;m.dispatchEvent(new Event("input",{bubbles:true}));const d=el.querySelector("#pld");if(d&&!el.querySelector("#plq").value)d.dispatchEvent(new Event("change",{bubbles:true}))}const cv=document.querySelector("#dbody>[data-k=cv]");if(cv&&cv.paint)cv.paint()}
 const newId=()=>crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
-Object.assign(window.ARH,{newId,setChemo,chemoNow:()=>chemo,loadXl,renderOv,redrawForms,dupLots,req:{get kind(){return RK},render:renderReq,reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
+Object.assign(window.ARH,{newId,setChemo,chemoNow:()=>chemo,loadXl,readRows,loadMod,renderOv,redrawForms,dupLots,req:{get kind(){return RK},render:renderReq,reqDay,drugKey,priceOf,show(k){RK=ST.rk=k;save();renderReq()},chart(){priceUI();renderOv(["v"])}},unmount(k){delete mounted[k]},reopen(){openDocTab(DK)}});
 route();renderLinks();renderArv();renderDil();renderSaline();renderPeds();renderReq();renderKpis();
 // for chat.js: the page's own data, read only, and the functions that open one record
 Object.assign(window.ARH,{kb:()=>({LINKS,DIL,PD,ARV,FORM,chemo,dil:dilLines}),openForm,openSop,sopGo,tempOut});

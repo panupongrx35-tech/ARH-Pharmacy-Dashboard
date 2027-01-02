@@ -124,6 +124,13 @@ service cloud.firestore {
         && txt(request.resource.data.j, 8000) && stamped(request.resource.data);
     }
 
+    // ต้นทุน ราคาเทียบ และจำนวนที่ทิ้งของยาผลิตเอง ผู้มีบัญชีทุกคนอ่านได้ แก้ได้เฉพาะผู้ดูแลระบบ
+    match /kv/cost {
+      allow read: if active();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['j', 'uid', 'at'])
+        && txt(request.resource.data.j, 100000) && stamped(request.resource.data);
+    }
+
     // จำนวนเคมีบำบัดต่อเดือน เก็บเฉพาะยอดนับ ไม่มีข้อมูลผู้ป่วย
     match /kv/chemo {
       allow read: if active();
