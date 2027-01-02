@@ -1,7 +1,7 @@
 /* บัญชีรายคนและข้อมูลที่ใช้ร่วมกันทุกเครื่อง (Firebase) แบบเดียวกับ ARH Chemo Dose แต่แยกโปรเจกต์กัน
    ขั้นตอนตั้งค่าอยู่ใน README · กฎสิทธิ์อยู่ใน firestore.rules
    FB_CFG = null → ปิดระบบบัญชี หน้าเว็บเก็บข้อมูลในเครื่องอย่างเดียว
-   โครงข้อมูล: log/{ปี-เดือน} · temp/{จุด_ปี-เดือน} · req/{ชนิด_ปี-เดือน} (ใบเบิก) · kv/chemo · kv/temp (ช่วงอุณหภูมิ หมายเหตุ) · users/{uid} · meta/owner
+   โครงข้อมูล: log/{ปี-เดือน} · temp/{จุด_ปี-เดือน} · req/{ชนิด_ปี-เดือน} (ใบเบิก) · kv/chemo · kv/temp (ช่วงอุณหภูมิ หมายเหตุ) · kv/cost (ต้นทุนและราคาเทียบยาผลิตเอง) · users/{uid} · meta/owner
    ข้อมูลในเครื่อง (localStorage) เป็นที่พักสำหรับใช้ตอนออฟไลน์ เมื่อออกจากระบบจะลบส่วนที่ส่งขึ้นระบบแล้วออก */
 (function () {
   "use strict";
@@ -24,7 +24,7 @@
   let api = null, me = null, fail = "", users = null, offs = [], ready = false, view = "", note = "", conflicts = [], lastAct = Date.now(), pushT = 0, owner = null, booting = false, chemoAt = null;
   const pend = { add: new Set(), del: new Set(), temp: {}, req: new Set() };
   // Requisitions and temperature settings report on their own, so a problem there never stops the lots and readings.
-  const rq = { ok: false, err: "", off: null }, tc = { ok: false, off: null, busy: false };
+  const rq = { ok: false, err: "", off: null }, tc = { ok: false, off: null, busy: false }, cc = { ok: false, off: null, busy: false, err: "" };
   const TAB = "arh-dash-tab";
   const FIELDS = ["d", "n", "s", "lot", "exp", "q", "by", "to", "note"];
   const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "");
@@ -98,6 +98,7 @@
         return { v: x.w.v, own: x.w.own };
       }),
       setTempCfg: (by, j) => db.doc("kv/temp").set({ j, uid: by, at: now() }),
+      setCost: (by, j) => db.doc("kv/cost").set({ j, uid: by, at: now() }),
       setChemo: (by, c) => db.doc("kv/chemo").set({ n: c.n, last: c.last, uid: by, at: now() }),
       listenMonths: (col, from, cb, er) => db.collection(col).where("ym", ">=", from).onSnapshot(s => cb(s.docChanges().filter(c => c.type !== "removed").map(c => ({ id: c.doc.id, data: c.doc.data(), pending: c.doc.metadata.hasPendingWrites })), s.metadata.fromCache), er),
       listenUsers: (cb, er) => db.collection("users").onSnapshot(s => cb(s.docs.map(d => ({ uid: d.id, ...d.data() }))), er),
@@ -169,15 +170,35 @@
       if (x.note) T.notes[k] = String(x.note).slice(0, 3000); else delete T.notes[k];
     }
   }
+  // Costs and comparison prices of hospital-made drugs: one flat list, so two admins' changes to different fields both stay.
+  function costFlat(x) {
+    const o = {}, C = x || {};
+    for (const [y, M] of Object.entries(C.y || {})) for (const [k, p] of Object.entries(M || {})) for (const f of ["c", "b", "s", "src", "x"]) if (p && p[f] != null && p[f] !== "") o[`y|${y}|${f}|${k}`] = p[f];
+    for (const [k, n] of Object.entries(C.w || {})) if (+n > 0) o["w|" + k] = +n;
+    if (C.f && C.f.n) { o["f|n"] = String(C.f.n).slice(0, 100); o["f|d"] = String(C.f.d).slice(0, 10); }
+    return Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+  }
+  function putCost(o) {
+    const C = { y: {}, w: {} };
+    for (const [k, v] of Object.entries(o)) {
+      let m;
+      if ((m = k.match(/^y\|(\d{4})\|(c|b|s|x|src)\|(.{1,100})$/s))) { if (m[2] === "src" ? typeof v === "string" : Number.isFinite(v) && v >= 0) ((C.y[m[1]] = C.y[m[1]] || {})[m[3]] = C.y[m[1]][m[3]] || {})[m[2]] = m[2] === "src" ? v.slice(0, 120) : v; }
+      else if (/^w\|\d{4}-\d\d\|/.test(k)) { if (Number.isFinite(v) && v > 0) C.w[k.slice(2)] = v; }
+      else if (k === "f|n" || k === "f|d") (C.f = C.f || {})[k[2]] = String(v);
+    }
+    ST.cost = C;
+  }
+  const costNow = () => JSON.stringify(costFlat(ST.cost));
   const unsent = all => { const d = diff(); return (all || rq.ok ? reqDiff().length + pend.req.size : 0) + d.add.length + d.del.length + Object.keys(d.temp).length + pend.add.size + pend.del.size + Object.keys(pend.temp).length; };
   // Remove shared records from this device. Anything not sent yet stays, hidden until the next sign-in.
   function wipe() {
     const P = ST.plog, now = flatTemp();
     if (P && P.e) P.e = P.e.filter(e => !C.ids[e.id]);
     for (const k in C.t) if (now[k] === C.t[k]) putTemp(k, "");
+    if (C.cc && costNow() === C.cc) delete ST.cost;
     H.wipe();
     if (C.uid) C.pu = C.uid;
-    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, del: {}, rs: {}, tc: null, keep: false });
+    Object.assign(C, { uid: null, name: "", role: "", u: "", ids: {}, t: {}, del: {}, rs: {}, tc: null, cc: null, keep: false });
     pend.req.clear(); pend.add.clear(); pend.del.clear(); pend.temp = {};
     A.save();
   }
@@ -283,6 +304,28 @@
     }
     A.save(); H.draw(); ui();
   }
+  function onCost(d) {
+    if (!me) return;
+    cc.ok = true; cc.err = "";
+    if (d && typeof d.j === "string" && d.j !== C.cc) {
+      let srv; try { srv = JSON.parse(d.j); } catch { srv = null; }
+      if (srv && typeof srv === "object") {
+        const base = JSON.parse(C.cc || "{}"), mine = costFlat(ST.cost), out = { ...srv };
+        // Keep what this admin changed here since the last copy; everything else follows the central copy.
+        if (me.role === "admin") for (const k of new Set([...Object.keys(mine), ...Object.keys(base)])) if (mine[k] !== base[k] && (C.cc || !(k in srv))) { if (k in mine) out[k] = mine[k]; else delete out[k]; }
+        putCost(out); C.cc = d.j;
+      }
+      A.save();
+    }
+    paint(); soon();
+  }
+  async function pushCost() {
+    if (!me || me.role !== "admin" || !cc.ok || cc.busy) return;
+    const j = costNow(), by = me.uid;
+    if (j === (C.cc || "{}")) return;
+    cc.busy = true;
+    try { await api.setCost(by, j); if (me && me.uid === by) { C.cc = j; A.save(); } } catch (e) { cc.err = errText(e); throw e; } finally { cc.busy = false; }
+  }
   function onCfg(d) {
     if (!me) return;
     tc.ok = true;
@@ -298,15 +341,16 @@
     if (!me) return;
     if (!rq.off) { rq.off = api.listenMonths("req", since("req"), onReq, e => { rq.off = null; rq.ok = false; rq.err = e && e.code === "permission-denied" ? "ยังไม่ได้อัปเดตกฎใน Firebase" : errText(e); H.draw(); ui(); }); }
     if (!tc.off) { tc.off = api.listenDoc("kv/temp", onCfg, () => { tc.off = null; tc.ok = false; }); }
+    if (!cc.off) { cc.off = api.listenDoc("kv/cost", onCost, e => { cc.off = null; cc.ok = false; cc.err = e && e.code === "permission-denied" ? "ยังไม่ได้อัปเดตกฎใน Firebase" : errText(e); paint(); }); }
   }
-  function stopReq() { for (const x of [rq, tc]) { if (x.off) x.off(); x.off = null; x.ok = false; } rq.err = ""; }
+  function stopReq() { for (const x of [rq, tc, cc]) { if (x.off) x.off(); x.off = null; x.ok = false; } rq.err = ""; cc.err = ""; }
   const seen = {};
   function got(k, cached) {
     if (!cached) seen[k] = 1;
     if (!ready && seen.log && seen.temp) { ready = true; push(); }
     C.at = Date.now(); ui();
   }
-  function paint() { A.refreshAlerts(); A.renderOv(["a", "b", "p", "d"]); A.redrawForms(); }
+  function paint() { A.refreshAlerts(); A.renderOv(["a", "b", "p", "m", "d"]); A.redrawForms(); }
   async function push() {
     if (!me || !ready || navigator.onLine === false) return ui();
     const d = diff(), by = me.uid;
@@ -350,7 +394,7 @@
         finally { for (const [k, x] of keys) if (pend.temp[k] === x) delete pend.temp[k]; }
       });
     }
-    jobs.push(pushReq);
+    jobs.push(pushReq, pushCost);
     ui();
     // One write at a time: entries of one month share a document.
     for (const j of jobs) try { await j(); C.at = Date.now(); } catch (x) { fail = errText(x); }
@@ -428,15 +472,15 @@
   }
   // Forms read the records when they open, so they are opened again after signing in or out.
   function remount() {
-    for (const k of ["pl", "tp"]) { const el = document.querySelector(`#dbody>[data-k=${k}]`); if (el) { el.remove(); A.unmount(k); } }
+    for (const k of ["pl", "tp", "cv"]) { const el = document.querySelector(`#dbody>[data-k=${k}]`); if (el) { el.remove(); A.unmount(k); } }
     gate();
     if (!$("v-docs").hidden && !locked()) A.reopen();
   }
   const locked = () => !me;
   function gate() {
-    const b = $("dbody"), k = ST.dk, on = locked() && (k === "pl" || k === "tp");
+    const b = $("dbody"), k = ST.dk, on = locked() && (k === "pl" || k === "tp" || k === "cv");
     let g = $("cgate");
-    if (!g) { g = document.createElement("div"); g.id = "cgate"; g.className = "panel"; g.innerHTML = `<h3>เข้าสู่ระบบก่อนเปิดบันทึก</h3><p>บันทึกการผลิตยาและอุณหภูมิใช้ร่วมกันทุกเครื่อง จึงเปิดได้เฉพาะผู้ที่มีบัญชี หน้าอื่นใช้ได้ตามปกติ</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`; b.before(g); }
+    if (!g) { g = document.createElement("div"); g.id = "cgate"; g.className = "panel"; g.innerHTML = `<h3>เข้าสู่ระบบก่อนเปิดบันทึก</h3><p>บันทึกการผลิตยา อุณหภูมิ และความคุ้มค่าใช้ร่วมกันทุกเครื่อง จึงเปิดได้เฉพาะผู้ที่มีบัญชี หน้าอื่นใช้ได้ตามปกติ</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`; b.before(g); }
     g.hidden = !on; b.hidden = on;
   }
 
@@ -588,6 +632,7 @@ ${ad ? `<h3>บัญชีผู้ใช้</h3><ul class="us">${(users || [])
   window.ARHC = {
     locked, gate, soon,
     req: () => ({ me: !!me, err: rq.err }),
+    cost: () => ({ admin: !!me && me.role === "admin", err: cc.err }),
     canDel: r => !r.own || !me || r.own === me.uid || me.role === "admin",
   };
   for (const t of ["input", "click", "change"]) addEventListener(t, e => { if (e.target.closest && e.target.closest("#dbody,#v-req")) soon(); });
