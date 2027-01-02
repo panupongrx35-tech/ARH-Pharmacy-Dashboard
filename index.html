@@ -215,6 +215,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .clk{font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .clk::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80}
 .mo{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:none;color:#fff;cursor:pointer;display:grid;place-items:center}
+@media(max-width:400px){.top .wrap{gap:5px!important}.mo{width:36px;height:36px}.thm button{padding-inline:8px!important}}
+.hlp{font-size:22px;font-weight:700;line-height:1;text-decoration:none}
 .mo[aria-pressed=false]{opacity:.65}.mo[aria-pressed=false] .on,.mo[aria-pressed=true] .off{display:none}
 .top button:focus-visible{outline-color:#fff}
 /* nav: floating pill, phone = bottom tab bar */
@@ -412,6 +414,7 @@ button.mark{border:0;padding:0;cursor:pointer}
   <div><b>ARH Pharmacy Dashboard</b><small>โรงพยาบาลอรัญประเทศ · กลุ่มงานเภสัชกรรม งานผลิตยา</small></div>
   <div class="status" id="status">ข้อมูลจากชีต (สำเนา 16 ธ.ค. 2569 รอบ 2)</div><button type="button" class="inst" id="inst" hidden>ติดตั้งเป็นแอป</button>
   <span class="clk" id="clk"></span><button type="button" class="mo" id="mo" aria-pressed="true"><svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+  <a class="mo hlp" id="hlp" href="#docs/hp" aria-label="วิธีใช้หน้านี้" title="วิธีใช้หน้านี้">?</a>
   <div class="thm" id="thm" role="group" aria-label="ธีม"><button type="button" data-m="auto" title="ธีม: อัตโนมัติ" aria-label="อัตโนมัติ"><span class="em" aria-hidden="true">🌗</span><span class="tx">อัตโนมัติ</span></button><button type="button" data-m="dark" title="ธีม: มืด" aria-label="มืด"><span class="em" aria-hidden="true">🌙</span><span class="tx">มืด</span></button><button type="button" data-m="light" title="ธีม: สว่าง" aria-label="สว่าง"><span class="em" aria-hidden="true">☀️</span><span class="tx">สว่าง</span></button></div>
 </div></header>
 <nav aria-label="หมวดหลัก"><div class="wrap" id="gnav"></div></nav>
@@ -1156,6 +1159,9 @@ applyTheme();
 // ---- grouped navigation ----
 const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["formula","สูตรตำรับ"],["sop","SOP / คู่มือ"]]]];
 ST.gl=ST.gl||{};
+// วิธีใช้เว็บ (forms/help.js): ปุ่ม ? บนแถบหัวเปิดหัวข้อของหน้าที่อยู่ตอนนั้น
+FMODS.hp="forms/help.js";GROUPS.find(g=>g[0]==="ref")[3].push(["docs/hp","วิธีใช้เว็บ"]);
+$("hlp").addEventListener("click",e=>{const k=document.querySelector("#gnav [aria-current=page]").getAttribute("href").slice(1);e.preventDefault();location.hash=k==="links"||k==="docs/hp"?"docs/hp":"docs/hp/"+k.replace("/","-")});
 const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
 function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;
  $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg><span class="l">${G[1]}</span><span class="s">${({sal:"น้ำเกลือ",forms:"แบบฟอร์ม",ref:"คู่มือ"})[G[0]]||G[1]}</span></a>`).join("");
