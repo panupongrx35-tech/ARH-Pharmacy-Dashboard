@@ -306,7 +306,7 @@
     if (!ready && seen.log && seen.temp) { ready = true; push(); }
     C.at = Date.now(); ui();
   }
-  function paint() { A.refreshAlerts(); A.renderOv(["a", "b", "d"]); A.redrawForms(); }
+  function paint() { A.refreshAlerts(); A.renderOv(["a", "b", "p", "d"]); A.redrawForms(); }
   async function push() {
     if (!me || !ready || navigator.onLine === false) return ui();
     const d = diff(), by = me.uid;
