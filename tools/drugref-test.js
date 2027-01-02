@@ -32,7 +32,7 @@ for (const g of D.renal) {
 }
 const rows = (d, k) => D.renal.find(g => g.n === d).r.filter(x => x.r && !x.a && (!k || x.g === k)), P = (d, v, k) => { const p = pick(rows(d, k), v); return p.st + ":" + p.ids; };
 assert.equal(P("Ciprofloxacin", 30), "in:R008"); assert.equal(P("Ciprofloxacin", 29.5), "between:R009,R008"); assert.equal(P("Ciprofloxacin", 80), "out:"); assert.equal(P("Ciprofloxacin", 50.4), "near:R008");
-assert.equal(P("Vancomycin", 55), "between:R122,R121"); assert.equal(P("Levetiracetam", 50), "multi:R044,R045"); assert.equal(P("Metformin", 29.9, undefined).startsWith("in:R001"), true);
+assert.equal(P("Vancomycin", 55), "between:R122,R121"); assert.equal(P("Levetiracetam", 50), "in:R044"); assert.equal(P("Levetiracetam", 49.9), "in:R045"); assert.equal(P("Ceftazidime", 5), "in:R087"); assert.equal(P("Ceftazidime", 5.5), "between:R087,R086"); assert.equal(P("Pembrolizumab", 10), "in:R293"); assert.equal(P("Pembrolizumab", 30), "in:R292"); assert.equal(D.meta.checked, "2027-01-02"); assert.equal(P("Metformin", 29.9, undefined).startsWith("in:R001"), true);
 
 // bands chosen in the review of 2 Jan 2027: one row at every shared edge, decimals never fall through silently
 for (const [v, r] of [[60, "in:R186"], [59.9, "in:R187"], [59.5, "in:R187"], [30, "in:R187"], [29.9, "in:R188"], [15, "in:R188"], [14.9, "in:R189"]]) assert.equal(P("Pregabalin", v), r);
@@ -72,7 +72,7 @@ const T1 = { cec: ["amp lex", "amx cfr png pnv"], cfr: ["amx", "amp cec lex png 
 for (const [a, [ex, sim]] of Object.entries(T1)) { const E = ex.split(" ").filter(Boolean), S = sim.split(" ").filter(Boolean);
   for (const r of cross(D.x, a)) { if (E.includes(r.id)) assert.equal(r.l, "r1", a + r.id); else if (S.includes(r.id)) assert(["r1", "sim"].includes(r.l), a + r.id); else if (T1[r.id]) assert(r.l !== "r1" && r.l !== "sim", a + r.id); } }
 for (const k of ["beta", "ns"]) for (const [a] of D.x.d[k]) for (const [b] of D.x.d[k]) if (a !== b && k === "beta") assert.equal(lv(a, b), lv(b, a), a + b); else if (a !== b) assert.equal(lv(a, b, false), lv(b, a, false));
-assert.equal(lv("amx", "lex"), "r1"); assert.equal(lv("amx", "cfz"), "none"); assert.equal(lv("amx", "clo"), "pen"); assert.equal(lv("clo", "lex"), "unk"); assert.equal(lv("amx", "caz"), "none"); assert.equal(lv("cro", "cfm"), "unk"); assert.equal(lv("caz", "cro"), "some"); assert.equal(lv("amx", "cpz"), "unk"); assert.equal(lv("amx", "mem"), "none");
+assert.equal(lv("amx", "lex"), "r1"); assert.equal(lv("amx", "cfz"), "none"); assert.equal(lv("amx", "clo"), "pen"); assert.equal(lv("clo", "lex"), "unk"); assert.equal(lv("amx", "caz"), "none"); assert.equal(lv("cro", "cfm"), "unk"); assert.equal(lv("caz", "cro"), "some"); assert.equal(lv("amx", "cpz"), "unk"); assert.equal(lv("pip", "cpz"), "sim"); assert.equal(lv("cpz", "cro"), "unk"); assert.equal(lv("amx", "mem"), "none");
 assert.equal(lv("ibu", "npx", false), "grp"); assert.equal(lv("ibu", "dcf", false), "diff"); assert.equal(lv("ibu", "dcf", true), "x"); assert.equal(lv("ibu", "etr", true), "alt"); assert.equal(lv("dcf", "ktl", false), "grp"); assert.equal(cross(D.x, "zzz"), null);
 for (const [a] of D.x.d.ns) for (const r of cross(D.x, a, true)) assert.notEqual(r.l, "unk", a + r.id);
 // every row carries a source that exists

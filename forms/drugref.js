@@ -8,7 +8,7 @@ const CSS=`.rx h3{font-size:22px;margin:22px 0 8px}.rx h3:first-child{margin-top
 .rx .rxs{position:relative}.rx .rxs input,.rx .rxq{width:100%;min-height:48px}.rx .rxo{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.rx .rxo:empty{display:none}.rx .rxo button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 14px;cursor:pointer;font-size:19px}.rx .rxo li+li{border-top:1px solid var(--line)}.rx .rxo button:is(:hover,:focus-visible){background:var(--soft)}.rx .rxo small{color:var(--mute);font-size:16px;text-align:end}
 .rx .rxc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.rx .rxc button{font:inherit;font-size:17px;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;min-height:44px;padding:6px 14px;cursor:pointer}
 .rx .rxd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}.rx .rxd>header{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.rx .rxd>header b{font-size:22px}.rx .rxd>header small{color:var(--mute);font-size:16px}
-.rx .rxt{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:1px 10px;background:light-dark(#fff1d6,#3a2a0c);color:light-dark(#92400e,#fcd34d);white-space:nowrap}
+.rx .rxt{display:inline-block;font-size:15px;font-weight:700;border-radius:999px;padding:1px 10px;background:light-dark(#e6f6ec,#12301f);color:light-dark(#166534,#86efac);white-space:nowrap}
 .rx .rxv{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:18px}.rx .rxv p{margin:0}.rx .rxv p+p{margin-top:6px}.rx .rxv.no{background:var(--warn)}
 .rx table.rxb{width:100%;border-collapse:collapse;font-size:18px}.rx .rxb th{text-align:start;font-size:16px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}.rx .rxb td{padding:8px;border-top:1px solid var(--line);vertical-align:top}.rx .rxb td:first-child{width:34%}.rx .rxb td:first-child b{display:block}.rx .rxb td small{display:block;color:var(--mute);font-size:15px}
 .rx .rxb tr.on td{background:light-dark(#e6f6ec,#12301f)}.rx .rxb tr.on td:first-child{box-shadow:inset 4px 0 0 light-dark(#15803d,#4ade80)}.rx .rxb tr.mid td{background:var(--warn)}.rx .rxb tr.mid td:first-child{box-shadow:inset 4px 0 0 light-dark(#b45309,#fbbf24)}
@@ -66,7 +66,7 @@ function pick(rows,val){
 /* INR as tenths (3.2 → 32), target "A" 2.0-3.0 or "B" 2.5-3.5. ch = [min %, max %] change of the weekly dose. */
 function warf({inr,tg,bleed,once}){
  const [lo,hi]=tg==="B"?[25,35]:[20,30],T=tg==="B"?"2.5-3.5":"2.0-3.0",f=(inr/10).toFixed(1);
- if(bleed==="severe")return{t:"เลือดออกรุนแรง: ใช้แนวทางฉุกเฉิน แจ้งแพทย์ทันที",dg:1,ids:["W039","W015"],st:["vitamin K1 10 mg ฉีดเข้าหลอดเลือดดำช้าๆ ร่วมกับ FFP ตามความรุนแรง ให้ vitamin K1 ซ้ำได้ทุก 12 ชม.","ติดต่อขอ PCC พร้อมกัน ใช้กับทุกค่า INR","ขนาด PCC ยังไม่ระบุ ต้องทราบชื่อผลิตภัณฑ์และจำนวน factor ก่อน"]};
+ if(bleed==="severe")return{t:"เลือดออกรุนแรง: ใช้แนวทางฉุกเฉิน แจ้งแพทย์ทันที",dg:1,ids:["W039","W015"],st:["vitamin K1 10 mg ฉีดเข้าหลอดเลือดดำช้าๆ ร่วมกับ FFP ตามความรุนแรง ให้ vitamin K1 ซ้ำได้ทุก 12 ชม.","ติดต่อขอ PCC พร้อมกัน ใช้กับทุกค่า INR","หากส่งต่อหรือขอใช้ 4-factor PCC ให้ปรับขนาดตามค่า INR และน้ำหนักตัวตามเอกสารกำกับยาของผลิตภัณฑ์นั้น"]};
  if(bleed==="minor")return{t:"มีเลือดออกเล็กน้อย: ปรึกษาแพทย์ก่อนปรับยา",dg:1,ids:[],st:["แถวปรับยาในข้อมูลชุดนี้ใช้กับผู้ที่ไม่มีเลือดออกเท่านั้น จึงไม่แสดงขนาดที่ปรับ"]};
  if(inr>=lo&&inr<=hi)return{t:`INR ${f} อยู่ในเป้าหมาย: ใช้ขนาดเดิม`,ids:["W022"],ch:[0,0],st:["ตรวจ INR อย่างน้อยทุก 4 สัปดาห์เมื่อขนาดคงที่"]};
  const d=inr<lo?lo-inr:inr-hi,fix="หาสาเหตุที่ INR ผิดช่วงก่อนปรับยาทุกครั้ง";
@@ -121,7 +121,7 @@ const ALIAS={"Sulfamethoxazole + trimethoprim":"cotrimoxazole co-trimoxazole bac
 const MON=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const thd=s=>{const[y,m,d]=s.split("-").map(Number);return`${d} ${MON[m-1]} ${(y+543)%100}`};
 const NOCOV="ไม่ได้แปลว่าไม่ต้องปรับขนาด ต้องตรวจสอบกับเอกสารอ้างอิงหรือ Monograph ล่าสุด";
-const BADGE='<span class="rxt">รอเภสัชกรตรวจ</span>';
+const BADGE='<span class="rxt">เภสัชกรตรวจแล้ว</span>';
 const num=e=>{const s=e.value.trim();if(e.validity.badInput)return NaN;return s===""?null:Number(s)};
 let A,esc,D;
 const srcLi=(s,x="")=>{const[n,ed,u,rd]=D.src[s];return`<li>${esc(n)}. ${esc(ed)}${x?` · ใช้กับ ${esc(x)}`:""} · อ่านเมื่อ ${thd(rd)}${u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">เปิดแหล่งอ้างอิง</a>`:" · ไม่มีลิงก์ ดูจากเล่มตามหน้าที่ระบุ"}</li>`};
@@ -337,7 +337,7 @@ window.ARHF=window.ARHF||{};window.ARHF.rx={tabs:Object.keys(TAB),fn:{cg,pick,wa
  for(const c of root.children)c.hidden=c.dataset.k!==k;
  if(root.querySelector(`:scope>[data-k="${k}"]`))return;
  const el=document.createElement("div");el.dataset.k=k;el.innerHTML='<p class="dload">กำลังโหลด…</p>';root.appendChild(el);
- try{D=await load();el.innerHTML=`<h2>${esc(TAB[k][0])}</h2><p class="rxw"><b>ข้อมูลร่าง ทุกแถวรอเภสัชกรตรวจ</b> ใช้ช่วยตัดสินใจเท่านั้น ตรวจกับแหล่งอ้างอิงและคำสั่งแพทย์ทุกครั้ง ค่าของผู้ป่วยที่กรอกไม่ถูกบันทึก</p><div></div>`;await TAB[k][1](el.lastElementChild)}
+ try{D=await load();el.innerHTML=`<h2>${esc(TAB[k][0])}</h2><p class="rxw"><b>เภสัชกร รพ. ตรวจข้อมูลครบทุกแถวเมื่อ ${thd(D.meta.checked)}</b> ใช้ช่วยตัดสินใจเท่านั้น ตรวจกับแหล่งอ้างอิงและคำสั่งแพทย์ทุกครั้ง ค่าของผู้ป่วยที่กรอกไม่ถูกบันทึก</p><div></div>`;await TAB[k][1](el.lastElementChild)}
  catch(e){console.error(e);err(el,()=>{el.remove();window.ARHF.rx.mount(root,ctx,k)})}
 }};
 })();
