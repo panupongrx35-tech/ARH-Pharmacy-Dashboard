@@ -19,7 +19,7 @@ assert(cg({ age: null, wt: null, ht: null, scr: null, unit: "mg", sex: null }).e
 // every table: each row is found from inside its own range, and no value matches a row that excludes it
 let n = 0;
 for (const g of D.renal) {
-  const T = {}; for (const x of g.r) if (x.r) (T[(x.g || "") + x.k] ||= []).push(x);
+  const T = {}; for (const x of g.r) if (x.r && !x.a) (T[(x.g || "") + x.k] ||= []).push(x);
   for (const rows of Object.values(T)) {
     for (const x of rows) {
       const [a, ai, b, bi] = x.r, v = a == null ? b / 2 : b == null ? a + 5 : (a + b) / 2;
@@ -30,9 +30,18 @@ for (const g of D.renal) {
     for (let v = 1; v <= 1500; v++) { const p = pick(rows, v / 10); n++; assert(["in", "multi", "between", "near", "out"].includes(p.st)); assert.equal(p.st === "out", !p.ids.length); }
   }
 }
-const rows = (d, k) => D.renal.find(g => g.n === d).r.filter(x => x.r && (!k || x.g === k)), P = (d, v, k) => { const p = pick(rows(d, k), v); return p.st + ":" + p.ids; };
+const rows = (d, k) => D.renal.find(g => g.n === d).r.filter(x => x.r && !x.a && (!k || x.g === k)), P = (d, v, k) => { const p = pick(rows(d, k), v); return p.st + ":" + p.ids; };
 assert.equal(P("Ciprofloxacin", 30), "in:R008"); assert.equal(P("Ciprofloxacin", 29.5), "between:R009,R008"); assert.equal(P("Ciprofloxacin", 80), "out:"); assert.equal(P("Ciprofloxacin", 50.4), "near:R008");
 assert.equal(P("Vancomycin", 55), "between:R122,R121"); assert.equal(P("Levetiracetam", 50), "multi:R044,R045"); assert.equal(P("Metformin", 29.9, undefined).startsWith("in:R001"), true);
+
+// bands chosen in the review of 2 Jan 2027: one row at every shared edge, decimals never fall through silently
+for (const [v, r] of [[60, "in:R186"], [59.9, "in:R187"], [59.5, "in:R187"], [30, "in:R187"], [29.9, "in:R188"], [15, "in:R188"], [14.9, "in:R189"]]) assert.equal(P("Pregabalin", v), r);
+for (const [v, r] of [[59, "in:R029"], [30, "in:R029"], [29.5, "between:R030,R029"], [29, "in:R030"], [15.1, "in:R030"], [15, "in:R031"], [14.9, "in:R032"]]) assert.equal(P("Gabapentin", v), r);
+for (const [v, r] of [[25.1, "in:R023"], [25, "in:R024"], [10.1, "in:R024"], [10, "in:R025"], [0.5, "in:R025"]]) assert.equal(P("Acyclovir", v, "800 mg q4h"), r);
+for (const [v, r] of [[16, "in:R280"], [15.5, "between:R281,R280"], [15, "in:R281"], [5, "in:R281"]]) assert.equal(P("Carboplatin", v), r);
+for (const [v, r] of [[30, "in:R076"], [29.9, "in:R318"]]) assert.equal(P("Spironolactone", v), r);
+const al = D.renal.flatMap(g => g.r).filter(x => x.a); assert.deepEqual(al.map(x => [x.i, x.r, x.dl]), [["R317", [null, false, 15, false], ["HD", "PD"]]]);
+assert.deepEqual(D.renal.filter(g => g.w).map(g => g.n).sort(), ["Amikacin", "Gentamicin", "Vancomycin"]);
 
 // warfarin: every INR 0.5-30.0 at both targets, with each answer, returns text and rows that exist
 const W = new Set(D.warf.map(r => r.i));
@@ -42,9 +51,11 @@ for (const tg of ["A", "B"]) for (let inr = 5; inr <= 300; inr++) for (const onc
 }
 const w = (inr, tg = "A", once = false) => { const o = warf({ inr, tg, bleed: "none", once }); return o.ids[0] + (o.ch ? ":" + o.ch : ""); };
 const want = { A: { 14: "W032:10,20", 15: "W033:5,10", 19: "W033:5,10", 20: "W022:0,0", 30: "W022:0,0", 31: "W035:-10,-5", 39: "W035:-10,-5", 40: "W057:-10,-10", 44: "W057:-10,-10", 45: "W058:-10,-10", 49: "W058:-10,-10", 50: "W058:-20,-20", 89: "W058:-20,-20", 90: "W058", 100: "W058", 101: "W059" },
-  B: { 19: "W033:5,10", 20: "W025", 24: "W025", 25: "W022:0,0", 35: "W022:0,0", 36: "W057", 39: "W057", 40: "W057:-10,-10", 45: "W058:-10,-10" } };
+  B: { 19: "W033:5,10", 20: "W025", 24: "W025", 25: "W022:0,0", 35: "W022:0,0", 36: "W057", 39: "W057", 40: "W057", 44: "W057", 45: "W058:-10,-10" } };
 for (const [tg, m] of Object.entries(want)) for (const [i, r] of Object.entries(m)) assert.equal(w(+i, tg), r, tg + i);
 for (const [i, tg] of [[15, "A"], [35, "A"], [31, "A"], [20, "B"], [40, "B"]]) { assert(warf({ inr: i, tg, bleed: "none", once: null }).ask); assert.equal(w(i, tg, true), "W034:0,0"); }
+for (let i = 36; i <= 44; i++) { const o = warf({ inr: i, tg: "B", bleed: "none", once: false }); assert(o.none && !o.ch && /ปรึกษาแพทย์หรือเภสัชกร/.test(o.t), "B" + i); }
+for (const tg of ["A", "B"]) for (let i = 45; i <= 300; i++) { const o = warf({ inr: i, tg, bleed: "none", once: false }); assert(o.st.some(s => /ชนิดฉีด.*ห้ามเปลี่ยนเป็นฉีดเข้าหลอดเลือดดำ/.test(s)) && o.ids.includes("W060"), tg + i); }
 assert.equal(w(36, "A", true), "W035:-10,-5"); assert.equal(w(14, "A", true), "W032:10,20");
 
 // sample schedules: seven days add up, stay inside the allowed change, and use only the chosen tablets

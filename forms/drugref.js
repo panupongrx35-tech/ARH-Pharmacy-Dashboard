@@ -17,7 +17,9 @@ const CSS=`.rx h3{font-size:22px;margin:22px 0 8px}.rx h3:first-child{margin-top
 .rx details.rxr{margin-top:10px}.rx details.rxr>summary{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600;font-size:17px;color:var(--brand2);list-style:none}.rx details.rxr>summary::-webkit-details-marker{display:none}.rx details.rxr>summary::before{content:"+ ";white-space:pre}.rx details.rxr[open]>summary::before{content:"− "}.rx details.rxr ol{margin:8px 0 0;padding-inline-start:22px;font-size:16px}.rx details.rxr li{margin:4px 0;overflow-wrap:anywhere}
 .rx .rxl{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px}.rx .rxl>summary{cursor:pointer;min-height:48px;padding:10px 16px;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:space-between;list-style:none}.rx .rxl>summary::-webkit-details-marker{display:none}.rx .rxl>summary::after{content:"+";color:var(--brand2);font-size:24px}.rx .rxl[open]>summary::after{content:"−"}.rx .rxl>div{padding:0 16px 12px}
 .rx .rxi{border-top:1px solid var(--line);padding:10px 0}.rx .rxi b{display:block;font-size:18px}.rx .rxi p{margin:2px 0 0;font-size:17px}
-.rx .rxa{font-size:24px;font-weight:800;line-height:1.35;margin:0 0 8px}.rx .rxa.dg{color:light-dark(#9b1c1c,#fca5a5)}.rx .rxst{font-size:17px;margin:4px 0;padding-inline-start:20px}
+.rx .rxi p.rxh{background:var(--warn);border-radius:10px;padding:6px 12px;margin-top:6px;font-size:16px}.rx .rxb td small.rxh{background:var(--warn);color:var(--ink);border-radius:10px;padding:6px 10px;margin-top:6px}
+.rx .rxtd{margin:10px 0 0;padding:10px 14px;border-radius:10px;border-inline-start:6px solid light-dark(#b91c1c,#f87171);background:light-dark(#fdecec,#3a1717);font-size:18px;font-weight:700}
+.rx .rxl .rxl{margin-top:12px}.rx .rxa{font-size:24px;font-weight:800;line-height:1.35;margin:0 0 8px}.rx .rxa.dg{color:light-dark(#9b1c1c,#fca5a5)}.rx .rxst{font-size:17px;margin:4px 0;padding-inline-start:20px}
 .rx .rxp{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-size:17px;margin:4px 0 14px}.rx .rxp th{font-size:15px;color:var(--mute);font-weight:600}.rx .rxp td,.rx .rxp th{border:1px solid var(--line);padding:4px 2px}.rx .rxp b{display:block;white-space:nowrap}.rx .rxck{display:flex;flex-wrap:wrap;gap:6px 18px}.rx .rxck label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0!important}.rx .rxck input{width:22px;height:22px;min-height:0}
 .rx .rxx{border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--soft);border-inline-start:6px solid light-dark(#64748b,#94a3b8)}.rx .rxx>b{display:block;font-size:18px}.rx .rxx ul{margin:4px 0 0;padding-inline-start:20px;font-size:19px}.rx .rxx small{color:var(--mute)}.rx .rxx.no{border-color:light-dark(#b91c1c,#f87171)}.rx .rxx.mid{border-color:light-dark(#b45309,#fbbf24)}.rx .rxx.ok{border-color:light-dark(#15803d,#4ade80)}.rx select{width:100%;min-height:48px}
 .rx fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}.rx legend{font-weight:600;padding:0;margin-bottom:6px}
@@ -78,14 +80,15 @@ function warf({inr,tg,bleed,once}){
   return{t:`ไม่มีแถวสำหรับ INR ${f} ที่เป้าหมาย ${T}`,none:1,ids:["W025","W041"],st:["ไม่ได้แปลว่าไม่ต้องปรับ ให้ปรึกษาแพทย์",fix]};
  }
  const k="ไม่ให้ vitamin K ที่ช่วงนี้";
- if(inr<40)return tg==="B"?{t:`ไม่มีแถวขนาดที่ปรับสำหรับ INR ${f} ที่เป้าหมาย ${T}`,none:1,ids:["W057","W035","W041"],st:["ไม่ได้แปลว่าไม่ต้องปรับ ให้ปรึกษาแพทย์",k,fix]}
-  :{t:"ลดขนาดต่อสัปดาห์ 5-10% ไม่ต้องหยุดยา",ids:["W035","W057","W021","W041"],ch:[-10,-5],st:[k,fix,re]};
+ /* Target 2.5-3.5: the guideline's 3.1-3.9 row is for 2.0-3.0 only and the 4.0-4.4 row doesn't name a target, so no dose is worked out. */
+ if(tg==="B"&&inr<=44)return{t:"ปรึกษาแพทย์หรือเภสัชกรก่อนปรับยา",none:1,ids:["W057",inr<40?"W035":"W036","W041"],st:[`แนวทางไม่มีขนาดที่ปรับสำหรับ INR ${f} ที่เป้าหมาย ${T} โดยเฉพาะ ไม่ได้แปลว่าไม่ต้องปรับ`,...(inr<40?[]:["แถว INR 4.0-4.4 ในแนวทางให้หยุด 1 วันแล้วเริ่มใหม่ลด 10% แต่ไม่ได้ระบุว่าใช้กับเป้าหมายนี้"]),k,fix]};
+ if(inr<40)return{t:"ลดขนาดต่อสัปดาห์ 5-10% ไม่ต้องหยุดยา",ids:["W035","W057","W021","W041"],ch:[-10,-5],st:[k,fix,re]};
  if(inr<=44)return{t:"หยุดยา 1 วัน แล้วเริ่มใหม่ลดขนาดต่อสัปดาห์ 10%",ids:["W057","W036","W021","W041"],ch:[-10,-10],st:[k,"เริ่มยาใหม่เมื่อ INR กลับเข้าช่วง",fix,re]};
- const hr="ให้ vitamin K1 1-2.5 mg รับประทาน เฉพาะผู้ที่เสี่ยงเลือดออกสูง ไม่ให้เป็นประจำ";
- if(inr<50)return{t:"หยุดยา 1 วัน แล้วเริ่มใหม่ลดขนาดต่อสัปดาห์ 10%",ids:["W058","W040","W021","W041"],ch:[-10,-10],st:[hr,"เริ่มยาใหม่เมื่อ INR กลับเข้าช่วง",fix,re]};
- if(inr<90)return{t:"หยุดยา 2 วัน แล้วเริ่มใหม่ลดขนาดต่อสัปดาห์ราว 20%",dg:1,ids:["W058","W040","W021","W041"],ch:[-20,-20],st:[hr,"ติดตาม INR ใกล้ชิดจนกลับเข้าช่วงก่อนเริ่มยาใหม่",fix,re]};
- if(inr<=100)return{t:"หยุดยา และติดตาม INR ใกล้ชิด",dg:1,none:1,ids:["W058","W040","W041"],st:["แนวทางไม่ให้จำนวนวันที่หยุดหรือขนาดที่ลดในช่วง 9.0-10.0 ให้แพทย์กำหนด",hr,fix]};
- return{t:"หยุดยา และให้ vitamin K1 2.5-5 mg รับประทาน",dg:1,none:1,ids:["W059","W040","W041"],st:["ถ้า INR ยังสูงให้ซ้ำ 1-2 mg ติดตาม INR ใกล้ชิด","แนวทางไม่ให้ขนาดที่ลดเมื่อเริ่มยาใหม่ ให้แพทย์กำหนด",fix]};
+ const hr="ให้ vitamin K1 1-2.5 mg รับประทาน เฉพาะผู้ที่เสี่ยงเลือดออกสูง ไม่ให้เป็นประจำ",vk="รพ. มี vitamin K1 เฉพาะชนิดฉีด ถ้าต้องให้ทางปาก ให้เภสัชกรดูดยาฉีดตามขนาดมาให้รับประทาน ห้ามเปลี่ยนเป็นฉีดเข้าหลอดเลือดดำเอง เพราะเสี่ยง anaphylaxis";
+ if(inr<50)return{t:"หยุดยา 1 วัน แล้วเริ่มใหม่ลดขนาดต่อสัปดาห์ 10%",ids:["W058","W040","W060","W021","W041"],ch:[-10,-10],st:[hr,vk,"เริ่มยาใหม่เมื่อ INR กลับเข้าช่วง",fix,re]};
+ if(inr<90)return{t:"หยุดยา 2 วัน แล้วเริ่มใหม่ลดขนาดต่อสัปดาห์ราว 20%",dg:1,ids:["W058","W040","W060","W021","W041"],ch:[-20,-20],st:[hr,vk,"ติดตาม INR ใกล้ชิดจนกลับเข้าช่วงก่อนเริ่มยาใหม่",fix,re]};
+ if(inr<=100)return{t:"หยุดยา และติดตาม INR ใกล้ชิด",dg:1,none:1,ids:["W058","W040","W060","W041"],st:["แนวทางไม่ให้จำนวนวันที่หยุดหรือขนาดที่ลดในช่วง 9.0-10.0 ให้แพทย์กำหนด",hr,vk,fix]};
+ return{t:"หยุดยา และให้ vitamin K1 2.5-5 mg รับประทาน",dg:1,none:1,ids:["W059","W040","W060","W041"],st:[vk,"ถ้า INR ยังสูงให้ซ้ำ 1-2 mg ติดตาม INR ใกล้ชิด","แนวทางไม่ให้ขนาดที่ลดเมื่อเริ่มยาใหม่ ให้แพทย์กำหนด",fix]};
 }
 /* Whole-number arithmetic in half-milligrams, so 1.5 and 2.5 mg stay exact. */
 function tabs(u,st,half){
@@ -125,7 +128,7 @@ const srcLi=(s,x="")=>{const[n,ed,u,rd]=D.src[s];return`<li>${esc(n)}. ${esc(ed)
 function refs(list){ // [[source index, label]]
  const m=new Map();for(const[s,l]of list){if(!m.has(s))m.set(s,[]);if(l)m.get(s).push(l)}
  return`<details class="rxr"><summary>แหล่งอ้างอิง${m.size>1?` (${m.size})`:""}</summary><ol>${[...m].map(([s,l])=>srcLi(s,m.size>1?[...new Set(l)].join(", "):"")).join("")}</ol></details>`}
-const item=(t,v,s,tag="")=>`<div class="rxi"><b>${esc(t)}${tag}</b><p>${esc(v)}</p>${refs([[s]])}</div>`;
+const item=(t,v,s,n="")=>`<div class="rxi"><b>${esc(t)}</b><p>${esc(v)}</p>${n?`<p class="rxh">${esc(n)}</p>`:""}${refs([[s]])}</div>`;
 const err=(el,go)=>{el.innerHTML='<p class="dload">โหลดข้อมูลยาไม่สำเร็จ ลองใหม่อีกครั้ง <button type="button" class="btn ghost">ลองใหม่</button></p>';el.querySelector("button").onclick=go};
 const press=(box,b)=>{for(const x of box.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b))};
 const seg=(id,label,opts,cur)=>`<fieldset><legend>${label}</legend><div class="seg" data-seg="${id}">${opts.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===cur}">${t}</button>`).join("")}</div></fieldset>`;
@@ -180,11 +183,12 @@ async function renal(el){
   const mark={},V=[];let no=0;
   const lab=i=>G.r.find(x=>x.i===i).b;
   if(dl){
-   const h=G.r.filter(x=>(x.dl||[]).includes(dl));for(const x of h)mark[x.i]="on";
-   if(h.length)V.push(`ผู้ที่ฟอก ${dl}: ดูแถวที่ทำเครื่องหมาย`);
-   else{no=1;V.push(`ไม่มีแถวสำหรับผู้ที่ฟอก ${dl} ในข้อมูลนี้ ${NOCOV}`)}
+   const h=G.r.filter(x=>(x.dl||[]).includes(dl));for(const x of h)mark[x.i]=x.a?"al":"on";
+   for(const x of h)if(x.a){no=1;V.push(`ผู้ที่ฟอก ${dl}: ${x.d} (${D.src[x.s][0]})`)}
+   if(!h.length){no=1;V.push(`ไม่มีแถวสำหรับผู้ที่ฟอก ${dl} ในข้อมูลนี้ ${NOCOV}`)}
+   else if(h.some(x=>!x.a))V.push(`ผู้ที่ฟอก ${dl}: ดูแถวที่ทำเครื่องหมาย`);
   }else{
-   const T={};for(const x of G.r)if(x.r){(T[(x.g||"")+"|"+x.k]=T[(x.g||"")+"|"+x.k]||[]).push(x)}
+   const T={};for(const x of G.r)if(x.r&&!x.a){(T[(x.g||"")+"|"+x.k]=T[(x.g||"")+"|"+x.k]||[]).push(x)}
    const need=new Set,out={};
    for(const[k,rows]of Object.entries(T)){
     const kd=rows[0].k,grp=rows[0].g?`${rows[0].g}: `:"",v=val[kd];
@@ -197,6 +201,7 @@ async function renal(el){
     else if(p.st==="near")V.push(`${grp}${vt} อยู่ใกล้ขอบของแถว ${lab(p.ids[0])} แต่ไม่ตรงพอดี ให้เภสัชกรตัดสิน`);
     else{no=1;(out[vt]=out[vt]||[]).push(rows[0].g||"")}
    }
+   for(const x of G.r)if(x.a&&x.r&&val[x.k]!=null&&inside(x.r,r1(val[x.k]))){no=1;for(const i in mark)mark[i]="dis";mark[x.i]="al";V.unshift(`CrCl ${r1(val[x.k])}: ${x.d} (${D.src[x.s][0]}) แหล่งอ้างอิงขัดกัน ให้เภสัชกรและแพทย์เลือกก่อนใช้`)}
    for(const[vt,gs]of Object.entries(out)){const l=gs.filter(Boolean).join(", ");V.push(`${vt} อยู่นอกทุกช่วงในตาราง${l?` (${l})`:""} ${NOCOV}`)}
    for(const t of need)V.push(t);
    if(need.size)no=1;
@@ -207,10 +212,10 @@ async function renal(el){
   if(n==="Carboplatin")V.push("คำนวณขนาดจริงในแอป ARH Chemo Dose หน้านี้ไม่คำนวณให้");
   const parts=G.r.map(x=>(x.n||"").split("; ").filter(Boolean)),cnt={};for(const p of parts)for(const s of new Set(p))cnt[s]=(cnt[s]||0)+1;
   const all=G.r.length>1?Object.keys(cnt).filter(s=>cnt[s]===G.r.length):[];const metrics=[...new Set(G.r.map(x=>x.m))];
-  return`<article class="rxd"><header><b>${esc(n)}</b><small>${esc(G.f.join(" / "))}</small>${BADGE}</header>
+  return`<article class="rxd"><header><b>${esc(n)}</b><small>${esc(G.f.join(" / "))}</small>${BADGE}</header>${G.w?`<p class="rxtd">คำเตือน: ${esc(G.w)}</p>`:""}
    <div class="rxv${no?" no":""}">${V.map(t=>`<p>${esc(t)}</p>`).join("")}</div>
    <table class="rxb"><thead><tr><th>${metrics.length===1?esc(metrics[0]):"ระดับไต"}</th><th>ขนาดยาตามแหล่งอ้างอิง</th></tr></thead><tbody>${G.r.map((x,i)=>{const own=parts[i].filter(s=>!all.includes(s)),m=mark[x.i];
-    return`<tr data-id="${x.i}"${m?` class="${m}"`:""}><td><b>${esc(x.b)}</b>${metrics.length>1?`<small>${esc(x.m)}</small>`:""}${m?`<span class="mk">${m==="on"?"✓ ตรงกับผู้ป่วย":"ใกล้เคียง ให้เภสัชกรเลือก"}</span>`:""}</td><td>${esc(x.d)}${own.length?`<small>${esc(own.join(" · "))}</small>`:""}</td></tr>`}).join("")}</tbody></table>
+    return`<tr data-id="${x.i}"${m?` class="${m==="on"?"on":"mid"}"`:""}><td><b>${esc(x.b)}</b>${metrics.length>1?`<small>${esc(x.m)}</small>`:""}${m?`<span class="mk">${{on:"✓ ตรงกับผู้ป่วย",al:"คำเตือนสำหรับผู้ป่วยรายนี้",dis:"แหล่งอ้างอิงขัดกัน ให้เภสัชกรเลือก"}[m]||"ใกล้เคียง ให้เภสัชกรเลือก"}</span>`:""}</td><td>${esc(x.d)}${own.length?`<small>${esc(own.join(" · "))}</small>`:""}</td></tr>`}).join("")}</tbody></table>
    ${all.length?`<ul class="rxn">${all.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
    ${refs(G.r.map(x=>[x.s,x.b]))}</article>`}
  function show(){
@@ -231,7 +236,9 @@ async function renal(el){
 // ---------- warfarin ----------
 function warfarin(el){
  const W=Object.fromEntries(D.warf.map(r=>[r.i,r])),st={bleed:"none",tg:"A",once:null},REF=["W013","W014","W036","W037","W038"];
- const grp=(t,f)=>{const r=D.warf.filter(f);return`<details class="rxl"><summary>${t}</summary><div>${r.map(x=>item(x.t,x.v,x.s,REF.includes(x.i)?' <span class="rxt">แถวอ้างอิง</span>':"")).join("")}</div></details>`};
+ /* Rows kept for reference only (another row is the one in use) fold away, so they aren't read as instructions. */
+ const list=r=>{const a=r.filter(x=>!REF.includes(x.i)),b=r.filter(x=>REF.includes(x.i)),h=l=>l.map(x=>item(x.t,x.v,x.s,x.n)).join("");return h(a)+(b.length?`<details class="rxl" data-ref><summary>แถวอ้างอิง ไม่ใช่แถวที่ใช้จริง (${b.length})</summary><div>${h(b)}</div></details>`:"")};
+ const grp=(t,f)=>`<details class="rxl"><summary>${t}</summary><div>${list(D.warf.filter(f))}</div></details>`;
  el.innerHTML=`<div class="grid2"><form class="panel" data-f autocomplete="off"><h3>ปรับขนาดตาม INR</h3>
   ${seg("bleed","1. มีเลือดออกหรือไม่",[["none","ไม่มี"],["minor","เล็กน้อย"],["severe","รุนแรง"]],"none")}
   ${seg("tg","2. เป้าหมาย INR",[["A","2.0-3.0"],["B","2.5-3.5"]],"A")}
@@ -268,14 +275,14 @@ function warfarin(el){
    }
    if(week/7<2||week/7>10)h+=`<div class="rxv no"><p>ขนาดเฉลี่ย ${n(week/7)} mg/วัน อยู่นอกขนาดคงที่ทั่วไป 2-10 mg/วันในฉลาก ตรวจค่าที่กรอกอีกครั้ง</p></div>`;
   }else if(o.ch&&(o.ch[0]||o.ch[1]))h+='<p class="saved">กรอกขนาดต่อสัปดาห์เพื่อคำนวณขนาดใหม่</p>';
-  h+=`<details class="rxl" style="margin-top:12px"><summary>ข้อความจากแนวทางที่ใช้</summary><div>${o.ids.length?o.ids.map(i=>item(W[i].t,W[i].v,W[i].s,REF.includes(i)?' <span class="rxt">แถวอ้างอิง</span>':"")).join(""):'<p class="saved">ไม่มีแถวในข้อมูลชุดนี้</p>'}</div></details>${o.ids.length?refs(o.ids.map(i=>[W[i].s,W[i].t])):""}`;
+  h+=`<details class="rxl" style="margin-top:12px"><summary>ข้อความจากแนวทางที่ใช้</summary><div>${o.ids.length?list(o.ids.map(i=>W[i])):'<p class="saved">ไม่มีแถวในข้อมูลชุดนี้</p>'}</div></details>${o.ids.length?refs(o.ids.map(i=>[W[i].s,W[i].t])):""}`;
   R.innerHTML=h;
  }
  const F=g("[data-f]");F.addEventListener("submit",e=>e.preventDefault());F.addEventListener("input",calc);
  F.addEventListener("click",e=>{const b=e.target.closest("[data-seg] button");if(!b)return;const k=b.parentElement.dataset.seg;st[k]=k==="once"?b.dataset.v==="1":b.dataset.v;press(b.parentElement,b);if(k==="tg"){st.once=null;press(g('[data-seg="once"]'),null)}calc()});
  g("#rxinr").addEventListener("input",()=>{st.once=null;press(g('[data-seg="once"]'),null);calc()});
  const wl=()=>{const q=g("[data-wi] input").value.trim().toLowerCase(),r=D.wi.filter(x=>!q||(x.l+" "+x.h+" "+x.e).toLowerCase().includes(q));
-  g("[data-wl]").innerHTML=r.length?r.map(x=>item(x.e,x.l,x.s)+(x.h&&x.h!=="-"?`<p class="saved">ที่มีในบัญชียา รพ.: ${esc(x.h)}</p>`:"")).join(""):`<div class="rxv no"><p><b>ไม่พบในรายชื่อ</b> ไม่ได้แปลว่าไม่มีผลต่อ warfarin ต้องตรวจสอบกับเอกสารอ้างอิงล่าสุด</p></div>`};
+  g("[data-wl]").innerHTML=r.length?r.map(x=>item(x.e,x.l,x.s,x.n)+(x.h&&x.h!=="-"?`<p class="saved">ที่มีในบัญชียา รพ.: ${esc(x.h)}</p>`:"")).join(""):`<div class="rxv no"><p><b>ไม่พบในรายชื่อ</b> ไม่ได้แปลว่าไม่มีผลต่อ warfarin ต้องตรวจสอบกับเอกสารอ้างอิงล่าสุด</p></div>`};
  g("[data-wi] input").addEventListener("input",wl);wl();calc();
 }
 
@@ -311,18 +318,18 @@ function crossUI(el){
  el.addEventListener("click",e=>{const b=e.target.closest('[data-seg="m"] button');if(!b)return;press(b.parentElement,b);many=b.dataset.v==="2";run()});run();
 }
 function allergy(el){
- el.innerHTML=`${seg("h","ประวัติแพ้ยาของผู้ป่วย",ALG.map(x=>[x[0],x[1]]),"")}<div data-r aria-live="polite" style="margin-top:14px"></div><h3>เทียบแพ้ข้ามกลุ่มรายตัว</h3><div data-x></div>`;
+ el.innerHTML=`${seg("h","ประวัติแพ้ยาของผู้ป่วย",ALG.map(x=>[x[0],x[1]]),"")}<div data-r aria-live="polite" style="margin-top:14px"></div><h3>เทียบแพ้ข้ามกลุ่มรายตัว (Cross allergy)</h3><div data-x></div>`;
  crossUI(el.querySelector("[data-x]"));
  const R=el.querySelector("[data-r]"),B=Object.fromEntries(D.alg.map(x=>[x.i,x]));
  R.innerHTML='<p class="saved">เลือกประวัติแพ้ยาเพื่อดูยาที่ใช้ได้ ถ้าไม่ทราบว่าแพ้แบบใด ให้ซักประวัติให้ชัดก่อนเลือก</p>';
  el.addEventListener("click",e=>{const b=e.target.closest('[data-seg="h"] button');if(!b)return;press(b.parentElement,b);const a=ALG.find(x=>x[0]===b.dataset.v),beta=a[0]!=="ns";
   R.innerHTML=`<article class="rxd"><header><b>${esc(a[1])}</b>${BADGE}</header>${beta&&a[0]!=="scar"?'<div class="rxv no"><p>ใช้เมื่อประวัติไม่ใช่ผื่นแพ้ยารุนแรง (SCAR เช่น SJS/TEN, DRESS) ถ้าใช่ ให้เลือกปุ่ม SCAR</p></div>':""}
-   <table class="rxb"><thead><tr><th>ยาที่จะใช้</th><th>คำแนะนำจากแหล่งอ้างอิง</th></tr></thead><tbody>${a[2].map(i=>{const x=B[i];return`<tr data-id="${i}"><td><b>${esc(x.o)}</b><small>${esc(x.h)}</small></td><td>${esc(x.v)}<small>${esc(x.p)}</small></td></tr>`}).join("")}</tbody></table>
+   <table class="rxb"><thead><tr><th>ยาที่จะใช้</th><th>คำแนะนำจากแหล่งอ้างอิง</th></tr></thead><tbody>${a[2].map(i=>{const x=B[i];return`<tr data-id="${i}"><td><b>${esc(x.o)}</b><small>${esc(x.h)}</small></td><td>${esc(x.v)}<small>${esc(x.p)}</small>${x.n?`<small class="rxh">${esc(x.n)}</small>`:""}</td></tr>`}).join("")}</tbody></table>
    <ul class="rxn">${beta?"<li>ดูว่ายาแต่ละตัวมี side chain เหมือนยาที่แพ้หรือไม่ ในส่วนเทียบแพ้ข้ามกลุ่มด้านล่าง</li><li>ยังไม่มีข้อมูลยาทางเลือกนอกกลุ่ม beta-lactam แยกตามโรคติดเชื้อ</li>":""}<li>แพทย์เป็นผู้ตัดสินใจเรื่องการทดสอบผิวหนังและการทดลองให้ยา</li></ul>${refs(a[2].map(i=>[B[i].s,B[i].o]))}</article>`});
 }
 
 // ---------- mount ----------
-const TAB={rn:["ปรับขนาดยาตามไต",renal],wf:["Warfarin",warfarin],pg:["ตั้งครรภ์และให้นม",preg],al:["แพ้ยา ใช้ตัวไหนได้",allergy]};
+const TAB={rn:["Renal dosing ปรับขนาดยาตามไต",renal],wf:["Warfarin calculator ปรับขนาดตาม INR",warfarin],pg:["Pregnancy & Lactation ตั้งครรภ์และให้นม",preg],al:["Drug & Cross allergy แพ้ยา ใช้ตัวไหนได้",allergy]};
 window.ARHF=window.ARHF||{};window.ARHF.rx={tabs:Object.keys(TAB),fn:{cg,pick,warf,plan,tabs,cross},mount:async function(root,ctx,k){
  A=ctx;esc=ctx.esc;if(!TAB[k])k="rn";
  if(!document.getElementById("rx-css")){const s=document.createElement("style");s.id="rx-css";s.textContent=CSS;document.head.appendChild(s)}
@@ -330,7 +337,7 @@ window.ARHF=window.ARHF||{};window.ARHF.rx={tabs:Object.keys(TAB),fn:{cg,pick,wa
  for(const c of root.children)c.hidden=c.dataset.k!==k;
  if(root.querySelector(`:scope>[data-k="${k}"]`))return;
  const el=document.createElement("div");el.dataset.k=k;el.innerHTML='<p class="dload">กำลังโหลด…</p>';root.appendChild(el);
- try{D=await load();el.innerHTML=`<h2>${TAB[k][0]}</h2><p class="rxw"><b>ข้อมูลร่าง ทุกแถวรอเภสัชกรตรวจ</b> ใช้ช่วยตัดสินใจเท่านั้น ตรวจกับแหล่งอ้างอิงและคำสั่งแพทย์ทุกครั้ง ค่าของผู้ป่วยที่กรอกไม่ถูกบันทึก</p><div></div>`;await TAB[k][1](el.lastElementChild)}
+ try{D=await load();el.innerHTML=`<h2>${esc(TAB[k][0])}</h2><p class="rxw"><b>ข้อมูลร่าง ทุกแถวรอเภสัชกรตรวจ</b> ใช้ช่วยตัดสินใจเท่านั้น ตรวจกับแหล่งอ้างอิงและคำสั่งแพทย์ทุกครั้ง ค่าของผู้ป่วยที่กรอกไม่ถูกบันทึก</p><div></div>`;await TAB[k][1](el.lastElementChild)}
  catch(e){console.error(e);err(el,()=>{el.remove();window.ARHF.rx.mount(root,ctx,k)})}
 }};
 })();
