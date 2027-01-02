@@ -225,12 +225,13 @@
   const TP = ["fridge", "room"], SLOT = { a: "เช้า 09.00 น.", p: "บ่าย 15.00 น." };
   const tcfg = k => Object.assign({}, A.TLOC[k], ((ST.temp || {}).cfg || {})[k] || {});
   const tval = (k, d, s) => { const x = (((ST.temp || {}).v || {})[k + "|" + d.slice(0, 7)] || {})[+d.slice(8) + s]; return x == null ? "" : String(x).trim(); };
+  const off = d => A.offDay ? A.offDay(d) : ""; // weekend or government holiday: no round to log
   const tbad = (k, x) => { const n = parseFloat(x), c = tcfg(k); return Number.isFinite(n) && (n < c.lo || n > c.hi); };
 
   // What needs doing now. "hot" items count on the badge.
   function alerts() {
     if (locked()) return [];
-    const out = [], h = new Date().getHours(), t = today(), due = h >= 15 ? ["a", "p"] : h >= 9 ? ["a"] : [], used = TP.some(k => Object.keys(((ST.temp || {}).v || {})[k + "|" + t.slice(0, 7)] || {}).length);
+    const out = [], h = new Date().getHours(), t = today(), due = off(t) ? [] : h >= 15 ? ["a", "p"] : h >= 9 ? ["a"] : [], used = TP.some(k => Object.keys(((ST.temp || {}).v || {})[k + "|" + t.slice(0, 7)] || {}).length);
     const toTemp = ["ไปหน้าอุณหภูมิ", () => go("docs/tp")], toLot = ["เปิดบันทึกการผลิต", () => go("docs/pl")];
     for (const k of TP) for (const s of ["a", "p"]) { const x = tval(k, t, s); if (x && tbad(k, x)) out.push({ hot: 1, bad: 1, id: k + s + x, t: `อุณหภูมิ${tcfg(k).n}รอบ${SLOT[s]} อ่านได้ ${x} °C อยู่นอกช่วง ${tcfg(k).lo}–${tcfg(k).hi} °C`, b: toTemp }); }
     const miss = due.flatMap(s => { const L = TP.filter(k => !tval(k, t, s)).map(k => tcfg(k).n); return L.length ? [`${L.join("และ")} รอบ${SLOT[s]}`] : []; });
@@ -250,7 +251,7 @@
   function digest() {
     if (locked()) return needLogin("งานที่ต้องเตือน");
     const L = alerts();
-    if (!L.length) { const h = new Date().getHours(); return { m: "hi", t: `เช็กให้แล้วครับพี่ ตอนนี้ไม่มีเรื่องค้าง ${h < 9 ? "ยังไม่ถึงรอบลงอุณหภูมิ 09.00 น." : `อุณหภูมิ${h < 15 ? "รอบเช้า" : ""}ลงครบแล้ว`} และไม่มี Lot ที่หมดอายุภายใน 7 วันครับ` }; }
+    if (!L.length) { const h = new Date().getHours(); return { m: "hi", t: `เช็กให้แล้วครับพี่ ตอนนี้ไม่มีเรื่องค้าง ${off(today()) ? `วันนี้${off(today())} ไม่ต้องลงอุณหภูมิ` : h < 9 ? "ยังไม่ถึงรอบลงอุณหภูมิ 09.00 น." : `อุณหภูมิ${h < 15 ? "รอบเช้า" : ""}ลงครบแล้ว`} และไม่มี Lot ที่หมดอายุภายใน 7 วันครับ` }; }
     return { m: "warn", t: `มีเรื่องที่พี่ควรดู ${L.length} เรื่องครับ${L.some(a => /^m\d/.test(a.id)) ? "<br>ลงอุณหภูมิตรงนี้ได้เลย พิมพ์เช่น ตู้เย็น 4.5 ห้องยา 25" : ""}`, c: L.map(a => `<div class="pmc al${a.bad ? " bad" : ""}"><p>${esc(a.t)}</p>${a.x || ""}<div class="bt">${btn(a.b[0], a.b[1])}</div></div>`) };
   }
   function temps(p) {
@@ -258,7 +259,7 @@
     if (locked()) return { ...needLogin("ค่าอุณหภูมิที่บันทึก"), t: `ช่วงที่กำหนดในแบบบันทึกคือ ${range} ลงวันละ 2 รอบ 09.00 น. และ 15.00 น. ครับ ส่วนค่าที่บันทึกไว้ พี่ต้องเข้าสู่ระบบก่อนนะครับ` };
     const y = /เมื่อวาน/.test(p.q), D = new Date(); if (y) D.setDate(D.getDate() - 1);
     const d = `${D.getFullYear()}-${String(D.getMonth() + 1).padStart(2, "0")}-${String(D.getDate()).padStart(2, "0")}`, o = A.tempOut(), n = o.fridge + o.room;
-    return { m: n ? "warn" : "hi", cx: { k: "day", w: "อุณหภูมิ" }, t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
+    return { m: n ? "warn" : "hi", cx: { k: "day", w: "อุณหภูมิ" }, t: `อุณหภูมิ${y ? "เมื่อวาน" : "วันนี้"} ${dShort(d)} ครับ`, c: [card({ k: "บันทึกอุณหภูมิ", h: range, r: TP.map(k => [esc(tcfg(k).n), ["a", "p"].map(s => { const x = tval(k, d, s); return `${SLOT[s]} ${x ? `<strong class="${tbad(k, x) ? "bad" : ""}">${esc(x)} °C${tbad(k, x) ? " นอกช่วง" : ""}</strong>` : off(d) ? "ไม่ต้องลง" : "ยังไม่ลง"}`; }).join("<br>")]), html: `<p class="src">${off(d) ? `${off(d)} ไม่นับเป็นวันที่ต้องลงอุณหภูมิ · ` : ""}เดือนนี้อยู่นอกช่วง ${n} ครั้ง</p>`, b: btn("เปิดแบบบันทึกอุณหภูมิ", () => go("docs/tp")) })] };
   }
   // "ตู้เย็น 4.5 ห้องยา 25": readings to write down, or null when the sentence is a question
   function readings(p) {
@@ -352,7 +353,7 @@
     const y = /เมื่อวาน/.test(q), d = dayISO(y ? 1 : 0), H = window.ARHH, now = new Date(), T = ["สรุปส่งเวร งานผลิตยา", `${dShort(d)}${y ? "" : ` เวลา ${String(now.getHours()).padStart(2, "0")}.${String(now.getMinutes()).padStart(2, "0")} น.`}`], sec = (h, L, no) => T.push("", h, ...(L.length ? L.map(x => "- " + x) : ["- " + no]));
     const E = lots().filter(e => e.d === d), sl = H ? H.KS.flatMap(k => Object.keys(H.box(k)).filter(x => x.slice(0, 10) === d).sort().map(x => [k, H.box(k)[x]])) : [], qty = { chemo: 3, sal: 3, cs: 4 };
     sec(`ผลิตยา ${E.length} Lot`, E.map(e => `${e.n} Lot ${e.lot || "ไม่ได้ระบุ"}${e.q ? ` จำนวน ${e.q}` : ""} หมดอายุ ${dShort(e.exp)}`), "ไม่มีบันทึก");
-    sec("อุณหภูมิ", TP.map(k => `${tcfg(k).n} ${["a", "p"].map(s => { const x = tval(k, d, s); return `${s === "a" ? "เช้า" : "บ่าย"} ${x ? `${x} °C${tbad(k, x) ? " (นอกช่วง)" : ""}` : "ยังไม่ลง"}`; }).join(", ")}`), "");
+    sec("อุณหภูมิ", TP.map(k => `${tcfg(k).n} ${["a", "p"].map(s => { const x = tval(k, d, s); return `${s === "a" ? "เช้า" : "บ่าย"} ${x ? `${x} °C${tbad(k, x) ? " (นอกช่วง)" : ""}` : off(d) ? "ไม่ต้องลง (วันหยุด)" : "ยังไม่ลง"}`; }).join(", ")}`), "");
     const rows = sl.map(([k, r]) => [k, (r.i || []).filter(x => A.nv(x[qty[k]]) > 0)]).filter(x => x[1].length);
     sec("ใบเบิก", rows.map(([k, L]) => `${H.KIND[k].replace("ใบเบิก", "")} ${L.length} รายการ: ${L.slice(0, 12).map(x => `${x[0]} ${x[qty[k]]}`).join(", ")}${L.length > 12 ? ` และอีก ${L.length - 12} รายการ` : ""}`), "ไม่มีใบเบิก");
     if (!y) sec("เรื่องที่ต้องติดตาม", alerts().map(a => a.t + (a.l ? `: ${a.l.join(", ")}` : "")), "ไม่มีเรื่องค้างในระบบ");
