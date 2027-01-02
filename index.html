@@ -928,7 +928,7 @@ function pvRow(b,w){const two=b.pv.length>1,nm=[b.nm,b.prep0].filter(Boolean).jo
  else h=`<div class="pvg">${b.pv.map((v,i)=>{const o=b.over?"ค่าสูงสุดในชีต":pvOver(v,b.mx,b.iv,w),r=volR(fmt(v.ml));return`<div>${two?`<h4>${i?"ขนาดสูง":"ขนาดต่ำ"} ${fmt(v.ml)} mL</h4>`:""}${o?`<p class="pvx"><b>ไม่แสดงภาพ</b> เพราะ ${fmt(v.ml)} mL เกิน ${esc(o)}</p>`:`<div class="syw">${syringe(r,fmt(v.ml),"p"+b.id+"-"+i)||`<small>${fmt(v.ml)} mL อยู่นอกช่วงที่แสดงภาพได้ (ไม่เกิน 50 mL)</small>`}${b.oral?spoon(r):""}</div>`}</div>`}).join("")}</div>`;
  return`<tr class="pvr"><td colspan="8" data-l=""><p class="pvh"><b>${esc(nm)}</b> ต่อครั้ง${b.fix?" (ขนาดตามช่วงอายุ)":` น้ำหนัก ${w>0?f(w):"–"} kg`}${b.mx.length?` · <span class="mx">${esc(b.mx.join(" · "))}</span>`:""}</p>${h}</td></tr>`}
 function renderPeds(){
- const w=parseFloat($("pw").value),k=w>0?w/PD.b[PT]:1,q=$("pq").value.trim().toLowerCase();
+ const w=parseFloat($("pw").value),now=w>0,k=now?w/PD.b[PT]:1,q=$("pq").value.trim().toLowerCase();
  const rows=PD[PT]||[];let out=[],sec="",drug="",lastMax=null,lastIdx=-1,gid=0,word="",slash=false,prep="",nm="",own;const gmx={};
  const body=[];
  rows.forEach(r=>{
@@ -945,23 +945,25 @@ function renderPeds(){
    const unitOnly=/^(mU|mg)$/.test(r[9].trim())&&!r[10].trim();
    mg=pcell(r[7],r[8],k,sc)+(unitOnly?" "+r[9].trim():"");ml=unitOnly?"":pcell(r[9],r[10],k,sc);
   }
+  // the sheet holds the doses of a 10 kg child: without a weight, never show them as if they were this patient's
+  const hide=!now&&sc&&[7,8,9,10,11].some(i=>num(r[i]));if(hide){mg=mg?"–":"";ml=ml?"–":""}
   const c=cap(r[7])??cap(r[8]);
   if(c!=null&&lastIdx>=0&&lastMax!=null&&lastMax>c)body[lastIdx].over=true;
-  const mx=[r[7],r[8]].filter(num).map(x=>+x*(sc?k:1));
+  const mx=(hide?[]:[r[7],r[8]]).filter(num).map(x=>+x*(sc?k:1));
   if(mx.length){lastMax=Math.max(...mx);lastIdx=body.length}
-  body.push({drug,name:r[1].trim(),prep:r[2],dose:r[3],age:r[4],appr:r[5]+(r[7]&&!num(r[7])&&!cap(r[7])&&!r[8]?"":""),txt:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?r[7]:"",mg:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?"":mg,ml,iv,note:r[13]||r[12]||"",id:PT+body.length,mx:own.length?own:gmx[gid]=gmx[gid]||[],nm:nm===drug||!/^\(/.test(drug)?drug:nm+" "+drug,prep0:prep,fix:!sc,oral:/\/\s*5\s*mL|bottle/i.test(prep)||/milk/i.test(drug),pv:ml&&r[8].trim()!=="IV / IO"?pvVals(r,k,sc,prep):null});
+  body.push({drug,name:r[1].trim(),prep:r[2],dose:r[3],age:r[4],appr:r[5]+(r[7]&&!num(r[7])&&!cap(r[7])&&!r[8]?"":""),txt:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?r[7]:"",mg:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?"":mg,ml,iv,note:r[13]||r[12]||"",id:PT+body.length,mx:own.length?own:gmx[gid]=gmx[gid]||[],nm:nm===drug||!/^\(/.test(drug)?drug:nm+" "+drug,prep0:prep,fix:!sc,oral:/\/\s*5\s*mL|bottle/i.test(prep)||/milk/i.test(drug),pv:now&&ml&&r[8].trim()!=="IV / IO"?pvVals(r,k,sc,prep):null});
  });
  const hit=b=>!q||[b.drug,b.prep,b.dose,b.appr,b.sec].join(" ").toLowerCase().includes(q);
  const vis=(()=>{let c=null;return body.filter(b=>{if(b.sec){c=b;return false}return hit(b)||(c&&q&&c.sec.toLowerCase().includes(q))})})(),can=vis.filter(b=>b.pv);
  const sel=pvSel==="-"?null:(can.find(b=>b.id===pvSel)||can[0]);let curSec=null;
- $("pt").innerHTML=`<thead><tr><th>ยา</th><th>รูปแบบ</th><th>ขนาดยา</th><th>ช่วงอายุ / ขนาดโดยประมาณ</th><th>mg ต่อครั้ง</th><th>mL หรือ เม็ด</th><th>ความถี่</th><th>หมายเหตุ</th></tr></thead><tbody>`+
+ $("pt").innerHTML=`<thead><tr><th>ยา</th><th>รูปแบบ</th><th>ขนาดยา</th><th>ช่วงอายุ / ขนาดโดยประมาณ</th><th>mg ต่อครั้ง</th><th>mL หรือ เม็ด</th><th>ความถี่</th><th>หมายเหตุ</th></tr></thead><tbody>${now?"":`<tr class="pvr"><td colspan="8" data-l=""><p class="pvx">ใส่น้ำหนักเพื่อแสดงขนาดยา ตอนนี้แสดงเฉพาะขนาดที่กำหนดตามช่วงอายุ</p></td></tr>`}`+
  body.map(b=>{
   if(b.sec){curSec=b;return""}
   if(!hit(b)&&!(curSec&&q&&curSec.sec.toLowerCase().includes(q)))return"";
   let h="";if(curSec&&!curSec.done){curSec.done=1;h=`<tr class="sec"><td colspan="8">${esc(curSec.sec)} <span style="font-weight:500;color:var(--mute);font-size:14px">${esc(curSec.note)}</span></td></tr>`}
   return h+`<tr><td class="d">${b.name?`<b>${esc(b.name)}</b>`:""}</td><td>${esc(b.prep)}</td><td>${esc(b.dose)}</td><td>${esc([b.age,b.appr,b.txt].filter(x=>x&&x.trim()).join(" · "))}</td><td class="n${b.over?" over":""}">${esc(b.mg)}${b.over?" (เกิน max)":""}</td><td class="n">${esc(b.ml)}${b.pv?`<button type="button" class="pvb" data-id="${b.id}" aria-expanded="${b===sel}" aria-label="ภาพตวงยา ${esc(b.drug)}" title="ภาพตวงยา"><svg class="i" aria-hidden="true"><use href="#i-syringe"/></svg></button>`:""}</td><td>${esc(b.iv)}</td><td>${/MAX/i.test(b.note)?`<span class="mx">${esc(b.note)}</span>`:esc(b.note)}</td></tr>`+(b===sel?pvRow(b,w):"");
  }).join("")+`</tbody>`;
- if(!$("pt").tBodies[0].rows.length)$("pt").tBodies[0].innerHTML=`<tr><td colspan="8" class="empty">ไม่พบยาที่ตรงกับ “${esc(q)}”</td></tr>`;
+ if(!$("pt").tBodies[0].querySelector("tr:not(.pvr)"))$("pt").tBodies[0].innerHTML=`<tr><td colspan="8" class="empty">ไม่พบยาที่ตรงกับ “${esc(q)}”</td></tr>`;
 }
 function ibw(){
  const a=parseFloat($("pa").value),u=$("pu").value;let v=null;
@@ -1065,6 +1067,14 @@ async function printDocTo(doc,msg,keep){
  try{await navigator.clipboard.writeText(doc.html);msg.textContent="ดาวน์โหลดไม่ได้ในหน้าจอนี้ คัดลอกไฟล์พิมพ์ไว้ในคลิปบอร์ดแล้ว ให้วางในไฟล์ .html แล้วเปิดในเบราว์เซอร์"}catch{msg.textContent="พิมพ์จากหน้าจอนี้ไม่ได้ ลองเปิดหน้านี้ผ่านบัญชี Claude"}
 }
 const TLOC={fridge:{n:"ตู้เย็นเก็บยา",lo:2,hi:8},room:{n:"ห้องยา",lo:20,hi:30}};
+// Days with no temperature round: Saturday, Sunday and government holidays. Readings already taken on those days stay and still raise the out-of-range alert.
+// Add each year's holidays (and special ones from the cabinet) here. A day that is not listed counts as a working day, so the reminder is never lost by mistake.
+// Not listed on purpose: 16 Oct 2026 (Bangkok only); 2027 ploughing ceremony and 20 Jul 2027 (not announced as of 2 Jan 2027).
+const HOL={2026:{"01-01":"วันขึ้นปีใหม่","01-02":"วันหยุดพิเศษ","03-03":"วันมาฆบูชา","04-06":"วันจักรี","04-13":"วันสงกรานต์","04-14":"วันสงกรานต์","04-15":"วันสงกรานต์","05-04":"วันฉัตรมงคล","05-13":"วันพืชมงคล","06-01":"ชดเชยวันวิสาขบูชา","06-03":"วันเฉลิมฯ พระราชินี","07-28":"วันเฉลิมฯ ร.10","07-29":"วันอาสาฬหบูชา","07-30":"วันเข้าพรรษา","08-12":"วันแม่แห่งชาติ","10-13":"วันนวมินทรมหาราช","10-23":"วันปิยมหาราช","12-07":"ชดเชยวันพ่อแห่งชาติ","12-10":"วันรัฐธรรมนูญ","12-16":"วันหยุดพิเศษ","12-31":"วันสิ้นปี"},
+ 2027:{"01-01":"วันขึ้นปีใหม่","02-22":"ชดเชยวันมาฆบูชา","04-06":"วันจักรี","04-13":"วันสงกรานต์","04-14":"วันสงกรานต์","04-15":"วันสงกรานต์","05-04":"วันฉัตรมงคล","05-20":"วันวิสาขบูชา","06-03":"วันเฉลิมฯ พระราชินี","07-19":"วันเข้าพรรษา","07-28":"วันเฉลิมฯ ร.10","08-12":"วันแม่แห่งชาติ","10-13":"วันนวมินทรมหาราช","10-25":"ชดเชยวันปิยมหาราช","12-06":"ชดเชยวันพ่อแห่งชาติ","12-10":"วันรัฐธรรมนูญ","12-31":"วันสิ้นปี"}};
+function offDay(iso){const w=new Date(iso+"T00:00").getDay();return(HOL[iso.slice(0,4)]||{})[iso.slice(5)]||(w===6?"วันเสาร์":w===0?"วันอาทิตย์":"")}
+// Rounds of a month that should have a reading by now, e.g. ["4a","4p"]
+function tempSlots(ym){const now=new Date(),t=todayISO(),n=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),o=[];for(let d=1;d<=n;d++){const k=ym+"-"+String(d).padStart(2,"0");if(k>t)break;if(offDay(k))continue;o.push(d+"a");if(k<t||now.getHours()>=15)o.push(d+"p")}return o}
 function tempOut(){const T=ST.temp||{},ym=todayISO().slice(0,7),r={fridge:0,room:0,last:null};
  for(const k of ["fridge","room"]){const c=Object.assign({},TLOC[k],(T.cfg||{})[k]||{}),v=(T.v||{})[k+"|"+ym]||{};for(const [slot,x] of Object.entries(v)){const n=parseFloat(x);if(Number.isFinite(n)&&(n<c.lo||n>c.hi)){r[k]++;r.last=r.last||{k,slot,n}}}}return r}
 function refreshAlerts(){const o=tempOut(),n=o.fridge+o.room,el=$("talert");if(!n||(window.ARHC&&window.ARHC.locked())){el.hidden=true;return}
@@ -1096,7 +1106,7 @@ $("lgf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
  catch{$("lgm").textContent="เปิดไฟล์นี้ไม่ได้ ใช้ไฟล์ PNG, JPG หรือ WebP"}finally{URL.revokeObjectURL(u)}};
 $("mk").onclick=()=>{location.hash="links";$("lgc").open=true;setTimeout(()=>$("lgc").scrollIntoView({block:"center"}),120)};
 lgDraw();
-window.ARH={printLogo,get ST(){return ST},save,esc,$,PCSS,PJS,thDate,todayISO,nv,money,f,printDocTo,getFormulary,refreshAlerts,TLOC};
+window.ARH={printLogo,get ST(){return ST},save,esc,$,PCSS,PJS,thDate,todayISO,nv,money,f,printDocTo,getFormulary,refreshAlerts,TLOC,HOL,offDay,tempSlots};
 async function openDocTab(k){
  if(!FMODS[k])k="fm";DK=k;ST.dk=k;save();
  for(const b of $("dtab").children)b.setAttribute("aria-pressed",String(b.dataset.k===k));
@@ -1292,8 +1302,8 @@ function countUp(el){const to=+el.dataset.n;if(!motionOn()||!(to>0)){el.textCont
 // ---- overview ----
 const OV={mode:["d","m","y"].includes(ST.ovm)?ST.ovm:"d",demo:false,fm:null};const pad=n=>String(n).padStart(2,"0"),isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function demoLots(){const P=[["Vancomycin Eye drops","VC",7],["Ceftazidime Eye drops","CZ",7],["Amphotericin B Eye drops","AB",7],["Lugol's solution","LG",30],["Chloral hydrate syrup","CH",90]],t=new Date(),o=[];for(let i=0;i<365;i++){const k=i<7?[4,2,5,3,6,1,3][i]:(i*7)%4;for(let j=0;j<k;j++){const p=P[(i+j)%5],d=plus(t,-i);o.push({d:isoD(d),n:p[0],lot:p[1]+pad(i+1)+j,exp:isoD(plus(d,p[2])),q:String(10+((i*3+j*5)%4)*5)})}}return o}
-function tempStat(){const now=new Date(),day=now.getDate(),ym=todayISO().slice(0,7),slots=[];for(let d=1;d<=day;d++){slots.push(d+"a");if(d<day||now.getHours()>=15)slots.push(d+"p")}
- if(OV.demo)return{got:Math.round(slots.length*2*.83),all:slots.length*2,out:1};
+function tempStat(){const ym=todayISO().slice(0,7),slots=tempSlots(ym);
+ if(OV.demo){const n=(slots.length||20)*2;return{got:Math.round(n*.83),all:n,out:1}}
  let got=0;for(const k of ["fridge","room"]){const v=((ST.temp||{}).v||{})[k+"|"+ym]||{};got+=slots.filter(s=>String(v[s]??"").trim()).length}const o=tempOut();return{got,all:slots.length*2,out:o.fridge+o.room}}
 function cProd(E){const now=new Date(),B=[];
  if(OV.mode==="d")for(let i=6;i>=0;i--){const d=plus(now,-i),k=isoD(d);B.push([d.toLocaleDateString("th-TH",{weekday:"short"}),E.filter(e=>e.d===k)])}
@@ -1305,7 +1315,8 @@ function cProd(E){const now=new Date(),B=[];
  <div class="bars ${OV.mode}${sum?"":" none"}">${B.map((b,i)=>`<div class="${i===B.length-1&&sum?"now":""}" style="--i:${i};--h:${sum?Math.max(3,n[i]/mx*100):gh[i]}%"><b>${sum?n[i]:""}</b><u><i></i></u><span>${b[0]}</span></div>`).join("")}</div>
  ${sum?"":`<p class="sub">ยังไม่มีบันทึกการผลิตในช่วงนี้บนเครื่องนี้ กราฟจะขึ้นเองเมื่อบันทึก Lot</p>`}<a class="lk" href="#docs/pl">${sum?"เปิดบันทึกการผลิต":"บันทึก Lot แรก"} <svg class="i"><use href="#i-arrow"/></svg></a>`}
 function cTemp(){const s=tempStat(),N=31,p=s.all?s.got/s.all:0,on=p>0?Math.max(1,Math.round(p*N)):0;let L="";for(let i=0;i<N;i++){const a=Math.PI*(1-i/(N-1)),c=Math.cos(a),z=Math.sin(a);L+=`<line class="${i<on?"f":""}" style="--i:${i};--c:color-mix(in oklab,#7e22ce,#ec4899 ${Math.round(i/(N-1)*100)}%)" x1="${(130+82*c).toFixed(1)}" y1="${(122-82*z).toFixed(1)}" x2="${(130+110*c).toFixed(1)}" y2="${(122-110*z).toFixed(1)}"/>`}
- return`<header><h3>บันทึกอุณหภูมิเดือนนี้</h3></header><svg class="gauge" viewBox="0 0 260 134" role="img" aria-label="บันทึกแล้ว ${s.got} จาก ${s.all} ค่า">${L}<text x="130" y="104">${Math.floor(p*100)}%</text><text class="s" x="130" y="127">${s.got} จาก ${s.all} ค่า</text></svg>
+ return`<header><h3>บันทึกอุณหภูมิเดือนนี้</h3></header><svg class="gauge" viewBox="0 0 260 134" role="img" aria-label="บันทึกแล้ว ${s.got} จาก ${s.all} ค่า">${L}<text x="130" y="104">${s.all?Math.floor(p*100)+"%":"–"}</text><text class="s" x="130" y="127">${s.all?`${s.got} จาก ${s.all} ค่า`:"ยังไม่ถึงวันทำการ"}</text></svg>
+ <p class="sub">นับเฉพาะวันทำการ</p>
  <div class="pillrow${s.out?" bad":""}"><span>อยู่นอกช่วง</span><b>${s.out} ครั้ง</b></div><a class="lk" href="#docs/tp">บันทึกอุณหภูมิ <svg class="i"><use href="#i-arrow"/></svg></a>`}
 const hb=(rows,mx)=>`<ul class="hb">${rows.map(([t,n,c,x],i)=>`<li style="--i:${i};--h:${Math.max(2,n/mx*100)}%;${c?`--c:${c}`:""}"><span>${esc(t)}</span><b>${x||f(n,0)}</b><u><i></i></u></li>`).join("")}</ul>`;
 function cAcc(){const d=OV.fm;if(!d)return`<header><h3>บัญชียาโรงพยาบาล</h3></header><p class="dload">กำลังโหลด…</p>`;
