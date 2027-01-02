@@ -367,6 +367,9 @@ html.idle .sweep,html.idle #scene *{animation-play-state:paused!important}
 .prc{display:grid;gap:12px;margin-bottom:18px}.prc p{margin:4px 0 0;font-size:18px;color:var(--mute);overflow-wrap:anywhere}.prc .saved:empty{display:none}
 @media(min-width:1101px){.oc.v{grid-column:span 5}.oc.d{grid-column:span 4}.oc.c{grid-column:span 3}.oc.e{grid-column:span 12}}
 @media(min-width:761px) and (max-width:1100px){.oc.c{grid-column:span 12}}
+/* chemo patient totals */
+.oc.p{grid-column:span 12}.pt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}.pt3 h4{margin:0 0 10px;font-size:19px}.ptw{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn);font-size:17px}.pt3 .hb b small{font-weight:400;margin-left:4px}.ptg{display:none}
+@media(max-width:760px){.pt3{grid-template-columns:minmax(0,1fr)}.ptg{display:flex;align-self:start}.ptg button{white-space:nowrap}.pt3>div:not(.on),.pt3 h4{display:none}}
 button.mark{border:0;padding:0;cursor:pointer}
 .lgc{background:var(--card,#fff);border-radius:22px;padding:22px;margin-top:26px;box-shadow:0 8px 28px rgba(99,57,116,.1)}.lgi{padding:4px 18px 18px}
 .lgn{display:flex;gap:14px;align-items:center}.lgn p{margin:0;font-size:19px}
@@ -450,7 +453,7 @@ button.mark{border:0;padding:0;cursor:pointer}
   <div class="kpis" id="kpis"></div>
   <div class="ovh"><h2>ภาพรวมวันนี้</h2><span class="ovb"><button type="button" class="syb" id="syb" hidden></button><button type="button" class="demo" id="demo" aria-pressed="false">ดูตัวอย่างกราฟ</button></span></div>
   <p class="demob" id="sydup" hidden></p>
-  <p class="demob" id="demob" hidden>ตัวเลขในกราฟการผลิต ยาใกล้หมดอายุ และอุณหภูมิเป็น<b>ข้อมูลตัวอย่าง</b> ไม่ใช่ข้อมูลจริง และไม่ถูกบันทึก</p>
+  <p class="demob" id="demob" hidden>ตัวเลขในกราฟการผลิต ยาใกล้หมดอายุ อุณหภูมิ และสถานะผู้ป่วยเคมีบำบัดเป็น<b>ข้อมูลตัวอย่าง</b> ไม่ใช่ข้อมูลจริง และไม่ถูกบันทึก</p>
   <div class="ov" id="ov" tabindex="0" role="region" aria-label="ภาพรวมวันนี้"></div>
 </div></div>
 <dialog id="sydlg" aria-labelledby="syh"></dialog>
@@ -1261,11 +1264,11 @@ const seen=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){
 // With accounts turned on, shared records are shown only to a signed-in user.
 const locked=()=>!OV.demo&&!!(window.ARHC&&window.ARHC.locked());
 const cLock=t=>`<header><h3>${t}</h3></header><p class="sub">เข้าสู่ระบบเพื่อดูข้อมูลที่ใช้ร่วมกันทุกเครื่อง</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`;
-const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),v:()=>cVal(),d:E=>locked()?cLock("อายุยาแต่ละ Lot"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
+const CARD={a:E=>locked()?cLock("งานผลิตยา"):cProd(E),b:()=>locked()?cLock("บันทึกอุณหภูมิเดือนนี้"):cTemp(),f:()=>cChemo(),p:()=>cPts(),v:()=>cVal(),d:E=>locked()?cLock("อายุยาแต่ละ Lot"):cExp(E),c:()=>cAcc(),e:()=>cGrp()};
 function renderOv(only){const E=OV.demo?demoLots():((ST.plog||{}).e||[]),box=$("ov");if(!box.children.length)box.innerHTML=Object.keys(CARD).map((k,i)=>`<article class="oc ${k}" data-c="${k}" style="--i:${i}"></article>`).join("");
  for(const el of box.children){if(only&&!only.includes(el.dataset.c))continue;const h=CARD[el.dataset.c](E);if(el._h===h)continue;el._h=h;el.classList.remove("in");el.innerHTML=h;void el.offsetWidth;seen.observe(el)}}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;OV.mode=ST.ovm=b.dataset.m;save();renderOv(["a"]);$("ov").querySelector(`[data-m="${OV.mode}"]`).focus({preventScroll:true})});
-$("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","d"])});
+$("demo").addEventListener("click",()=>{OV.demo=!OV.demo;$("demo").setAttribute("aria-pressed",String(OV.demo));$("demo").textContent=OV.demo?"กลับไปข้อมูลจริง":"ดูตัวอย่างกราฟ";$("demob").hidden=!OV.demo;renderOv(["a","b","p","d"])});
 if(!((ST.plog||{}).prod||[]).length)loadMod("pl").then(()=>renderOv(["d"])).catch(()=>{});// default shelf lives, for the lot colours
 getFormulary().then(c=>{OV.fm=c.d;renderOv(["c","e"])}).catch(()=>{for(const k of ["c","e"]){const p=$("ov").querySelector(`[data-c=${k}] .dload`);if(p){p.className="sub";p.textContent="โหลดบัญชียาไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"}}});
 $("q").addEventListener("input",()=>document.querySelector(".hero").classList.toggle("sr",!!$("q").value.trim()));
@@ -1332,6 +1335,35 @@ function cChemo(){const now=new Date(),n=chemo.n,own=chemoT(chemo)>0,vial=own&&S
  <p class="sub">${own?`จาก ARH Chemo Dose · ข้อมูลถึง ${esc(day)}${miss?` · ยังไม่รวม vial ของ ${f(miss,0)} visit ที่ไม่มีขนาดยา`:""}`:"ยอดเดิมจาก Chemo Prep Record นับคนละหน่วยกับ ARH Chemo Dose รอรับยอดจากแอปนั้น"}</p>`}
 $("ov").addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(!b)return;ST.cm=b.dataset.cm;save();renderOv(["f"]);$("ov").querySelector(`[data-cm="${ST.cm}"]`).focus({preventScroll:true})});
 pullChemo();
+// ---- chemo patients by status and coverage ----
+// ARH Chemo Dose writes {v:1,at:ms,n,st:{group:count},rt:{..},cl:{..}} to localStorage (its block v35). Only these totals are read:
+// not copied into ST, not sent to the cloud, and shown only to a signed-in user because a group can be a single patient.
+const PTS_KEY="arh-chemo-status",PTS=[["st","สถานะ",["ครบแล้ว","หยุดยา","ส่งต่อ","เสียชีวิต"]],["rt","สิทธิ์การรักษา",["บัตรทอง รพ.อรัญฯ","บัตรทองนอกเขต","บัตรทอง (ไม่ระบุ รพ.)","ประกันสังคม","เบิกจ่ายตรง","อปท.","ชำระเงินเอง"]],["cl","การเบิกยา",["คลังยา","จ.2","OCPA","Self pay"]]],REST=["อื่น ๆ","ไม่ระบุ"];
+// null = nothing there, false = unreadable. Every patient is in one group of each list, so each list must add up to n.
+// A group name this page does not know is counted as "other" and never shown, so text typed in the sheet cannot appear here.
+function ptsSum(s){if(!s)return null;let o;try{o=JSON.parse(s)}catch{return false}const N=x=>Number.isInteger(x)&&x>=0&&x<1e5;
+ if(!o||o.v!==1||!Number.isInteger(o.at)||o.at<=0||o.at>Date.now()+3e5||!N(o.n))return false;
+ const r={at:o.at,n:o.n};
+ for(const [k,,G] of PTS){const x=o[k],m={};if(!x||typeof x!=="object"||Array.isArray(x))return false;let t=0;
+  for(const [g,v] of Object.entries(x)){if(!N(v))return false;const to=G.includes(g)||REST.includes(g)?g:REST[0];m[to]=(m[to]||0)+v;t+=v}
+  if(t!==o.n)return false;r[k]=m}
+ return r}
+const PTS_DEMO={n:60,st:{"ครบแล้ว":14,"หยุดยา":6,"ส่งต่อ":4,"เสียชีวิต":3,"อื่น ๆ":8,"ไม่ระบุ":25},rt:{"บัตรทอง รพ.อรัญฯ":27,"บัตรทองนอกเขต":12,"ประกันสังคม":9,"เบิกจ่ายตรง":8,"อปท.":2,"ไม่ระบุ":2},cl:{"คลังยา":31,"จ.2":11,"OCPA":9,"Self pay":3,"ไม่ระบุ":6}};
+function cPts(){const H="ผู้ป่วยเคมีบำบัด: สถานะและสิทธิ์",go=`<a class="lk" href="https://panupongrx35-tech.github.io/ARH-Chemo-Dose/" target="_blank" rel="noopener">เปิด ARH Chemo Dose <svg class="i"><use href="#i-arrow"/></svg></a>`;
+ // stricter than locked(): stays closed until cloud.js has loaded and someone is signed in
+ if(!OV.demo&&!(window.ARHC&&!window.ARHC.locked()))return`<header><h3>${H}</h3></header><p class="sub">เข้าสู่ระบบเพื่อดูยอดรวมผู้ป่วย</p><button type="button" class="btn" data-login>เข้าสู่ระบบ</button>`;
+ let s=null;if(OV.demo)s={...PTS_DEMO,at:Date.now()};else try{s=ptsSum(localStorage.getItem(PTS_KEY))}catch{}
+ if(!s)return`<header><h3>${H}</h3></header><p class="sub">${s===false?"ยอดจาก ARH Chemo Dose อ่านไม่ได้หรือรวมแล้วไม่ตรงกัน จึงไม่แสดง เปิด ARH Chemo Dose เพื่อดึงใหม่":"ยังไม่มียอดในเครื่องนี้ เปิด ARH Chemo Dose และเข้าสู่ระบบในเบราว์เซอร์เดียวกัน แล้วกลับมาหน้านี้"}</p>${go}`;
+ const old=Date.now()-s.at>864e5,at=new Date(s.at).toLocaleString("th-TH",{day:"numeric",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}),rank=g=>REST.indexOf(g),pm=PTS.some(x=>x[0]===ST.pm)?ST.pm:"st";
+ return`<header><h3>${H}</h3><small>ดึงเมื่อ ${esc(at)} น.</small></header>
+ <div><span class="num"${s.n?` data-n="${s.n}"`:""}>${f(s.n,0)}</span> ราย <span class="sub">ทุกรายในชีตของทีม ไม่ใช่เฉพาะเดือนนี้</span></div>
+ ${old?`<p class="ptw">ยอดนี้เก่ากว่า 1 วัน เปิด ARH Chemo Dose เพื่อดึงใหม่</p>`:""}
+ ${s.n?`<div class="sg2 ptg" role="group" aria-label="กลุ่มที่แสดง">${PTS.map(([k,t])=>`<button type="button" data-pm="${k}" aria-pressed="${k===pm}">${t.replace("การรักษา","")}</button>`).join("")}</div><div class="pt3">${PTS.map(([k,t])=>`<div class="${k===pm?"on":""}"><h4>${t}</h4>${hb(Object.entries(s[k]).filter(x=>x[1]).sort((a,b)=>rank(a[0])-rank(b[0])||b[1]-a[1]).map(([g,v])=>[g,v,g==="ไม่ระบุ"?"var(--mute)":"",`${f(v,0)} <small>${f(v/s.n*100,0)}%</small>`]),s.n)}</div>`).join("")}</div>`:""}
+ <p class="sub">จาก ARH Chemo Dose · เฉพาะยอดรวม ไม่มีชื่อหรือ HN · “ไม่ระบุ” คือช่องว่างในชีต ไม่ได้แปลว่ากำลังรับยา</p>${go}`}
+// phones show one list at a time
+$("ov").addEventListener("click",e=>{const b=e.target.closest("[data-pm]");if(!b)return;ST.pm=b.dataset.pm;save();renderOv(["p"]);$("ov").querySelector(`[data-pm="${ST.pm}"]`).focus({preventScroll:true})});
+const pullPts=()=>{if($("ov").children.length)renderOv(["p"])};
+addEventListener("storage",e=>{if(e.key===PTS_KEY||e.key===null)pullPts()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullPts()});
 // Accounts and data shared between devices live in cloud.js (loaded after this script).
 function dupLots(){const n={};for(const e of ((ST.plog||{}).e)||[])if(e.lot&&!String(e.note||"").includes("เลข Lot ซ้ำในบันทึกเดิม"))n[e.lot]=(n[e.lot]||0)+1;return Object.keys(n).filter(k=>n[k]>1)}
 // repaint an open form from the stored data, unless someone is typing in it
