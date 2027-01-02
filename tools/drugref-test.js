@@ -54,6 +54,16 @@ for (let wk = 7; wk <= 105; wk += .5) for (const ch of [[10, 20], [5, 10], [-10,
   for (const d of p.days) { assert(Math.abs(d.t.reduce((a, [s, c]) => a + s * c, 0) - d.mg) < 1e-9); for (const [s, c] of d.t) assert(st.includes(s) && (half || Number.isInteger(c))); }
   const [lo, hi] = ch[0] === -20 ? [-20, -15] : ch[0] === ch[1] ? [ch[0] - 2.5, ch[0] + 2.5] : ch; assert(p.pct >= lo - 1e-6 && p.pct <= hi + 1e-6, `${wk} ${ch} ${p.pct}`);
 }
+// cross-allergy: known pairs, symmetry, and no silent "safe" for a pair the sources don't describe
+const { cross } = window.ARHF.rx.fn, lv = (a, b, m) => cross(D.x, a, m).find(r => r.id === b).l;
+// exact or similar R1 pairs, typed again from table 1 of the source (not read from the data file)
+const T1 = { cec: ["amp lex", "amx cfr png pnv"], cfr: ["amx", "amp cec lex png pnv pip"], cdt: ["fep ctx cpd cro", ""], fep: ["cdt ctx cpd cro", ""], ctx: ["cdt fep cpd cro", ""], cpd: ["cdt fep ctx cro", ""], cro: ["cdt fep ctx cpd", ""], caz: ["atm", ""], lex: ["amp cec", "amx cfr png pnv"], cfz: ["", ""], cfm: ["", ""] };
+for (const [a, [ex, sim]] of Object.entries(T1)) { const E = ex.split(" ").filter(Boolean), S = sim.split(" ").filter(Boolean);
+  for (const r of cross(D.x, a)) { if (E.includes(r.id)) assert.equal(r.l, "r1", a + r.id); else if (S.includes(r.id)) assert(["r1", "sim"].includes(r.l), a + r.id); else if (T1[r.id]) assert(r.l !== "r1" && r.l !== "sim", a + r.id); } }
+for (const k of ["beta", "ns"]) for (const [a] of D.x.d[k]) for (const [b] of D.x.d[k]) if (a !== b && k === "beta") assert.equal(lv(a, b), lv(b, a), a + b); else if (a !== b) assert.equal(lv(a, b, false), lv(b, a, false));
+assert.equal(lv("amx", "lex"), "r1"); assert.equal(lv("amx", "cfz"), "none"); assert.equal(lv("amx", "clo"), "pen"); assert.equal(lv("clo", "lex"), "unk"); assert.equal(lv("amx", "caz"), "none"); assert.equal(lv("cro", "cfm"), "unk"); assert.equal(lv("caz", "cro"), "some"); assert.equal(lv("amx", "cpz"), "unk"); assert.equal(lv("amx", "mem"), "none");
+assert.equal(lv("ibu", "npx", false), "grp"); assert.equal(lv("ibu", "dcf", false), "diff"); assert.equal(lv("ibu", "dcf", true), "x"); assert.equal(lv("ibu", "etr", true), "alt"); assert.equal(lv("dcf", "ktl", false), "grp"); assert.equal(cross(D.x, "zzz"), null);
+for (const [a] of D.x.d.ns) for (const r of cross(D.x, a, true)) assert.notEqual(r.l, "unk", a + r.id);
 // every row carries a source that exists
-for (const x of [...D.renal.flatMap(g => g.r), ...D.warf, ...D.wi, ...D.preg, ...D.alg]) assert(D.src[x.s] && D.src[x.s][0], x.i);
+for (const x of [...D.renal.flatMap(g => g.r), ...D.warf, ...D.wi, ...D.preg, ...D.alg, ...D.x.r]) assert(D.src[x.s] && D.src[x.s][0], x.i);
 console.log(`ผ่าน: ${n} ค่าไต, ${m} ตารางกินยา, ${D.meta.rows} แถวมีแหล่งอ้างอิง`);

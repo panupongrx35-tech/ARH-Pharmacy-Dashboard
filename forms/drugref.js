@@ -19,6 +19,7 @@ const CSS=`.rx h3{font-size:22px;margin:22px 0 8px}.rx h3:first-child{margin-top
 .rx .rxi{border-top:1px solid var(--line);padding:10px 0}.rx .rxi b{display:block;font-size:18px}.rx .rxi p{margin:2px 0 0;font-size:17px}
 .rx .rxa{font-size:24px;font-weight:800;line-height:1.35;margin:0 0 8px}.rx .rxa.dg{color:light-dark(#9b1c1c,#fca5a5)}.rx .rxst{font-size:17px;margin:4px 0;padding-inline-start:20px}
 .rx .rxp{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-size:17px;margin:4px 0 14px}.rx .rxp th{font-size:15px;color:var(--mute);font-weight:600}.rx .rxp td,.rx .rxp th{border:1px solid var(--line);padding:4px 2px}.rx .rxp b{display:block;white-space:nowrap}.rx .rxck{display:flex;flex-wrap:wrap;gap:6px 18px}.rx .rxck label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0!important}.rx .rxck input{width:22px;height:22px;min-height:0}
+.rx .rxx{border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--soft);border-inline-start:6px solid light-dark(#64748b,#94a3b8)}.rx .rxx>b{display:block;font-size:18px}.rx .rxx ul{margin:4px 0 0;padding-inline-start:20px;font-size:19px}.rx .rxx small{color:var(--mute)}.rx .rxx.no{border-color:light-dark(#b91c1c,#f87171)}.rx .rxx.mid{border-color:light-dark(#b45309,#fbbf24)}.rx .rxx.ok{border-color:light-dark(#15803d,#4ade80)}.rx select{width:100%;min-height:48px}
 .rx fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}.rx legend{font-weight:600;padding:0;margin-bottom:6px}
 @media(max-width:600px){.rx .rxb td:first-child{width:38%}.rx .rxd{padding:12px}.rx .rxb td,.rx .rxb th{padding-inline:6px}.rx .rxp{font-size:15px}}`;
 
@@ -37,6 +38,17 @@ function cg({age,wt,ht,scr,unit,sex}){
  const cr=(140-age)*wt/(72*s)*(sex==="F"?.85:1),o={scr:s,cr};
  if(ht){o.bsa=Math.sqrt(ht*wt/3600);o.crn=cr*1.73/o.bsa;o.bmi=wt/(ht/100)**2}
  return o;
+}
+/* Cross-allergy. x = data, key = the drug that caused the reaction, many = reacted to NSAIDs of two or more chemical groups (or asthma/chronic urticaria).
+   A pair that no row describes is "unk": silence in the sources is never shown as safe. */
+const XL=["r1","sim","some","pen","grp","x","alt","unk","none","diff"];
+function cross(x,key,many){
+ const k=x.d.beta.some(d=>d[0]===key)?"beta":x.d.ns.some(d=>d[0]===key)?"ns":null;if(!k)return null;
+ const R=x.r.filter(r=>r.k===k),pair=(r,a,b)=>r.b.length?(r.a.includes(a)&&r.b.includes(b))||(r.a.includes(b)&&r.b.includes(a)):r.a.includes(a)&&r.a.includes(b);
+ return x.d[k].filter(d=>d[0]!==key).map(([id,n,h])=>{
+  if(k==="ns"){const r=R.filter(r=>many?(r.l==="x"||r.l==="alt")&&r.a.includes(id):r.l==="grp"&&pair(r,key,id));return{id,n,h,l:r.length?r[0].l:many?"unk":"diff",ids:r.map(y=>y.i)}}
+  const r=R.filter(r=>pair(r,key,id)).sort((a,b)=>XL.indexOf(a.l)-XL.indexOf(b.l));
+  return{id,n,h,l:r.length?r[0].l:"unk",ids:r.filter(y=>y.l===r[0].l).map(y=>y.i)}});
 }
 const inside=(r,v)=>(r[0]==null||(r[1]?v>=r[0]:v>r[0]))&&(r[2]==null||(r[3]?v<=r[2]:v<r[2]));
 /* Which rows of one table fit the value. Never says "no adjustment": a value outside every row returns "out". */
@@ -281,19 +293,37 @@ async function preg(el){
 
 // ---------- allergy ----------
 const ALG=[["pen","แพ้ penicillin ไม่ใช่ anaphylaxis",["A001","A003","A004","A006"]],["pena","เคย anaphylaxis จาก penicillin",["A002","A003","A004"]],["cep","แพ้ cephalosporin ไม่ใช่ anaphylaxis",["A007","A008","A003","A004"]],["cepa","เคย anaphylaxis จาก cephalosporin",["A011","A003","A004"]],["scar","ผื่นแพ้ยารุนแรง (SCAR) จาก beta-lactam",["A005"]],["ns","แพ้ NSAID",["A009","A010"]]];
+const XT={r1:["side chain (R1) เหมือนหรือใกล้เคียงมาก: เลี่ยง หรือให้แพทย์ทดสอบก่อน","no"],sim:["R1 คล้ายกัน: ระวัง ดูประวัติแพ้ประกอบ","mid"],some:["R1 ต่างกัน แต่มีรายงานแพ้ข้ามบางราย: ระวัง","mid"],pen:["เป็น penicillin เหมือนกัน: เลี่ยง จนกว่าแพทย์จะทดสอบ","no"],grp:["กลุ่มเคมีเดียวกัน: เลี่ยง","no"],x:["ยับยั้ง COX-1: เลี่ยง","no"],alt:["ทางเลือกเมื่อแพ้หลายกลุ่ม: ยังแพ้ได้บางราย","ok"],none:["ไม่พบ R1 ร่วม หรือโอกาสแพ้ข้ามต่ำ","ok"],diff:["ต่างกลุ่มเคมี: ผู้ที่แพ้ตัวเดียวมักทนได้ ต้องให้แพทย์ยืนยันก่อน","ok"],unk:["ข้อมูลไม่พอสรุป: ต้องตรวจสอบกับเอกสารอ้างอิงล่าสุด","un"]};
+function crossUI(el){
+ const o=l=>l.map(d=>`<option value="${d[0]}">${esc(d[1])}${d[2]?"":" (ไม่มีในบัญชียา รพ.)"}</option>`).join("");let many=null;
+ el.innerHTML=`<label for="rxcul">ยาที่เคยแพ้</label><select id="rxcul"><option value="">เลือกยา</option><optgroup label="Penicillin, cephalosporin และ beta-lactam อื่น">${o(D.x.d.beta)}</optgroup><optgroup label="NSAIDs และยาแก้ปวด">${o(D.x.d.ns)}</optgroup></select>
+ <div data-m hidden>${seg("m","เคยแพ้ NSAID แบบใด",[["1","ตัวเดียว หรือกลุ่มเดียวกัน"],["2","ตั้งแต่ 2 กลุ่ม หรือมีหืด ริดสีดวงจมูก ลมพิษเรื้อรัง"]],"")}<p class="saved">ถ้าไม่แน่ใจ ให้เลือกข้อหลังไว้ก่อน</p></div><div data-o aria-live="polite" style="margin-top:14px"></div>`;
+ const S=el.querySelector("select"),M=el.querySelector("[data-m]"),O=el.querySelector("[data-o]"),A10=D.alg.find(x=>x.i==="A010");
+ const run=()=>{const ns=D.x.d.ns.some(d=>d[0]===S.value);M.hidden=!ns;
+  if(!S.value){O.innerHTML='<p class="saved">เลือกยาที่แพ้ เพื่อดูว่ายาในบัญชี รพ. ตัวใดควรเลี่ยง</p>';return}
+  if(ns&&many==null){O.innerHTML='<p class="saved">ตอบอีก 1 ข้อก่อน คำตอบต่างกันทำให้ยาที่ใช้ได้ต่างกัน</p>';return}
+  const res=cross(D.x,S.value,many),ids=[...new Set(res.filter(r=>r.h||["r1","sim","some","grp","x"].includes(r.l)).flatMap(r=>r.ids))],rw=ids.map(i=>D.x.r.find(r=>r.i===i));
+  const own=ns&&!many?D.x.r.find(r=>r.l==="grp"&&r.a.includes(S.value)):null;if(own&&!ids.includes(own.i))rw.unshift(own);
+  const name=[...D.x.d.beta,...D.x.d.ns].find(d=>d[0]===S.value)[1];
+  O.innerHTML=`<article class="rxd"><header><b>เคยแพ้ ${esc(name)}</b>${BADGE}</header><div class="rxv no"><p>${ns?"ถ้าเคยผื่นแพ้ยารุนแรง (SJS/TEN, DRESS) จากยากลุ่มนี้ อย่าใช้ตารางนี้ ให้แพทย์ผู้เชี่ยวชาญตัดสินใจ":"ถ้าเคยผื่นแพ้ยารุนแรง (SJS/TEN, DRESS) ให้เลี่ยง beta-lactam ทั้งหมด ตารางนี้บอกความเหมือนของโครงสร้าง ต้องใช้คู่กับประวัติแพ้ด้านบน"}</p></div>${XL.map(l=>{const g=res.filter(r=>r.l===l&&(r.h||["r1","sim","some","grp","x"].includes(l)));return g.length?`<div class="rxx ${XT[l][1]}"><b>${XT[l][0]}</b><ul>${g.map(r=>`<li>${esc(r.n)}${r.h?"":" <small>ไม่มีในบัญชียา รพ.</small>"}</li>`).join("")}</ul></div>`:""}).join("")}
+  <details class="rxl" style="margin-top:12px"><summary>เหตุผลและข้อความจากแหล่งอ้างอิง</summary><div>${rw.map(r=>item(r.t,r.v,r.s)+(r.n?`<p class="saved">${esc(r.n)}</p>`:"")).join("")}${ns&&!many?item(A10.o+" ("+A10.h+")",A10.v,A10.s):""}</div></details></article>`};
+ S.addEventListener("change",()=>{many=null;press(el.querySelector('[data-seg="m"]'),null);run()});
+ el.addEventListener("click",e=>{const b=e.target.closest('[data-seg="m"] button');if(!b)return;press(b.parentElement,b);many=b.dataset.v==="2";run()});run();
+}
 function allergy(el){
- el.innerHTML=`${seg("h","ประวัติแพ้ยาของผู้ป่วย",ALG.map(x=>[x[0],x[1]]),"")}<div data-r aria-live="polite" style="margin-top:14px"></div>`;
+ el.innerHTML=`${seg("h","ประวัติแพ้ยาของผู้ป่วย",ALG.map(x=>[x[0],x[1]]),"")}<div data-r aria-live="polite" style="margin-top:14px"></div><h3>เทียบแพ้ข้ามกลุ่มรายตัว</h3><div data-x></div>`;
+ crossUI(el.querySelector("[data-x]"));
  const R=el.querySelector("[data-r]"),B=Object.fromEntries(D.alg.map(x=>[x.i,x]));
  R.innerHTML='<p class="saved">เลือกประวัติแพ้ยาเพื่อดูยาที่ใช้ได้ ถ้าไม่ทราบว่าแพ้แบบใด ให้ซักประวัติให้ชัดก่อนเลือก</p>';
- el.addEventListener("click",e=>{const b=e.target.closest("[data-seg] button");if(!b)return;press(b.parentElement,b);const a=ALG.find(x=>x[0]===b.dataset.v),beta=a[0]!=="ns";
+ el.addEventListener("click",e=>{const b=e.target.closest('[data-seg="h"] button');if(!b)return;press(b.parentElement,b);const a=ALG.find(x=>x[0]===b.dataset.v),beta=a[0]!=="ns";
   R.innerHTML=`<article class="rxd"><header><b>${esc(a[1])}</b>${BADGE}</header>${beta&&a[0]!=="scar"?'<div class="rxv no"><p>ใช้เมื่อประวัติไม่ใช่ผื่นแพ้ยารุนแรง (SCAR เช่น SJS/TEN, DRESS) ถ้าใช่ ให้เลือกปุ่ม SCAR</p></div>':""}
    <table class="rxb"><thead><tr><th>ยาที่จะใช้</th><th>คำแนะนำจากแหล่งอ้างอิง</th></tr></thead><tbody>${a[2].map(i=>{const x=B[i];return`<tr data-id="${i}"><td><b>${esc(x.o)}</b><small>${esc(x.h)}</small></td><td>${esc(x.v)}<small>${esc(x.p)}</small></td></tr>`}).join("")}</tbody></table>
-   <ul class="rxn">${beta?"<li>ยังไม่มีตาราง side chain ของ cephalosporin ที่ตรวจแล้ว หน้านี้จึงบอกไม่ได้ว่า cephalosporin ตัวใดมี side chain เหมือน amoxicillin หรือ ampicillin</li><li>ยังไม่มีข้อมูลยาทางเลือกนอกกลุ่ม beta-lactam แยกตามโรคติดเชื้อ</li>":""}<li>แพทย์เป็นผู้ตัดสินใจเรื่องการทดสอบผิวหนังและการทดลองให้ยา</li></ul>${refs(a[2].map(i=>[B[i].s,B[i].o]))}</article>`});
+   <ul class="rxn">${beta?"<li>ดูว่ายาแต่ละตัวมี side chain เหมือนยาที่แพ้หรือไม่ ในส่วนเทียบแพ้ข้ามกลุ่มด้านล่าง</li><li>ยังไม่มีข้อมูลยาทางเลือกนอกกลุ่ม beta-lactam แยกตามโรคติดเชื้อ</li>":""}<li>แพทย์เป็นผู้ตัดสินใจเรื่องการทดสอบผิวหนังและการทดลองให้ยา</li></ul>${refs(a[2].map(i=>[B[i].s,B[i].o]))}</article>`});
 }
 
 // ---------- mount ----------
 const TAB={rn:["ปรับขนาดยาตามไต",renal],wf:["Warfarin",warfarin],pg:["ตั้งครรภ์และให้นม",preg],al:["แพ้ยา ใช้ตัวไหนได้",allergy]};
-window.ARHF=window.ARHF||{};window.ARHF.rx={tabs:Object.keys(TAB),fn:{cg,pick,warf,plan,tabs},mount:async function(root,ctx,k){
+window.ARHF=window.ARHF||{};window.ARHF.rx={tabs:Object.keys(TAB),fn:{cg,pick,warf,plan,tabs,cross},mount:async function(root,ctx,k){
  A=ctx;esc=ctx.esc;if(!TAB[k])k="rn";
  if(!document.getElementById("rx-css")){const s=document.createElement("style");s.id="rx-css";s.textContent=CSS;document.head.appendChild(s)}
  root.classList.add("rx");
