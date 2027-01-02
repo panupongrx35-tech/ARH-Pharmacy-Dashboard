@@ -175,7 +175,7 @@
       msg.innerHTML = (long ? `<strong style="color:light-dark(#b91c1c,#fca5a5)">ตรวจวันหมดอายุก่อนบันทึก: ค่าที่ตั้งไว้คือ ${dShort(exp)} ยาวกว่าคู่มือ (BUD ${esc(f[4])} = ${dShort(book)})</strong><br>` : "") + "ใส่รายการให้แล้ว ตรวจ Lot วันหมดอายุ และจำนวน แล้วกด + บันทึก";
     },
     dil(n) { go("dilute"); type("dq", n); setTimeout(() => { const d = [...doc.querySelectorAll("#dl details")].find(e => e.querySelector("b").textContent === n); if (d) { d.open = true; show(d); } }, 80); },
-    ped(g, kg) { go("peds"); const b = $("pseg").querySelector(`[data-t=${g.tab}]`); if (b) b.click(); if (kg) type("pw", kg); type("pq", g.rows[0].n.replace(/\s*\/$/, "").split(" ")[0]); setTimeout(() => show($("pw")), 80); }, // the weight stays in view above the results
+    ped(g, kg) { go("peds"); if (kg) type("pw", kg); const n = g.rows[0].n.split(/[\s/]/)[0], id = A.pedId(g.tab, g.name, n, g.sec); if (id) A.pickPed(id, true); type("pq", id ? "" : n); setTimeout(() => id && +$("pw").value > 0 ? $("pgo").click() : show($("pw")), 80); }, // with a weight the dose comes into view, without one the weight box does
     arv(kg) { go("arv"); if (kg) type("w", kg); },
     async page(i, n) { A.openSop(i); go("sop"); await wait(() => $("sp" + n)); setTimeout(() => { show($("sopv")); A.sopGo(n); }, 60); },
     async fm(n) { go("docs/fm"); const e = await wait(() => doc.getElementById("fmq")); if (e) type(e, n); },
