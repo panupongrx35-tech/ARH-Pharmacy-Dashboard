@@ -1,5 +1,5 @@
 // Service worker: app shell precached; PDFs cached when opened, and checked with the server each time.
-const VER = "arh-pharm-2027-01-01a";
+const VER = "arh-pharm-2027-01-02d";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "history.js", "lots.js", "cloud.js", "chat.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js",
   "vendor/firebase/10.14.1/firebase-app-compat.js", "vendor/firebase/10.14.1/firebase-auth-compat.js", "vendor/firebase/10.14.1/firebase-firestore-compat.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/icon-32.png",
