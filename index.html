@@ -289,10 +289,11 @@ button,.kpi,.cat li a,nav a,.subnav a{-webkit-tap-highlight-color:transparent;to
 @media(max-width:760px){section{padding-inline:16px;margin-inline:-16px}
  .wrap{padding-inline:16px}.top .wrap{flex-wrap:nowrap;gap:8px;padding-block:9px}.mark{width:40px;height:40px}.top b{font-size:clamp(14px,4.1vw,17px)}.top small{font-size:16px;display:block;line-height:1.2}.clk,.inst{display:none}.thm button{padding:4px 11px;min-height:40px}.thm button[aria-pressed=false]{display:none}.thm button[aria-pressed=true]{background:none;color:#fff;font-weight:600}.top b,.top small{line-height:1.5!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .wrap>div:nth-child(2){flex:1 1 0}.thm{margin-inline-start:0}.status{display:none}
  nav{position:fixed;inset:auto 0 0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
- nav .wrap{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(40,15,55,.28);padding:5px}
+ nav .wrap{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(40,15,55,.28);padding:5px}
  nav .wrap::before{top:5px;bottom:5px;border-radius:19px}nav a{flex-direction:column;justify-content:center;gap:1px;padding:6px 2px;font-size:16px;line-height:1.15;min-height:54px;white-space:nowrap}nav a svg.i{width:22px;height:22px}nav a .s{display:block}nav a .l{display:none}
  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}html{scroll-padding-top:12px}
  body.kb nav{display:none}
+ @media(max-width:340px){nav a .s{font-size:13px}}
  .hero{padding-top:14px}.hcard{grid-template-columns:minmax(0,1fr);gap:6px;border-radius:24px;padding:20px}.hcard .scene{order:-1;max-height:150px}.hcard h1{font-size:32px}.hcard p{margin-bottom:12px}
  .kpis{gap:10px}.kpi{grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px 6px;gap:2px}.kpi svg.i{grid-row:auto;width:22px;height:22px;padding:8px}.kpi strong{font-size:30px!important}
  .ov{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 18px;gap:12px;scroll-padding-inline:16px;scrollbar-width:none}.oc{flex:0 0 min(86%,340px);scroll-snap-align:start;padding:16px}.oc.e .hb{grid-template-columns:minmax(0,1fr)}
@@ -420,32 +421,28 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
 .cat[data-c] summary .ic.big{background:var(--gs);color:var(--gc)}.cat[data-c] summary i{background:var(--gs);color:var(--gc)}
 @media(min-width:761px){nav a{padding:6px 18px 6px 8px}nav a svg.i{box-sizing:content-box;width:18px;height:18px;padding:7px;border-radius:50%;background:var(--gs)}nav a[aria-current=page] svg.i{background:rgba(255,255,255,.2)}}
 @media(max-width:760px){.kpi::after{right:-30px;top:-34px;width:72px;height:72px}}
-/* ===== kids pages: heading band with a syringe / spoon picture. Decoration only: no numbers on the scale, never tied to the dose ===== */
-.kh{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h s" "l s";grid-template-rows:1fr 1fr;column-gap:24px;margin-bottom:18px;padding:12px 24px;border-radius:var(--r);background:linear-gradient(100deg,var(--card),var(--gs));box-shadow:var(--sh)}
-.kh h2{grid-area:h;margin:0 0 4px;align-self:end}.kh .lead{grid-area:l;margin:0;align-self:start}.ks{grid-area:s;width:190px;display:block;overflow:visible}
-.sp{transform:translateY(-34px)}.sdr{opacity:0}.sl,.vl,.vr{transform-box:fill-box;transform-origin:bottom}.spl{transform-box:fill-box;transform-origin:bottom}
-[data-motion=on] .ks :is(.sl,.sp,.vl,.vr,.spn,.spl,.sdr){animation:7s ease-in-out infinite}
-[data-motion=on] .ks .sl{animation-name:sl}[data-motion=on] .ks .sp{animation-name:sp}[data-motion=on] .ks .vl{animation-name:vl}[data-motion=on] .ks .vr{animation-name:vr}
-[data-motion=on] .ks .spn{animation-name:spn}[data-motion=on] .ks .spl{animation-name:spl}[data-motion=on] .ks .sdr{animation-name:sdr;animation-timing-function:ease-in}
-@keyframes sl{0%,6%,82%,100%{transform:scaleY(.105)}38%,50%{transform:none}}
-@keyframes sp{0%,6%,82%,100%{transform:none}38%,50%{transform:translateY(-34px)}}
-@keyframes vl{0%,6%,82%,100%{transform:none}38%,50%{transform:scaleY(.55)}}
-@keyframes vr{0%,6%,82%,100%{transform:none}38%,50%{transform:scaleY(.35)}}
-@keyframes spn{0%,86%,100%{transform:none}92%,95%{transform:translate(8px,-5px)}}
-@keyframes spl{0%,54%{transform:scaleY(0)}82%,90%{transform:none}97%,100%{transform:scaleY(0)}}
-@keyframes sdr{0%,52%,61.9%,71.9%{transform:none;opacity:0}53%,63%,73%{transform:none;opacity:1}60%,70%,80%{transform:translateY(20px);opacity:1}61%,71%,81%,100%{transform:translateY(20px);opacity:0}}
+/* ===== kids pages: heading band, and a syringe / spoon filled to the calculated volume ===== */
+.kh{margin-bottom:18px;padding:16px 24px;border-radius:var(--r);background:linear-gradient(100deg,var(--card),var(--gs));box-shadow:var(--sh)}.kh h2{margin:0 0 4px}.kh .lead{margin:0}
+.syw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}.drug>.syw{grid-column:1/-1}.sy{width:100%;max-width:440px;display:block}.syw small{display:block;color:var(--mute);font-size:16px}
+.sy text{font-size:15px;fill:var(--mute);text-anchor:middle}.sy text.t{font-size:18px;font-weight:800;fill:var(--brand2)}
+.sy .fl1{transform-origin:24px 0;transform:scaleX(var(--l))}.sy .se{transform:translateX(calc(var(--l)*260px))}.sy .th{transform:translateX(calc(var(--l)*56px))}
+.spw{display:flex;flex-wrap:wrap;gap:4px}.spo{width:96px;display:block}.spo .lv{transform-origin:0 40px;transform:scaleY(var(--l))}
+[data-motion=on] .sy .fl1{animation:dr1 1.1s var(--ez)}[data-motion=on] .sy .se{animation:dr2 1.1s var(--ez)}[data-motion=on] .sy .th{animation:dr3 1.1s var(--ez)}[data-motion=on] .spo .lv{animation:dr4 .7s var(--d,0s) ease-out backwards}
+@keyframes dr1{from{transform:scaleX(var(--p))}}@keyframes dr2{from{transform:translateX(calc(var(--p)*260px))}}@keyframes dr3{from{transform:translateX(calc(var(--p)*56px))}}@keyframes dr4{from{transform:scaleY(0)}}
+.pvb{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--gc);border-radius:10px;width:44px;height:44px;display:inline-grid;place-items:center;vertical-align:middle;margin-inline-start:6px;cursor:pointer}.pvb[aria-expanded=true]{background:var(--gp);color:#fff;border-color:var(--gp)}
+.pt tr.pvr td{padding:12px 16px 16px;background:color-mix(in srgb,var(--gs) 45%,var(--card))}.pt tr.pvr td::before{display:none}.pvh{margin:0 0 8px;font-size:19px}.pvh b{display:inline!important}.pvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px}.pvg h4{margin:0 0 2px;font-size:18px}.pvx{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn)}
 /* ===== IV bag on top of the saline page ===== */
 .bagw{grid-template-columns:104px minmax(0,1fr);gap:28px}.bagw dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;max-width:680px}#sbag.mt .lqs,#sbag.mt .drop{display:none}
 .bub{opacity:0}[data-motion=on] .bub{opacity:.55}[data-motion=on] .bub circle{animation:bub 5s ease-in infinite}[data-motion=on] .bub circle:nth-child(2){animation-delay:-1.8s}[data-motion=on] .bub circle:nth-child(3){animation-delay:-3.4s}
 @keyframes bub{0%{transform:none;opacity:0}15%{opacity:1}90%{opacity:1}100%{transform:translateY(-104px);opacity:0}}
-:is(.ks,#sbag).pz *{animation-play-state:paused!important}
-@media(max-width:760px){.kh{grid-template-areas:"h s" "l l";grid-template-rows:auto auto;column-gap:10px;padding:14px 16px;margin-bottom:14px}.kh h2{align-self:center;font-size:24px}.ks{width:124px}
+#sbag.pz *{animation-play-state:paused!important}
+@media(max-width:760px){.kh{padding:14px 16px;margin-bottom:14px}.pt tr.pvr td{padding:12px!important}
  #sbag{padding:14px 16px;margin-bottom:14px}.bagw{grid-template-columns:78px minmax(0,1fr);gap:16px}.bagw dl{grid-template-columns:minmax(0,1fr);gap:6px}.bagh{font-size:19px;margin-bottom:6px}}
-@media print{.ks{display:none}}
+@media print{.pvr,.pvb{display:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/></symbol><symbol id="i-syringe" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></symbol><symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol><symbol id="i-app" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-hosp" viewBox="0 0 24 24"><path d="M12 6v4M14 8h-4"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V5l-6-3-6 3v17"/><path d="M4 10H2v12h20V10h-2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-sop" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol><symbol id="i-req" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="cSp"><path d="M6 6v20q0 14 14 14h12q14 0 14-14V6z"/></clipPath><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7z"/><path d="m8.5 8.5 7 7"/></symbol><symbol id="i-syringe" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></symbol><symbol id="i-baby" viewBox="0 0 24 24"><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol><symbol id="i-app" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-hosp" viewBox="0 0 24 24"><path d="M12 6v4M14 8h-4"/><path d="M14 22v-4a2 2 0 0 0-4 0v4"/><path d="M18 22V5l-6-3-6 3v17"/><path d="M4 10H2v12h20V10h-2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-sop" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></symbol><symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol><symbol id="i-req" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol></svg>
 <header class="top"><div class="wrap">
   <button type="button" class="mark logo" id="mk" aria-label="โลโก้ กดเพื่อเปลี่ยน" title="เปลี่ยนโลโก้"></button>
   <div><b>ARH Pharmacy Dashboard</b><small>โรงพยาบาลอรัญประเทศ · กลุ่มงานเภสัชกรรม งานผลิตยา</small></div>
@@ -513,7 +510,7 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
 </section>
 
 <section id="v-arv" hidden>
-  <div class="kh"><h2>คำนวณยา ARV น้ำ สำหรับทารกที่คลอดจากมารดาติดเชื้อ HIV</h2><p class="lead">ใส่น้ำหนักและเลือกกลุ่มผู้ป่วย ระบบคำนวณขนาดยาต่อครั้งและจำนวนขวดที่ต้องจ่ายถึงวันนัด</p><svg class="ks ks-a" viewBox="0 0 220 160" aria-hidden="true"><ellipse cx="110" cy="154" rx="96" ry="5" fill="var(--gc)" opacity=".13"/><clipPath id="kb28-106-34"><rect x="28" y="106" width="34" height="46" rx="8"/></clipPath><g clip-path="url(#kb28-106-34)"><rect x="28" y="106" width="34" height="46" fill="var(--card)"/><rect class="" x="28" y="122.1" width="34" height="29.9" fill="#c084fc"/></g><rect x="28" y="106" width="34" height="46" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><rect x="33" y="95" width="24" height="10" rx="3" fill="#a855f7"/><rect x="28" y="124" width="34" height="18" fill="#fff"/><path d="M34 130h20M34 136h12" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><clipPath id="kb158-106-34"><rect x="158" y="106" width="34" height="46" rx="8"/></clipPath><g clip-path="url(#kb158-106-34)"><rect x="158" y="106" width="34" height="46" fill="var(--card)"/><rect class="" x="158" y="122.1" width="34" height="29.9" fill="#38bdf8"/></g><rect x="158" y="106" width="34" height="46" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><rect x="163" y="95" width="24" height="10" rx="3" fill="#0284c7"/><rect x="158" y="124" width="34" height="18" fill="#fff"/><path d="M164 130h20M164 136h12" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><clipPath id="kb88-114-44"><rect x="88" y="114" width="44" height="38" rx="8"/></clipPath><g clip-path="url(#kb88-114-44)"><rect x="88" y="114" width="44" height="38" fill="var(--card)"/><rect class="vl" x="88" y="127.3" width="44" height="24.7" fill="#fb923c"/></g><rect x="88" y="114" width="44" height="38" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><path d="M100 114v-7M120 114v-7" stroke="var(--gc)" stroke-width="3" stroke-linecap="round"/><rect x="98" y="40" width="24" height="56" rx="3" fill="var(--card)"/><rect class="sl" x="99.5" y="58" width="21" height="38" fill="#fb923c"/><g class="sp" fill="var(--gc)"><rect x="106" y="36" width="8" height="54" opacity=".45"/><rect x="99.5" y="88" width="21" height="5" rx="1.5"/><rect x="97" y="33" width="26" height="5" rx="2.5"/></g><g fill="none" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="98" y="40" width="24" height="56" rx="3"/><path d="M90 40h40"/><path d="M105 96h10l-2 12h-6z"/><path d="M113 54h8M116 64h5M113 74h8M116 84h5" stroke-width="2"/></g></svg></div>
+  <div class="kh"><h2>คำนวณยา ARV น้ำ สำหรับทารกที่คลอดจากมารดาติดเชื้อ HIV</h2><p class="lead">ใส่น้ำหนักและเลือกกลุ่มผู้ป่วย ระบบคำนวณขนาดยาต่อครั้งและจำนวนขวดที่ต้องจ่ายถึงวันนัด</p></div>
   <div class="grid2">
     <form class="panel" id="af">
       <label for="w">น้ำหนักทารก (kg)</label>
@@ -531,12 +528,12 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
 </section>
 
 <section id="v-dilute" hidden>
-  <div class="kh"><h2>การเจือจางยาฉีดสำหรับเด็ก</h2><p class="lead">อ้างอิง Pediatric Injectable Drugs 11th ed. และปรับ 22 รายการ (ธ.ค. 2026) ตามเอกสารกำกับยาและมาตรฐาน ASHP · กดชื่อยาเพื่อดูรายละเอียด</p><svg class="ks ks-d" viewBox="0 0 220 160" aria-hidden="true"><ellipse cx="110" cy="154" rx="96" ry="5" fill="var(--gc)" opacity=".13"/><clipPath id="kb88-112-44"><rect x="88" y="112" width="44" height="40" rx="8"/></clipPath><g clip-path="url(#kb88-112-44)"><rect x="88" y="112" width="44" height="40" fill="var(--card)"/><rect class="vr" x="88" y="126" width="44" height="26" fill="#38bdf8"/></g><rect x="88" y="112" width="44" height="40" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><rect x="95" y="104" width="30" height="9" rx="3" fill="#0284c7"/><rect x="98" y="40" width="24" height="56" rx="3" fill="var(--card)"/><rect class="sl" x="99.5" y="58" width="21" height="38" fill="#38bdf8"/><g class="sp" fill="var(--gc)"><rect x="106" y="36" width="8" height="54" opacity=".45"/><rect x="99.5" y="88" width="21" height="5" rx="1.5"/><rect x="97" y="33" width="26" height="5" rx="2.5"/></g><g fill="none" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="98" y="40" width="24" height="56" rx="3"/><path d="M90 40h40"/><path d="M105 96h10v6h-10z"/><path d="M110 102v22" stroke-width="2"/><path d="M113 54h8M116 64h5M113 74h8M116 84h5" stroke-width="2"/></g><g><path d="M176 34v8M170 38a6 6 0 0 1 12 0" fill="none" stroke="var(--gc)" stroke-width="3" stroke-linecap="round"/><path d="M160 44h32a6 6 0 0 1 6 6v40c0 9-9 14-22 14s-22-5-22-14V50a6 6 0 0 1 6-6z" fill="var(--card)" stroke="var(--gc)" stroke-width="3"/><path d="M156 66h40v24c0 8-8 12-20 12s-20-4-20-12z" fill="#38bdf8" opacity=".55"/><path d="M176 105v8q0 14 12 14" fill="none" stroke="var(--gc)" stroke-width="3" stroke-linecap="round"/></g><clipPath id="kb30-116-30"><rect x="30" y="116" width="30" height="36" rx="8"/></clipPath><g clip-path="url(#kb30-116-30)"><rect x="30" y="116" width="30" height="36" fill="var(--card)"/><rect class="" x="30" y="128.6" width="30" height="23.4" fill="#e2e8f0"/></g><rect x="30" y="116" width="30" height="36" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><rect x="33" y="107" width="24" height="10" rx="3" fill="#f59e0b"/></svg></div>
+  <div class="kh"><h2>การเจือจางยาฉีดสำหรับเด็ก</h2><p class="lead">อ้างอิง Pediatric Injectable Drugs 11th ed. และปรับ 22 รายการ (ธ.ค. 2026) ตามเอกสารกำกับยาและมาตรฐาน ASHP · กดชื่อยาเพื่อดูรายละเอียด</p></div>
   <div class="search" style="margin-bottom:14px"><input id="dq" type="search" placeholder="ค้นหาชื่อยา หรือสารละลาย เช่น D5W" aria-label="ค้นหายาฉีด"></div>
   <div class="dl" id="dl"></div>
 </section>
 <section id="v-peds" hidden>
-  <div class="kh"><h2>คำนวณขนาดยาในเด็กตามน้ำหนัก</h2><p class="lead">จากแท็บ Pediatric Dose และ Pediatric ATB · ใส่น้ำหนัก (หรือ IBW) แล้วขนาดยา mg และปริมาตร mL/เม็ด ต่อครั้งจะคำนวณใหม่ทั้งตาราง</p><svg class="ks ks-p" viewBox="0 0 220 160" aria-hidden="true"><ellipse cx="110" cy="154" rx="96" ry="5" fill="var(--gc)" opacity=".13"/><clipPath id="kb26-92-42"><rect x="26" y="92" width="42" height="60" rx="8"/></clipPath><g clip-path="url(#kb26-92-42)"><rect x="26" y="92" width="42" height="60" fill="var(--card)"/><rect class="" x="26" y="113" width="42" height="39" fill="#fb923c"/></g><rect x="26" y="92" width="42" height="60" rx="8" fill="none" stroke="var(--gc)" stroke-width="3"/><rect x="32" y="80" width="30" height="10" rx="3" fill="#0f766e"/><rect x="26" y="120" width="42" height="18" fill="#fff"/><path d="M32 126h28M32 132h20" stroke="#0f766e" stroke-width="2" stroke-linecap="round"/><g class="spn"><path d="M84 131h52q56-2 72-22" fill="none" stroke="var(--gc)" stroke-width="6" stroke-linecap="round"/><path d="M80 129h60c0 14-12 21-30 21s-30-7-30-21z" fill="var(--card)" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round"/><path class="spl" d="M85 133h50c-2 9-12 13-25 13s-23-4-25-13z" fill="#fb923c"/></g><path class="sdr" d="M110 108c3 5 4 6 4 8a4 4 0 0 1-8 0c0-2 1-3 4-8z" fill="#fb923c"/><rect x="98" y="40" width="24" height="56" rx="3" fill="var(--card)"/><rect class="sl" x="99.5" y="58" width="21" height="38" fill="#fb923c"/><g class="sp" fill="var(--gc)"><rect x="106" y="36" width="8" height="54" opacity=".45"/><rect x="99.5" y="88" width="21" height="5" rx="1.5"/><rect x="97" y="33" width="26" height="5" rx="2.5"/></g><g fill="none" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="98" y="40" width="24" height="56" rx="3"/><path d="M90 40h40"/><path d="M105 96h10l-2 12h-6z"/><path d="M113 54h8M116 64h5M113 74h8M116 84h5" stroke-width="2"/></g></svg></div>
+  <div class="kh"><h2>คำนวณขนาดยาในเด็กตามน้ำหนัก</h2><p class="lead">จากแท็บ Pediatric Dose และ Pediatric ATB · ใส่น้ำหนัก (หรือ IBW) แล้วขนาดยา mg และปริมาตร mL/เม็ด ต่อครั้งจะคำนวณใหม่ทั้งตาราง</p></div>
   <div class="grid2" style="margin-bottom:18px">
     <form class="panel" id="pf">
       <label for="pw">น้ำหนัก / IBW (kg)</label>
@@ -548,7 +545,7 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
     <div class="panel">
       <div class="seg" role="tablist" id="pseg"><button type="button" data-t="dose" aria-pressed="true">ยาทั่วไป (Pediatric Dose)</button><button type="button" data-t="atb" aria-pressed="false">ยาปฏิชีวนะ / ยาต้านไวรัส (ATB)</button></div>
       <input id="pq" type="search" placeholder="ค้นหายา เช่น Paracetamol, Amoxicillin" aria-label="ค้นหายาเด็ก" style="margin-top:12px">
-      <p class="saved">ตัวเลขที่ขึ้นสีชมพูคือเกินขนาดสูงสุดตามชีต · แถวที่ให้ขนาดตามช่วงอายุจะไม่เปลี่ยนตามน้ำหนัก</p>
+      <p class="saved">ตัวเลขที่ขึ้นสีชมพูคือเกินขนาดสูงสุดตามชีต · แถวที่ให้ขนาดตามช่วงอายุจะไม่เปลี่ยนตามน้ำหนัก · กดรูปเข็มในช่อง mL เพื่อดูภาพ syringe และช้อนตามขนาดที่คำนวณ</p>
     </div>
   </div>
   <div class="scroll"><table class="pt stack" id="pt"></table></div>
@@ -646,6 +643,7 @@ nav .wrap::before{background:var(--gp)}nav a{color:var(--ink)}nav a svg.i{color:
   </div>
   <div class="warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>NaCl จะเจือจางลงตามปริมาตร glucose ที่เติม ดูค่า "ได้ NaCl" ทุกครั้ง · Osmolarity คิดจาก dextrose monohydrate 50.5 mOsm/L ต่อ 1% และ NaCl 342 mOsm/L ต่อ 1% · หลอดเลือดส่วนปลายไม่ควรเกิน ~900 mOsm/L · ตรวจสอบกับคำสั่งแพทย์และขีดจำกัด osmolarity ของหลอดเลือดส่วนปลายก่อนเตรียมทุกครั้ง</span></div>
 </section>
+<section id="v-rx" hidden><div id="rxm"></div></section>
 </div></main>
 <footer><div class="wrap">ข้อมูลจาก Google Sheet “รวมงานผลิตรพ.อรัญประเทศ” · ค่าที่กรอกจำไว้ในเครื่องนี้ บันทึกการผลิต อุณหภูมิ และประวัติใบเบิกใช้ร่วมกันทุกเครื่องเมื่อเข้าสู่ระบบ<span class="copy-r">© 2026 ภก.ภาณุพงศ์ ชิดเชื้อ · โรงพยาบาลอรัญประเทศ (ARH Pharmacy Dashboard). All rights reserved.</span></div></footer>
 
@@ -736,6 +734,15 @@ function renderKpis(){
  const v=location.hash.slice(1)||"links";document.querySelectorAll(".kpi").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
 }
 const f=(n,d=2)=>Number.isFinite(n)?n.toLocaleString("th-TH",{maximumFractionDigits:d}):"–";
+// ---- syringe and spoon pictures: always filled to the volume in the table, rounded the same way. They draw once to the mark and stay there. ----
+const SYS=[[1,.1,.02,.2],[3,.5,.1,.5],[5,1,.2,1],[10,1,.5,2],[20,5,1,5],[50,10,2,10]],SYP={}; // size mL, long tick, short tick, number every
+function syringe(ml,lab,id){const S=SYS.find(x=>ml<=x[0]+1e-9);if(!(ml>0)||!S)return"";const [z,a,b,c]=S,l=ml/z,o=SYP[id],p=o&&o[0]===z?o[1]:0,x=24+l*260;SYP[id]=[z,l];let t="",n="";
+ const near=(v,s)=>Math.abs(v/s-Math.round(v/s))<1e-6;for(let i=0,v=0;v<=z+1e-9;v=++i*b){const X=(24+v/z*260).toFixed(1);t+=`M${X} 56v-${near(v,a)?13:7}`;if(near(v,c))n+=`<text x="${X}" y="74">${+v.toFixed(2)}</text>`}
+ return`<div style="flex:1 1 280px"><svg class="sy" viewBox="0 0 360 80" aria-hidden="true" style="--l:${l};--p:${p}"><g class="th" fill="var(--gc)"><rect x="226" y="35" width="66" height="10" opacity=".45"/><rect x="290" y="26" width="6" height="28" rx="3"/></g><path d="M4 37h12v-4h8v14h-8v-4H4z" fill="var(--card)" stroke="var(--gc)" stroke-width="2"/><rect x="24" y="24" width="260" height="32" fill="var(--card)"/><rect x="24" y="35" width="260" height="10" fill="var(--gc)" opacity=".3"/><rect class="fl1" x="24" y="24" width="260" height="32" fill="#fb923c"/><rect class="se" x="24" y="24" width="7" height="32" fill="var(--gc)"/><path d="${t}" stroke="light-dark(#0e1726,#fff)" stroke-width="1.5"/><path d="M284 18v44M24 24h260v32H24z" fill="none" stroke="var(--gc)" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x} 22v36" stroke="var(--brand2)" stroke-width="2.5"/><text class="t" x="${Math.min(316,Math.max(36,x))}" y="15">${lab} mL</text>${n}</svg><small>syringe ขนาด ${z} mL</small></div>`}
+const spoonOne=(v,i)=>`<svg class="spo" viewBox="0 0 96 46" aria-hidden="true" style="--l:${v/5};--d:${.9+i*.35}s"><path d="M46 14q24 2 46-8" fill="none" stroke="var(--gc)" stroke-width="5" stroke-linecap="round"/><g clip-path="url(#cSp)"><path d="M6 6h40v34H6z" fill="var(--card)"/><rect class="lv" x="6" y="10" width="40" height="30" fill="#fb923c"/></g><path d="M6 25h9" stroke="light-dark(#0e1726,#fff)" stroke-width="1.5"/><path d="M6 6v20q0 14 14 14h12q14 0 14-14V6" fill="none" stroke="var(--gc)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+function spoon(ml){if(ml<2.5)return`<small>น้อยกว่า 2.5 mL ใช้ syringe ไม่แสดงช้อน</small>`;if(ml>20)return"";const n=Math.floor(ml/5+1e-9),r=+(ml-n*5).toFixed(2),o=[...Array(n).fill(5),...(r>0?[r]:[])];
+ return`<div><div class="spw">${o.map(spoonOne).join("")}</div><small>ช้อนยาขนาด 5 mL: ${n?`เต็ม ${n} ช้อน`:""}${n&&r>0?" + ":""}${r>0?`${f(r,2)} mL`:""}</small></div>`}
+const volR=t=>parseFloat(String(t).replace(/,/g,"")); // the number exactly as the table shows it
 function renderArv(){
  const w=parseFloat($("w").value),bt=parseFloat($("bt").value),wk=parseFloat($("wk").value);
  const g=ARV[+$("g").value]||ARV[0];
@@ -745,7 +752,7 @@ function renderArv(){
   return`<div class="drug"><div><b>${n}</b><small>${mk} mg/kg/dose · ทุก ${h} ชม. (วันละ ${per} ครั้ง)</small></div>
   <div><small>ต่อครั้ง</small><span class="big">${f(ml,2)}</span> mL<small>${f(mg,2)} mg</small></div>
   <div><small>รวม ${f(wk,0)} สัปดาห์</small><span class="big">${f(tot,1)}</span> mL</div>
-  <div><small>จ่ายยา</small><span class="big">${Math.ceil(b-1e-9)}</span> ขวด<small>คำนวณได้ ${f(b,2)} ขวด</small></div></div>`;
+  <div><small>จ่ายยา</small><span class="big">${Math.ceil(b-1e-9)}</span> ขวด<small>คำนวณได้ ${f(b,2)} ขวด</small></div>${w>=.3&&w<=20?`<div class="syw">${syringe(volR(f(ml,2)),f(ml,2),"a"+n)}</div>`:""}</div>`;
  }).join("");
 }
 // Split into lines before escaping, because an escaped "<" also contains a semicolon.
@@ -909,15 +916,28 @@ function pcell(a,b,k,sc){
  if(num(A)&&num(B))return v(A)+" – "+v(B);
  return [A,B].filter(Boolean).map(v).join(" ");
 }
+// Which rows get a picture: a liquid with a volume in mL. Tablets, capsules, sachets and the IV/ETT row do not.
+function pvVals(r,k,sc,prep){if(/tab|cap\b|sac\b|amp\b|suppo/i.test(prep)||!(/mL/i.test(prep)||/mL\s*\/\s*kg/i.test(r[3]+r[5])))return null;const g=[9,10].filter(i=>num(r[i]));return g.length?g.map((i,n)=>({ml:+r[i]*(sc?k:1),mg:num(r[7+n])?+r[7+n]*(sc?k:1):null})):null}
+// MAX written in the sheet for this drug. Returns the text it breaks, so an overdose is never drawn as a dose to draw up.
+function pvOver(v,mx,iv,w){const q=String(iv).match(/q\s*(\d+)/),n=q?24/+q[1]:1;return mx.find(t=>{const day=/day/i.test(t),m=re=>[...t.matchAll(re)].map(x=>+x[1]),e=1+1e-6;
+  const ml=m(/([\d.]+)\s*mL/gi);if(ml.length)return v.ml*(day?n:1)>Math.min(...ml)*e;if(v.mg==null)return false;
+  const mk=t.match(/([\d.]+)\s*mkDay/i);if(mk)return v.mg*n/w>+mk[1]*e;const g=[...t.matchAll(/([\d.]+)\s*(mg|gm)\b/gi)].map(x=>x[1]*(/gm/i.test(x[2])?1000:1));return g.length>0&&v.mg*(day?n:1)>Math.min(...g)*e})}
+let pvSel=null;
+function pvRow(b,w){const two=b.pv.length>1,nm=[b.nm,b.prep0].filter(Boolean).join(" · ");let h;
+ if(!(w>=.5&&w<=100))h=`<p class="pvx">ใส่น้ำหนัก 0.5–100 kg เพื่อดูภาพ</p>`;
+ else h=`<div class="pvg">${b.pv.map((v,i)=>{const o=b.over?"ค่าสูงสุดในชีต":pvOver(v,b.mx,b.iv,w),r=volR(fmt(v.ml));return`<div>${two?`<h4>${i?"ขนาดสูง":"ขนาดต่ำ"} ${fmt(v.ml)} mL</h4>`:""}${o?`<p class="pvx"><b>ไม่แสดงภาพ</b> เพราะ ${fmt(v.ml)} mL เกิน ${esc(o)}</p>`:`<div class="syw">${syringe(r,fmt(v.ml),"p"+b.id+"-"+i)||`<small>${fmt(v.ml)} mL อยู่นอกช่วงที่แสดงภาพได้ (ไม่เกิน 50 mL)</small>`}${b.oral?spoon(r):""}</div>`}</div>`}).join("")}</div>`;
+ return`<tr class="pvr"><td colspan="8" data-l=""><p class="pvh"><b>${esc(nm)}</b> ต่อครั้ง${b.fix?" (ขนาดตามช่วงอายุ)":` น้ำหนัก ${w>0?f(w):"–"} kg`}${b.mx.length?` · <span class="mx">${esc(b.mx.join(" · "))}</span>`:""}</p>${h}</td></tr>`}
 function renderPeds(){
  const w=parseFloat($("pw").value),k=w>0?w/PD.b[PT]:1,q=$("pq").value.trim().toLowerCase();
- const rows=PD[PT]||[];let out=[],sec="",drug="",lastMax=null,lastIdx=-1;
+ const rows=PD[PT]||[];let out=[],sec="",drug="",lastMax=null,lastIdx=-1,gid=0,word="",slash=false,prep="",nm="",own;const gmx={};
  const body=[];
  rows.forEach(r=>{
   r=Array.from({length:14},(_,i)=>String(r[i]??""));
   if(String(r[7]).trim()==="Min"&&String(r[8]).trim()==="Max"){sec=r[1].trim();const nt=(r[13]||"").replace(/^←\s*/,"").trim();body.push({sec,note:nt.toLowerCase()===sec.toLowerCase()?"":nt});return}
   if(!r.slice(1).some(x=>x.trim()))return;
-  if(r[1].trim())drug=r[1].trim();
+  if(r[1].trim()){drug=r[1].trim();const W=drug.match(/^\S+( [A-Z]\b)?/)[0].toLowerCase();if(!/^\(/.test(drug))nm=drug;if(!/^\(/.test(drug)&&!slash&&W!==word){gid++;word=W}slash=/\/$/.test(drug);prep=""}
+  if(r[2].trim())prep=r[2].trim();
+  own=[];for(const t of [r[3],r[13],r[12]]){const m=t.match(/MAX[^\]]*/);if(m){const g=gmx[gid]=gmx[gid]||[],x=m[0].trim();own.push(x);if(!g.includes(x))g.push(x)}}
   const sc=!r[4].trim()||/kg|mk/i.test(r[5]);
   let mg,ml,iv=r[11];
   if(r[8].trim()==="IV / IO"){mg="";ml=`IV/IO ${fmt(+r[9]*k)} · ETT ${fmt(+r[11]*k)}`;iv=""}
@@ -929,16 +949,17 @@ function renderPeds(){
   if(c!=null&&lastIdx>=0&&lastMax!=null&&lastMax>c)body[lastIdx].over=true;
   const mx=[r[7],r[8]].filter(num).map(x=>+x*(sc?k:1));
   if(mx.length){lastMax=Math.max(...mx);lastIdx=body.length}
-  body.push({drug,name:r[1].trim(),prep:r[2],dose:r[3],age:r[4],appr:r[5]+(r[7]&&!num(r[7])&&!cap(r[7])&&!r[8]?"":""),txt:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?r[7]:"",mg:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?"":mg,ml,iv,note:r[13]||r[12]||""});
+  body.push({drug,name:r[1].trim(),prep:r[2],dose:r[3],age:r[4],appr:r[5]+(r[7]&&!num(r[7])&&!cap(r[7])&&!r[8]?"":""),txt:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?r[7]:"",mg:(!num(r[7])&&!cap(r[7])&&r[7].trim()&&!r[8].trim()&&!r[9].trim())?"":mg,ml,iv,note:r[13]||r[12]||"",id:PT+body.length,mx:own.length?own:gmx[gid]=gmx[gid]||[],nm:nm===drug||!/^\(/.test(drug)?drug:nm+" "+drug,prep0:prep,fix:!sc,oral:/\/\s*5\s*mL|bottle/i.test(prep)||/milk/i.test(drug),pv:ml&&r[8].trim()!=="IV / IO"?pvVals(r,k,sc,prep):null});
  });
  const hit=b=>!q||[b.drug,b.prep,b.dose,b.appr,b.sec].join(" ").toLowerCase().includes(q);
- let curSec=null;
+ const vis=(()=>{let c=null;return body.filter(b=>{if(b.sec){c=b;return false}return hit(b)||(c&&q&&c.sec.toLowerCase().includes(q))})})(),can=vis.filter(b=>b.pv);
+ const sel=pvSel==="-"?null:(can.find(b=>b.id===pvSel)||can[0]);let curSec=null;
  $("pt").innerHTML=`<thead><tr><th>ยา</th><th>รูปแบบ</th><th>ขนาดยา</th><th>ช่วงอายุ / ขนาดโดยประมาณ</th><th>mg ต่อครั้ง</th><th>mL หรือ เม็ด</th><th>ความถี่</th><th>หมายเหตุ</th></tr></thead><tbody>`+
  body.map(b=>{
   if(b.sec){curSec=b;return""}
   if(!hit(b)&&!(curSec&&q&&curSec.sec.toLowerCase().includes(q)))return"";
   let h="";if(curSec&&!curSec.done){curSec.done=1;h=`<tr class="sec"><td colspan="8">${esc(curSec.sec)} <span style="font-weight:500;color:var(--mute);font-size:14px">${esc(curSec.note)}</span></td></tr>`}
-  return h+`<tr><td class="d">${b.name?`<b>${esc(b.name)}</b>`:""}</td><td>${esc(b.prep)}</td><td>${esc(b.dose)}</td><td>${esc([b.age,b.appr,b.txt].filter(x=>x&&x.trim()).join(" · "))}</td><td class="n${b.over?" over":""}">${esc(b.mg)}${b.over?" (เกิน max)":""}</td><td class="n">${esc(b.ml)}</td><td>${esc(b.iv)}</td><td>${/MAX/i.test(b.note)?`<span class="mx">${esc(b.note)}</span>`:esc(b.note)}</td></tr>`;
+  return h+`<tr><td class="d">${b.name?`<b>${esc(b.name)}</b>`:""}</td><td>${esc(b.prep)}</td><td>${esc(b.dose)}</td><td>${esc([b.age,b.appr,b.txt].filter(x=>x&&x.trim()).join(" · "))}</td><td class="n${b.over?" over":""}">${esc(b.mg)}${b.over?" (เกิน max)":""}</td><td class="n">${esc(b.ml)}${b.pv?`<button type="button" class="pvb" data-id="${b.id}" aria-expanded="${b===sel}" aria-label="ภาพตวงยา ${esc(b.drug)}" title="ภาพตวงยา"><svg class="i" aria-hidden="true"><use href="#i-syringe"/></svg></button>`:""}</td><td>${esc(b.iv)}</td><td>${/MAX/i.test(b.note)?`<span class="mx">${esc(b.note)}</span>`:esc(b.note)}</td></tr>`+(b===sel?pvRow(b,w):"");
  }).join("")+`</tbody>`;
  if(!$("pt").tBodies[0].rows.length)$("pt").tBodies[0].innerHTML=`<tr><td colspan="8" class="empty">ไม่พบยาที่ตรงกับ “${esc(q)}”</td></tr>`;
 }
@@ -954,6 +975,7 @@ if(ST.pt)PT=ST.pt;
 $("pf").addEventListener("input",()=>{ST.ped={pw:$("pw").value,pa:$("pa").value,pu:$("pu").value};save();ibw();renderPeds()});
 $("pf").addEventListener("submit",e=>e.preventDefault());
 $("pq").addEventListener("input",renderPeds);
+$("pt").addEventListener("click",e=>{const b=e.target.closest(".pvb");if(!b)return;const id=b.dataset.id;pvSel=b.getAttribute("aria-expanded")==="true"?"-":id;renderPeds();const n=$("pt").querySelector(`.pvb[data-id="${id}"]`);if(n)n.focus({preventScroll:true})});
 $("pseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;PT=b.dataset.t;ST.pt=PT;save();for(const x of $("pseg").children)x.setAttribute("aria-pressed",x===b);renderPeds()});
 for(const x of $("pseg").children)x.setAttribute("aria-pressed",x.dataset.t===PT);
 ibw();
@@ -1019,7 +1041,7 @@ async function sopSave(){
 }
 
 // ---- เอกสาร/แบบฟอร์ม (lazy modules) ----
-const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js",pl:"forms/prodlog.js",ri:"forms/reqimport.js"};
+const FMV="2569-07-26",FKEY="arh-fm-v1",FMODS={fm:"forms/formulary.js",cs:"forms/cssd.js",tp:"forms/temp.js",sp:"forms/special.js",pl:"forms/prodlog.js",ri:"forms/reqimport.js",rx:"forms/drugref.js"};
 window.ARHF=window.ARHF||{};
 let fmP=null;const modP={},mounted={};let DK=null;
 function getFormulary(){if(fmP)return fmP;fmP=(async()=>{try{const c=JSON.parse(localStorage.getItem(FKEY)||"null");if(c&&c.v===FMV&&Array.isArray(c.d))return c}catch{}
@@ -1190,21 +1212,23 @@ function applyTheme(){const m=["dark","light"].includes(ST.theme)?ST.theme:"auto
 $("thm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.theme=b.dataset.m;save();applyTheme()});
 applyTheme();
 // ---- grouped navigation ----
-const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["formula","สูตรตำรับ"],["sop","SOP / คู่มือ"]]]];
+const GROUPS=[["home","หน้าหลัก","grid",[["links","ลิงก์งาน"]]],["kids","ยาเด็ก","baby",[["arv","ARV ทารก"],["dilute","เจือจางยาฉีด"],["peds","ขนาดยาตามน้ำหนัก"]]],["sal","คำนวณน้ำเกลือ","drop",[["saline","คำนวณน้ำเกลือ"]]],["rx","Clinical","pill",[["rx/rn","Renal dosing"],["rx/wf","Warfarin calculator"],["rx/pg","Pregnancy & Lactation"],["rx/al","Drug & Cross allergy"]]],["forms","ใบเบิก/แบบฟอร์ม","req",[["req","ใบเบิกยาเคมี/น้ำเกลือ"],["docs/pl","บันทึกการผลิตยา"],["docs/cs","หน่วยจ่ายกลาง"],["docs/tp","บันทึกอุณหภูมิ"],["docs/sp","ขออนุมัติยากรณีพิเศษ"]]],["ref","คู่มือ/บัญชียา","book",[["docs/fm","บัญชียา ปีงบ 69"],["formula","สูตรตำรับ"],["sop","SOP / คู่มือ"]]]];
 ST.gl=ST.gl||{};
 const groupOf=key=>GROUPS.find(g=>g[3].some(([k])=>k===key))||GROUPS[0];
 function renderNav(key){const g=groupOf(key);ST.gl[g[0]]=key;document.documentElement.dataset.g=g[0];
- $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg><span class="l">${G[1]}</span><span class="s">${({sal:"น้ำเกลือ",forms:"แบบฟอร์ม",ref:"คู่มือ"})[G[0]]||G[1]}</span></a>`).join("");
+ $("gnav").innerHTML=GROUPS.map(G=>`<a href="#${G===g?key:(ST.gl[G[0]]||G[3][0][0])}" data-g="${G[0]}"${G===g?' aria-current="page"':""}><svg class="i" aria-hidden="true"><use href="#i-${G[2]}"/></svg><span class="l">${G[1]}</span><span class="s">${({sal:"น้ำเกลือ",forms:"ฟอร์ม",ref:"คู่มือ"})[G[0]]||G[1]}</span></a>`).join("");
  const sn=$("subnav");sn.hidden=g[3].length<2;sn.innerHTML=g[3].map(([k,t])=>`<a href="#${k}" role="tab"${k===key?' aria-current="page" aria-selected="true"':' aria-selected="false"'}>${t}</a>`).join("");
  document.querySelector(".hero").hidden=g[0]!=="home";navMoved(key);}
 function route(){
- const V=["links","arv","dilute","peds","req","formula","sop","docs","saline"],h=location.hash.slice(1),hv=h.split("/")[0],v=V.includes(hv)?hv:"links";
+ const V=["links","arv","dilute","peds","req","formula","sop","docs","saline","rx"],h=location.hash.slice(1),hv=h.split("/")[0],v=V.includes(hv)?hv:"links";
  for(const s of V)$("v-"+s).hidden=s!==v;
  if(v==="req")loadMod("ri").then(m=>m.mount($("rold"),window.ARH)).catch(()=>{$("rold").textContent="โหลดส่วนใบเบิกเดิมไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง"});
  if(v==="docs")openDocTab(h.split("/")[1]||DK||ST.dk||"fm");
+ const rx=["rn","wf","pg","al"].includes(h.split("/")[1])?h.split("/")[1]:"rn";
+ if(v==="rx")loadMod("rx").then(m=>m.mount($("rxm"),window.ARH,rx)).catch(()=>{$("rxm").innerHTML='<p class="dload">โหลดส่วนนี้ไม่สำเร็จ ลองเปิดหน้าใหม่อีกครั้ง</p>'});
  if(v==="formula"&&!fCur&&innerWidth>900)openForm((ST.fsel[0])||FORM[0][0]);
  if(v==="sop"&&sopCur<0)openSop(Math.min(SOPS.length-1,Math.max(0,+ST.sop||0)));
- renderNav(v==="docs"?"docs/"+(h.split("/")[1]||DK||ST.dk||"fm"):v);save();
+ renderNav(v==="docs"?"docs/"+(h.split("/")[1]||DK||ST.dk||"fm"):v==="rx"?"rx/"+rx:v);save();
 }
 $("g").innerHTML=ARV.map((g,i)=>`<option value="${i}">${esc(g[0])}</option>`).join("");
 if(ST.arv)for(const k of ["w","g","bt","wk"])if(ST.arv[k]!=null&&ST.arv[k]!=="")$(k).value=ST.arv[k];
@@ -1329,8 +1353,8 @@ new MutationObserver(bag).observe($("sres"),{childList:true});
 const pick=m=>{bagSel=m.dataset.n;bag()};$("sres").addEventListener("click",e=>{const m=e.target.closest(".mix[role=button]");if(m)pick(m)});$("sres").addEventListener("keydown",e=>{const m=e.target.closest(".mix[role=button]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(m)}});
 // scene: pause off screen, light parallax with a mouse
 new IntersectionObserver(([x])=>root.classList.toggle("idle",!x.isIntersecting)).observe($("scene"));
-// kids pictures and the IV bag stop while off screen
-{const o=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle("pz",!x.isIntersecting)));document.querySelectorAll(".ks,#sbag").forEach(x=>o.observe(x))}
+// the IV bag stops while off screen
+{const o=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle("pz",!x.isIntersecting)));o.observe($("sbag"))}
 if(matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;document.querySelector(".hcard").addEventListener("pointermove",e=>{if(raf||!motionOn())return;raf=requestAnimationFrame(()=>{raf=0;const r=e.target.closest(".hcard")?.getBoundingClientRect();if(!r)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;for(const g of $("scene").querySelectorAll("[data-p]"))g.style.transform=`translate(${(-x*g.dataset.p).toFixed(1)}px,${(-y*g.dataset.p).toFixed(1)}px)`})})}
 // ---- monthly chemo totals + shared data between devices ----
 // ARH Chemo Dose counts visits and vials; this page only shows its monthly totals. Both apps share one origin, so the
