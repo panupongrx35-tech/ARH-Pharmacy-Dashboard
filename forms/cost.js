@@ -57,6 +57,22 @@
     return { fy, R: [...R.values()], T, by, bad };
   }
 
+  /* % เพิ่มลด: เทียบเฉพาะเดือนที่จบแล้ว เพราะเดือนที่ยังไม่จบจะดูลดลงเสมอ · ฐานเป็น 0 หรือติดลบคิด % ไม่ได้ จึงบอกเป็นบาท */
+  function delta(now, was) {
+    const d = now - was; if (Math.abs(d) < .5) return { k: "e", t: "เท่าเดิม" };
+    const k = d > 0 ? "u" : "d", w = d > 0 ? "เพิ่ม" : "ลด"; if (was < .5) return { k, t: `${w} ${baht(Math.abs(d))} บาท` };
+    const p = Math.abs(d) / was * 100; return { k, p: d / was * 100, t: `${w} ${p > 999 ? "มากกว่า 999" : p < 10 ? (Math.round(p * 10) / 10) : Math.round(p)}%` };
+  }
+  function trend(lots, P, D, fy, today) {
+    const C = calc(lots, P, D, fy), B = calc(lots, P, D, fy - 1), cur = today.slice(0, 7);
+    C.by.forEach((b, i) => { const w = i ? C.by[i - 1] : B.by[11]; b.live = b.ym === cur; b.prev = w.ym; b.dl = b.ok && w.ok && b.ym < cur ? delta(b.save, w.save) : null; });
+    C.last = C.by.reduce((l, b, i) => b.ok && b.ym < cur ? i : l, -1);
+    // เทียบปีก่อนในช่วงเดือนเดียวกัน ต้องมีข้อมูลครบทุกเดือนทั้งสองปี
+    const n = C.by.filter(b => b.ym < cur).length, sum = X => X.by.slice(0, n).reduce((a, b) => a + b.save, 0), full = X => n > 0 && X.by.slice(0, n).every(b => b.ok);
+    C.yr = full(C) && full(B) ? { ...delta(sum(C), sum(B)), a: C.by[0].ym, z: C.by[n - 1].ym } : null;
+    return C;
+  }
+
   /* ---------- อ่านราคาจากไฟล์ของโรงพยาบาล ---------- */
   // ml = ไฟล์ตั้งราคาต่อซีซี ต้องคูณขนาดบรรจุ
   const FILE = { AB: /ampho\s*b.*eye/i, CZ: /ceftazidime.*eye/i, FZ: /fluconazole.*eye/i, VC: /vancomycin.*eye/i, GC: /ganciclovir.*eye/i, NC: /^3\s*%\s*nacl\s*eye/i, SB: /sodium bicarb.*ear/i, BA: /boric acid.*ear/i, GS: /^glycerine usp.*\b10 ml/i, LG: /^lugol/i, CH: /^chloral hydrate/i, JS: /^joulie/i };
@@ -103,19 +119,22 @@
 .cv-eq{margin:0;display:grid;gap:2px}.cv-eq div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:19px}.cv-eq div:last-child{border:0;border-top:2px solid var(--ink);font-weight:700}.cv-eq div:nth-last-child(2){border:0}.cv-eq dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .cv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}.cv-k div{display:flex;flex-direction:column-reverse}.cv-k dt{color:var(--mute);font-size:17px;line-height:1.3}.cv-k dd{margin:0;font-size:28px;font-weight:700;line-height:1.25;white-space:nowrap}.cv-k small{font-size:.62em;font-weight:500}
 .cv-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.cv-c{position:relative;height:220px;margin:16px 0 30px 58px}.cv-c .gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.cv-c .gl.z{border-color:var(--mute)}.cv-c .gl span{position:absolute;right:calc(100% + 8px);top:-.75em;font-size:15px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.cv-c .bs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.cv-c button{position:relative;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:default}.cv-c button i{position:absolute;left:50%;width:min(24px,70%);transform:translateX(-50%);background:var(--pos);border-radius:4px 4px 0 0}.cv-c button i.n{background:var(--neg);border-radius:0 0 4px 4px}.cv-c button span{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:14px;color:var(--mute);white-space:nowrap}.cv-c button b{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;white-space:nowrap}.cv-c button:is(:hover,:focus-visible) i{filter:brightness(1.15)}
+.cv-c .bs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.cv-c button{position:relative;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.cv-c button:disabled{cursor:default}.cv-c button::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:min(24px,70%);transform:translateX(-50%);background:var(--track);border-radius:12px;opacity:.75}.cv-c button i{position:absolute;left:50%;width:min(24px,70%);transform:translateX(-50%);background:color-mix(in oklab,var(--pos) 45%,var(--card));border-radius:12px;min-height:6px}.cv-c button i.n{background:color-mix(in oklab,var(--neg) 50%,var(--card))}.cv-c button[aria-pressed=true] i{background:var(--pos)}.cv-c button[aria-pressed=true] i.n{background:var(--neg)}.cv-c button[aria-pressed=true] span{color:var(--ink);font-weight:700}.cv-c button:disabled::before{opacity:.35}[data-motion=on] .cv-c:not(.still) i{animation:cvg .7s cubic-bezier(.22,1,.36,1) backwards;transform-origin:bottom}@keyframes cvg{from{clip-path:inset(100% 0 0 0)}}
+.cv-mh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:6px 0 30px}.cv-mh strong{font-size:34px;line-height:1.1}.cv-mh strong small{font-size:.55em;font-weight:600}.cv-mh p{margin:0;flex-basis:100%;color:var(--mute);font-size:17px}
+.cv-d{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:17px;font-weight:700;line-height:1.3;white-space:nowrap;background:light-dark(#e3f5ea,#12351f);color:light-dark(#166534,#86efac)}.cv-d.d{background:light-dark(#fdeaea,#431b1b);color:light-dark(#b91c1c,#fca5a5)}.cv-d.e{background:var(--soft);color:var(--ink)}.cv-hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:6px 0 0;font-size:17px;color:var(--mute)}
+.cv-c button span{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:14px;color:var(--mute);white-space:nowrap}.cv-c button b{position:absolute;z-index:2;left:50%;transform:translate(-50%,-6px);font-size:16px;line-height:1.4;padding:2px 10px;border-radius:8px;background:light-dark(#1b1622,#f3edf8);color:light-dark(#fff,#1b1622);white-space:nowrap}.cv-c button:nth-child(1) b{left:0;transform:translateY(-6px)}.cv-c button:nth-child(12) b{left:auto;right:0;transform:translateY(-6px)}.cv-c button:is(:hover,:focus-visible) i{filter:brightness(1.15)}
 .cv-t{position:absolute;z-index:3;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);padding:8px 12px;font-size:16px;line-height:1.35;white-space:nowrap}.cv-t b{display:block;font-size:19px}
 .cv-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.cv-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:18px;line-height:1.25}.cv-l b{font-variant-numeric:tabular-nums}.cv-l u{grid-column:1/-1;height:10px;display:block;text-decoration:none}.cv-l i{display:block;height:100%;width:var(--h);min-width:3px;background:var(--pos);border-radius:0 4px 4px 0}.cv-l i.n{background:var(--neg)}
 .cv-w{width:100%;border-collapse:collapse;font-size:18px}.cv-w :is(th,td){padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cv-w th{font-size:16px;color:var(--mute);font-weight:600;vertical-align:bottom}.cv-w .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.cv-w tfoot td{font-weight:700;border-top:2px solid var(--ink)}.cv-w small{display:block;color:var(--mute);font-size:15px;line-height:1.3}.cv-w input:not([type=checkbox]){font:inherit;min-height:44px;width:100%;min-width:88px}.cv-w input.src{min-width:190px}.cv-w input[type=checkbox]{width:24px;height:24px;margin:10px}.cv-w input[aria-invalid=true]{border-color:#dc2626;outline:2px solid #dc2626}
 .cv details{margin-top:14px}.cv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:19px;font-weight:700}.cv summary::before{content:"";width:8px;height:8px;margin:0 12px 0 4px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);flex:none}.cv details[open]>summary::before{transform:rotate(45deg)}.cv-g details{margin-top:6px}.cv-g summary{font-size:17px;font-weight:600}
-@media(max-width:900px){.cv-top,.cv-g{grid-template-columns:minmax(0,1fr)}.cv-b .btn:first-of-type{margin-left:0}}@media(max-width:560px){.cv-c{margin-left:50px}.cv-c button span{font-size:12px}.cv-c button:nth-child(even) span,.cv-c .lb{display:none}}
-.cvh{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 32px;align-items:end}.cvh p{margin:4px 0 0}.cvh b{font-size:26px}`;
+@media(max-width:900px){.cv-top,.cv-g{grid-template-columns:minmax(0,1fr)}.cv-b .btn:first-of-type{margin-left:0}}@media(max-width:560px){.cv-c{margin-left:50px}.cv-c button span{font-size:12px}.cv-c button:nth-child(even):not([aria-pressed=true]) span,.cv-c button[aria-pressed=true]+button span,.cv-c button:has(+[aria-pressed=true]) span{display:none}}
+.cvh{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 32px;align-items:end}.cvh p{margin:4px 0 0}.cvh b{font-size:26px}.cvh .cv-d{margin-top:4px;font-size:16px}`;
 
   const store = A => A.ST.cost = Object.assign({ y: {}, w: {} }, A.ST.cost);
   const prods = A => { const P = (A.ST.plog || {}).prod; return Array.isArray(P) && P.length ? P : ((window.ARHF || {}).pl || {}).P0 || []; };
   const needP = A => prods(A).length ? null : A.loadMod ? A.loadMod("pl").catch(() => {}) : null;
   const can = () => !window.ARHC || window.ARHC.cost().admin;
-  const S = { fy: 0, demo: false, mat: {}, wm: "", msg: "" };
+  const S = { m: -1, fy: 0, demo: false, mat: {}, wm: "", msg: "" };
   const style = () => { if (document.getElementById("cv-css")) return; const s = document.createElement("style"); s.id = "cv-css"; s.textContent = CSS; document.head.appendChild(s); };
 
   const span = (fy, today) => { const M = monthsOf(fy), end = fyOf(today) === fy ? today.slice(0, 7) : M[11]; return `${monTh(M[0])} – ${monTh(end)}`; };
@@ -123,21 +142,24 @@
 
   function nice(v) { const p = 10 ** Math.floor(Math.log10(v)), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
   function scale(V) { const hi = Math.max(0, ...V), lo = Math.min(0, ...V), st = nice(Math.max((hi - lo) / 4, 1)), a = Math.floor(lo / st) * st, z = Math.max(Math.ceil(hi / st) * st, a + st), T = []; for (let t = a; t <= z + st / 2; t += st) T.push(t); return { a, z, T }; }
-  function chart(C, today) {
-    const V = C.by.map(b => b.save), { a, z, T } = scale(V), y = v => (z - v) / (z - a) * 100, mx = V.indexOf(Math.max(...V)), last = C.by.reduce((l, b, i) => b.ok ? i : l, -1);
-    return `<div class="cv-c" role="group" aria-label="ยอดประหยัดสุทธิรายเดือน">${T.map(t => `<div class="gl${t ? "" : " z"}" style="top:${y(t)}%"><span>${baht(t)}</span></div>`).join("")}<div class="bs">${C.by.map((b, i) => {
-      const s = b.save, top = y(Math.max(s, 0)), h = Math.abs(y(s) - y(0)), future = b.ym > today.slice(0, 7);
-      return `<button type="button" data-m="${i}" aria-label="${monTh(b.ym)} ${future ? "ยังไม่ถึง" : b.ok ? baht(s) + " บาท" : "ไม่มียอดที่คิดได้"}">${b.ok ? `<i class="${s < 0 ? "n" : ""}" style="top:${top}%;height:${h}%"></i>${i === mx || i === last ? `<b class="${i === mx ? "" : "lb"}" style="${s < 0 ? `top:${y(s)}%` : `bottom:${100 - top}%`}">${baht(s)}</b>` : ""}` : ""}<span>${MON[+b.ym.slice(5) - 1]}</span></button>`;
+  const chip = d => d ? `<span class="cv-d ${d.k}"><span aria-hidden="true">${{ u: "▲", d: "▼", e: "=" }[d.k]}</span>${d.t}</span>` : "";
+  function chart(C, still) {
+    const V = C.by.map(b => b.save), { a, z, T } = scale(V), y = v => (z - v) / (z - a) * 100;
+    if (!(C.by[S.m] || {}).ok) S.m = C.last >= 0 ? C.last : C.by.findIndex(b => b.ok);
+    const x = C.by[S.m], why = x.live ? "เดือนนี้ยังไม่จบ จึงยังไม่เทียบ %" : x.dl ? `เทียบกับ ${monTh(x.prev)}` : `ไม่มียอดของ ${monTh(x.prev)} ให้เทียบ`;
+    return `<div class="cv-mh"><strong>${baht(x.save)} <small>บาท</small></strong>${chip(x.dl)}<p>${monTh(x.ym)} · ${why}</p></div><div class="cv-c${still ? " still" : ""}" role="group" aria-label="ยอดประหยัดสุทธิรายเดือน เลือกเดือนเพื่อดูยอดและเปอร์เซ็นต์">${T.map(t => `<div class="gl${t ? "" : " z"}" style="top:${y(t)}%"><span>${baht(t)}</span></div>`).join("")}<div class="bs">${C.by.map((b, i) => {
+      const s = b.save, top = y(Math.max(s, 0)), h = Math.abs(y(s) - y(0));
+      return `<button type="button" data-m="${i}"${b.ok ? ` aria-pressed="${i === S.m}"` : " disabled"} aria-label="${monTh(b.ym)} ${b.ok ? `${baht(s)} บาท ${b.dl ? b.dl.t : ""}` : "ไม่มียอด"}">${b.ok ? `<i class="${s < 0 ? "n" : ""}" style="top:${top}%;height:${h}%;animation-delay:${i * 50}ms"></i>${i === S.m ? `<b style="bottom:${100 - top}%">${baht(s)}</b>` : ""}` : ""}<span>${MON[+b.ym.slice(5) - 1]}</span></button>`;
     }).join("")}</div></div>`;
   }
   let figC = null;
   const month = (C, today) => C.by.find(b => b.ym === today.slice(0, 7));
 
   function figures(A) {
-    const { esc } = A, t = A.todayISO(), X = source(A, S.demo), C = figC = calc(X.lots, prods(A), X.D, S.fy), T = C.T, now = month(C, t);
+    const { esc } = A, t = A.todayISO(), X = source(A, S.demo), C = figC = trend(X.lots, prods(A), X.D, S.fy, t), T = C.T, now = month(C, t);
     const made = C.R.filter(r => r.q), ok = made.filter(r => r.ok).sort((a, b) => b.save - a.save), no = made.filter(r => !r.ok && !r.p.x), x = made.filter(r => r.p.x), mx = Math.max(1, ...ok.map(r => Math.abs(r.save)));
     const loss = ok.filter(r => r.save < 0), from = [...new Set(ok.map(r => r.p.from).filter(y => y !== S.fy))];
-    const hero = T.ok ? `<h3>${T.save < 0 ? "ผลิตเองแพงกว่าซื้อ" : "ประหยัดได้สุทธิ"} ปีงบ ${S.fy}</h3><p class="cv-h">${baht(Math.abs(T.save))} <small>บาท</small></p><p class="cv-n">${span(S.fy, t)}${now ? ` · เดือนนี้ ${now.ok ? baht(now.save) + " บาท" : "ยังไม่มียอด"}` : ""}</p>`
+    const hero = T.ok ? `<h3>${T.save < 0 ? "ผลิตเองแพงกว่าซื้อ" : "ประหยัดได้สุทธิ"} ปีงบ ${S.fy}</h3><p class="cv-h">${baht(Math.abs(T.save))} <small>บาท</small></p><p class="cv-n">${span(S.fy, t)}${now ? ` · เดือนนี้ ${now.ok ? baht(now.save) + " บาท" : "ยังไม่มียอด"}` : ""}</p><p class="cv-hd">${C.yr ? `${chip(C.yr)}เทียบปีงบ ${S.fy - 1} ช่วง ${MON[+C.yr.a.slice(5) - 1]} – ${MON[+C.yr.z.slice(5) - 1]}` : "ยังเทียบกับปีงบก่อนไม่ได้ เพราะข้อมูลไม่ครบทุกเดือน"}</p>`
       : `<h3>ยังคิดยอดประหยัดปีงบ ${S.fy} ไม่ได้</h3><p class="cv-n">${made.length ? "ต้องมีต้นทุน ราคาเทียบ และที่มาของราคาเทียบ อย่างน้อย 1 รายการ ใส่ได้ในส่วนตั้งราคาด้านล่าง" : "ยังไม่มีบันทึกการผลิตที่มีจำนวนในปีงบนี้"}</p>`;
     const notes = [
       made.length ? `ยอดประหยัดคิดจาก ${T.ok} ใน ${T.n} รายการที่ผลิต (${T.q ? Math.round(T.okq / T.q * 100) : 0}% ของจำนวน)` : "",
@@ -149,7 +171,7 @@
     return `<div class="panel"><div class="cv-top"><div>${hero}</div>${T.ok ? `<dl class="cv-eq"><div><dt>ถ้าต้องซื้อจำนวนเท่านี้</dt><dd>${baht(T.buy)}</dd></div><div><dt>ต้นทุนผลิตเอง</dt><dd>− ${baht(T.cost)}</dd></div><div><dt>ส่วนต่าง (บาท)</dt><dd>${baht(T.save)}</dd></div></dl>` : ""}</div>
 <dl class="cv-k"><div><dt>ผลิตได้ทั้งหมด ${T.lots.toLocaleString("th-TH")} Lot</dt><dd>${T.q.toLocaleString("th-TH")} <small>ขวด/กระปุก</small></dd></div><div><dt>มูลค่าตามราคาจำหน่ายในระบบ${T.sellN < T.n ? ` (${T.sellN} ใน ${T.n} รายการ)` : ""}</dt><dd>${T.sellN ? `${baht(T.sell)} <small>บาท</small>` : "–"}</dd></div><div><dt>ต้นทุนของยาที่ทิ้ง ${T.w.toLocaleString("th-TH")} ขวด/กระปุก</dt><dd>${baht(T.waste)} <small>บาท</small></dd></div></dl>
 ${notes.map(n => `<p class="cv-n">${n}</p>`).join("")}</div>
-${T.ok ? `<div class="cv-g"><div class="panel"><h3>ยอดประหยัดสุทธิรายเดือน (บาท)</h3>${chart(C, t)}<details><summary>ดูเป็นตาราง</summary><table class="cv-w"><thead><tr><th>เดือน</th><th class="r">ผลิต</th><th class="r">ประหยัด (บาท)</th></tr></thead><tbody>${C.by.filter(b => b.q).map(b => `<tr><td>${monTh(b.ym)}</td><td class="r">${b.q.toLocaleString("th-TH")}</td><td class="r">${b.ok ? baht(b.save) : "–"}</td></tr>`).join("")}</tbody></table></details></div>
+${T.ok ? `<div class="cv-g"><div class="panel"><h3>ยอดประหยัดสุทธิรายเดือน (บาท)</h3><div id="cvc">${chart(C)}</div><details><summary>ดูเป็นตาราง</summary><table class="cv-w"><thead><tr><th>เดือน</th><th class="r">ผลิต</th><th class="r">ประหยัด (บาท)</th><th class="r">เทียบเดือนก่อน</th></tr></thead><tbody>${C.by.filter(b => b.q).map(b => `<tr><td>${monTh(b.ym)}</td><td class="r">${b.q.toLocaleString("th-TH")}</td><td class="r">${b.ok ? baht(b.save) : "–"}</td><td class="r">${b.dl ? b.dl.t : b.live ? "ยังไม่จบเดือน" : "–"}</td></tr>`).join("")}</tbody></table></details></div>
 <div class="panel"><h3>${ok.length > 10 ? "10 รายการที่ประหยัดมากที่สุด" : "ยอดประหยัดแต่ละรายการ"} (บาท)</h3><ul class="cv-l">${ok.slice(0, 10).map(r => `<li><span>${esc(r.n)}</span><b>${baht(r.save)}</b><u><i class="${r.save < 0 ? "n" : ""}" style="--h:${Math.abs(r.save) / mx * 100}%"></i></u></li>`).join("")}</ul>${loss.length ? `<p class="cv-n">ซื้อถูกกว่าผลิตเอง: ${loss.map(r => esc(r.n)).join(", ")}</p>` : ""}</div></div>
 <div class="panel"><h3>รายละเอียดแต่ละรายการ</h3><div class="scroll">${table(C, esc)}</div></div>` : ""}`;
   }
@@ -176,17 +198,17 @@ ${ed ? `<div class="cv-b" style="margin:10px 0"><button type="button" class="btn
 
   /* ---------- รายงาน A4 หน้าเดียว ---------- */
   function report(A) {
-    const { esc } = A, t = A.todayISO(), X = source(A, S.demo), C = calc(X.lots, prods(A), X.D, S.fy), T = C.T;
+    const { esc } = A, t = A.todayISO(), X = source(A, S.demo), C = trend(X.lots, prods(A), X.D, S.fy, t), T = C.T;
     if (!T.q) return { empty: true };
-    const V = C.by.map(b => b.save), { a, z, T: K } = scale(V), y = v => 6 + (z - v) / (z - a) * 120, no = C.R.filter(r => r.q && !r.ok && !r.p.x), x = C.R.filter(r => r.q && r.p.x), many = C.R.filter(r => r.q).length > 16;
-    const svg = `<svg viewBox="0 0 680 150" width="100%">${K.map(k => `<line x1="60" x2="680" y1="${y(k)}" y2="${y(k)}" stroke="${k ? "#ddd" : "#555"}"/><text x="54" y="${y(k) + 5}" text-anchor="end">${baht(k)}</text>`).join("")}${C.by.map((b, i) => { const cx = 86 + i * 51.5; return `${b.ok ? `<rect x="${cx - 12}" width="24" y="${y(Math.max(b.save, 0))}" height="${Math.abs(y(b.save) - y(0))}" fill="${b.save < 0 ? "#c2410c" : "#633974"}"/>` : ""}<text x="${cx}" y="144" text-anchor="middle">${monTh(b.ym)}</text>`; }).join("")}</svg>`;
+    const V = C.by.map(b => b.save), { a, z, T: K } = scale(V), y = v => 20 + (z - v) / (z - a) * 106, no = C.R.filter(r => r.q && !r.ok && !r.p.x), x = C.R.filter(r => r.q && r.p.x), many = C.R.filter(r => r.q).length > 16;
+    const svg = `<svg viewBox="0 0 680 150" width="100%">${K.map(k => `<line x1="60" x2="680" y1="${y(k)}" y2="${y(k)}" stroke="${k ? "#ddd" : "#555"}"/><text x="54" y="${y(k) + 5}" text-anchor="end">${baht(k)}</text>`).join("")}${C.by.map((b, i) => { const cx = 86 + i * 51.5; return `${b.ok ? `<rect x="${cx - 12}" width="24" y="${y(Math.max(b.save, 0))}" height="${Math.abs(y(b.save) - y(0))}" fill="${b.save < 0 ? "#c2410c" : "#633974"}"/>${b.dl ? `<text class="p" x="${cx}" y="${y(Math.max(b.save, 0)) - 4}" text-anchor="middle">${b.dl.p == null ? "" : `${b.dl.k === "u" ? "▲" : "▼"}${Math.min(999, Math.round(Math.abs(b.dl.p)))}%`}</text>` : ""}` : ""}<text x="${cx}" y="144" text-anchor="middle">${monTh(b.ym)}</text>`; }).join("")}</svg>`;
     return { name: `รายงานความคุ้มค่ายาผลิตเอง-ปีงบ${S.fy}${S.demo ? "-ตัวอย่าง" : ""}.html`, html: `<!DOCTYPE html><html lang=th><head><meta charset=utf-8><title>รายงานความคุ้มค่ายาผลิตเอง ปีงบ ${S.fy}</title><style>${A.PCSS}
-@page{size:A4 portrait;margin:12mm 14mm}body{font-size:${many ? 12 : 14}pt;line-height:1.15}header{text-align:center;min-height:17mm}h1{font-size:20pt;margin:0;line-height:1.1}header p,.n{margin:0}.dm{border:1.2pt solid #000;text-align:center;font-weight:700;margin:1mm 0;padding:.5mm}.k{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5mm;border-block:1pt solid #000;padding:2mm 0;margin:2mm 0}.k div{display:flex;flex-direction:column}.k b{font-size:20pt;line-height:1.1}.k div:first-child b{font-size:28pt;color:#633974}h2{font-size:15pt;margin:2mm 0 1mm}svg text{font:11px THSarabunX,sans-serif;font-size:15px}
+@page{size:A4 portrait;margin:12mm 14mm}body{font-size:${many ? 12 : 14}pt;line-height:1.15}header{text-align:center;min-height:17mm}h1{font-size:20pt;margin:0;line-height:1.1}header p,.n{margin:0}.dm{border:1.2pt solid #000;text-align:center;font-weight:700;margin:1mm 0;padding:.5mm}.k{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5mm;border-block:1pt solid #000;padding:2mm 0;margin:2mm 0}.k div{display:flex;flex-direction:column}.k b{font-size:20pt;line-height:1.1}.k div:first-child b{font-size:28pt;color:#633974}h2{font-size:15pt;margin:2mm 0 1mm}svg text{font:11px THSarabunX,sans-serif;font-size:15px}svg text.p{font-size:13px;font-weight:700}
 table{width:100%;border-collapse:collapse}th,td{border-bottom:.5pt solid #999;padding:.5mm 1mm;text-align:left;vertical-align:top}th{border-bottom:1pt solid #000;vertical-align:bottom}.r{text-align:right;white-space:nowrap}td small{display:block;font-size:.8em;color:#333;line-height:1}tfoot td{font-weight:700;border-top:1pt solid #000}.n{font-size:.88em;margin-top:1mm}.sg{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:8mm}tr{break-inside:avoid}
 @media screen{body{width:182mm;margin:8mm auto;max-width:96vw}}</style></head><body><header>${A.printLogo(16)}<h1>รายงานความคุ้มค่ายาผลิตเอง ปีงบประมาณ ${S.fy}</h1><p>งานผลิตยา กลุ่มงานเภสัชกรรม โรงพยาบาลอรัญประเทศ</p><p>${span(S.fy, t)} · พิมพ์ ${A.thDate(t)}</p></header>${S.demo ? `<div class=dm>ตัวเลขสมมติทั้งหมด ใช้ดูรูปแบบรายงานเท่านั้น</div>` : ""}
 <div class=k><div>${T.ok ? `${T.save < 0 ? "ผลิตเองแพงกว่าซื้อ" : "ประหยัดได้สุทธิ"}<b>${baht(Math.abs(T.save))} บาท</b>` : `ยอดประหยัด<b>ยังคิดไม่ได้</b>`}</div><div>ถ้าต้องซื้อ<b>${T.ok ? baht(T.buy) : "–"}</b></div><div>ต้นทุนผลิตเอง<b>${T.ok ? baht(T.cost) : "–"}</b></div></div>
-<p class=n>ผลิต ${T.q.toLocaleString("th-TH")} ขวด/กระปุก จาก ${T.lots.toLocaleString("th-TH")} Lot${T.sellN ? ` · มูลค่าตามราคาจำหน่ายในระบบ ${baht(T.sell)} บาท (${T.sellN} ใน ${T.n} รายการ)` : ""} · ต้นทุนของยาที่ทิ้ง ${baht(T.waste)} บาท</p>
-${T.ok ? `<h2>ยอดประหยัดสุทธิรายเดือน (บาท)</h2>${svg}` : ""}<h2>รายละเอียดแต่ละรายการ</h2>${table(C, esc)}
+<p class=n>ผลิต ${T.q.toLocaleString("th-TH")} ขวด/กระปุก จาก ${T.lots.toLocaleString("th-TH")} Lot${T.sellN ? ` · มูลค่าตามราคาจำหน่ายในระบบ ${baht(T.sell)} บาท (${T.sellN} ใน ${T.n} รายการ)` : ""} · ต้นทุนของยาที่ทิ้ง ${baht(T.waste)} บาท${C.yr ? ` · ${C.yr.t} จากปีงบ ${S.fy - 1} ช่วง ${MON[+C.yr.a.slice(5) - 1]}–${MON[+C.yr.z.slice(5) - 1]}` : ""}</p>
+${T.ok ? `<h2>ยอดประหยัดสุทธิรายเดือน (บาท) และ % เทียบเดือนก่อน</h2>${svg}` : ""}<h2>รายละเอียดแต่ละรายการ</h2>${table(C, esc)}
 <p class=n>วิธีคิด: ประหยัดสุทธิ = ราคาเทียบ × (จำนวนผลิต − จำนวนทิ้ง) − ต้นทุน × จำนวนผลิต คิดจาก ${T.ok} ใน ${T.n} รายการที่มีราคาครบ</p>${no.length ? `<p class=n>ยังไม่ได้คิด: ${no.map(r => `${esc(r.n)} (ขาด${r.miss.join(" ")})`).join(", ")}</p>` : ""}${x.length ? `<p class=n>ไม่มีจำหน่ายในท้องตลาด โรงพยาบาลต้องผลิตเอง: ${x.map(r => `${esc(r.n)} ${r.q.toLocaleString("th-TH")}`).join(", ")}</p>` : ""}${C.bad.length ? `<p class=n>${C.bad.length} Lot ไม่มีจำนวนในบันทึก จึงไม่ได้นับ</p>` : ""}
 <div class=sg><div>ลงชื่อ ........................................ ผู้จัดทำ</div><div>ลงชื่อ ........................................ ผู้ตรวจสอบ</div></div>${A.PJS}</body></html>` };
   }
@@ -204,15 +226,16 @@ ${T.ok ? `<h2>ยอดประหยัดสุทธิรายเดือ
     // ข้อมูลจากเครื่องอื่นมาถึง: ไม่วาดช่องกรอกทับขณะกำลังพิมพ์
     el.paint = () => { if ($("#cvs").contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) fig(); else all(); };
     const done = () => { A.save(); fig(); A.renderOv(["m"]); };
-    $("#cvy").onchange = e => { S.fy = +e.target.value; S.msg = ""; all(); };
-    $("#cvd").onclick = () => { S.demo = !S.demo; if (S.demo) S.fy = cur; all(); };
+    $("#cvy").onchange = e => { S.fy = +e.target.value; S.msg = ""; S.m = -1; all(); };
+    $("#cvd").onclick = () => { S.demo = !S.demo; S.m = -1; if (S.demo) S.fy = cur; all(); };
     $("#cvr").onclick = () => A.printDocTo(report(A), $("#cvpm")); $("#cvk").onclick = () => A.printDocTo(report(A), $("#cvpm"), true);
     const tip = e => {
-      const b = e.target.closest && e.target.closest(".cv-c button"), o = $(".cv-t"); if (o) o.remove(); if (!b || e.type === "pointerout" || e.type === "focusout") return;
+      const b = e.target.closest && e.target.closest(".cv-c button"), o = $(".cv-t"); if (o) o.remove(); if (!b || b.disabled || +b.dataset.m === S.m || e.type === "pointerout" || e.type === "focusout") return;
       const box = b.closest(".cv-c"), x = figC.by[+b.dataset.m], d = document.createElement("div"), v = document.createElement("b"); d.className = "cv-t";
-      v.textContent = x.ok ? baht(x.save) + " บาท" : "ไม่มียอดที่คิดได้"; d.append(v, `${monTh(x.ym)} · ผลิต ${x.q.toLocaleString("th-TH")}`); box.append(d);
+      v.textContent = x.ok ? baht(x.save) + " บาท" : "ไม่มียอดที่คิดได้"; d.append(v, `${monTh(x.ym)} · ผลิต ${x.q.toLocaleString("th-TH")}${x.dl ? ` · ${x.dl.t}` : ""}`); box.append(d);
       d.style.left = Math.max(0, Math.min(box.clientWidth - d.offsetWidth, b.offsetLeft + b.offsetWidth / 2 - d.offsetWidth / 2)) + "px"; d.style.top = "-14px";
     };
+    $("#cvx").addEventListener("click", e => { const b = e.target.closest(".cv-c button"); if (!b) return; S.m = +b.dataset.m; $("#cvc").innerHTML = chart(figC, 1); $(`.cv-c [data-m="${S.m}"]`).focus({ preventScroll: true }); });
     for (const t of ["pointerover", "pointerout", "focusin", "focusout"]) $("#cvx").addEventListener(t, tip);
     $("#cvs").addEventListener("change", async e => {
       const i = e.target, D = store(A);
@@ -255,9 +278,9 @@ ${T.ok ? `<h2>ยอดประหยัดสุทธิรายเดือ
 
   /* การ์ดหน้าหลัก */
   function card(A, dm) {
-    style(); const t = A.todayISO(), X = source(A, dm), C = calc(X.lots, prods(A), X.D, fyOf(t)), T = C.T, now = month(C, t), box = (l, v) => `<div><p class="sub">${l}</p><b>${v}</b></div>`;
-    return T.ok ? `<div class="cvh"><div><p class="sub">${T.save < 0 ? "ผลิตเองแพงกว่าซื้อ" : "ประหยัดได้สุทธิ"} ปีงบ ${C.fy}</p><span class="num">${baht(Math.abs(T.save))}</span> บาท</div>${box("เดือนนี้", now && now.ok ? baht(now.save) + " บาท" : "ยังไม่มียอด")}${box("ผลิตได้", T.q.toLocaleString("th-TH") + " ขวด/กระปุก")}${box("คิดจากรายการที่มีราคาครบ", `${T.ok} ใน ${T.n}`)}</div>`
+    style(); const t = A.todayISO(), X = source(A, dm), C = trend(X.lots, prods(A), X.D, fyOf(t), t), T = C.T, now = C.by[C.last], box = (l, v) => `<div><p class="sub">${l}</p><b>${v}</b></div>`;
+    return T.ok ? `<div class="cvh"><div><p class="sub">${T.save < 0 ? "ผลิตเองแพงกว่าซื้อ" : "ประหยัดได้สุทธิ"} ปีงบ ${C.fy}</p><span class="num">${baht(Math.abs(T.save))}</span> บาท</div>${now ? `<div><p class="sub">${monTh(now.ym)}${now.dl ? " เทียบเดือนก่อน" : ""}</p><b>${baht(now.save)} บาท</b> ${chip(now.dl)}</div>` : box("เดือนที่จบแล้ว", "ยังไม่มียอด")}${box("ผลิตได้", T.q.toLocaleString("th-TH") + " ขวด/กระปุก")}${box("คิดจากรายการที่มีราคาครบ", `${T.ok} ใน ${T.n}`)}</div>`
       : `<p class="sub">${T.q ? `ผลิตแล้ว ${T.q.toLocaleString("th-TH")} ขวด/กระปุกในปีงบ ${C.fy} ใส่ต้นทุนและราคาเทียบเพื่อคิดยอดประหยัด` : `ยังไม่มีบันทึกการผลิตในปีงบ ${C.fy}`}</p>`;
   }
-  (window.ARHF = window.ARHF || {}).cv = { mount, card, calc, priceOf, readFile, fyOf, monthsOf, num, demo, report: A => report(A), S };
+  (window.ARHF = window.ARHF || {}).cv = { mount, card, calc, delta, trend, priceOf, readFile, fyOf, monthsOf, num, demo, report: A => report(A), S };
 })();
