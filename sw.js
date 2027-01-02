@@ -1,9 +1,9 @@
-// Service worker: app shell precached; PDFs cached when opened, and checked with the server each time.
-const VER = "arh-pharm-2027-01-02w";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "history.js", "lots.js", "cloud.js", "chat.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js",
+// Service worker: app shell precached; PDFs and the PDF reader cached when opened, and checked with the server each time.
+const VER = "arh-pharm-2027-01-02x";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "history.js", "lots.js", "cloud.js", "chat.js",
   "vendor/firebase/10.14.1/firebase-app-compat.js", "vendor/firebase/10.14.1/firebase-auth-compat.js", "vendor/firebase/10.14.1/firebase-firestore-compat.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/icon-32.png",
-  "fonts/Sarabun-Regular.woff2", "fonts/Sarabun-Medium.woff2", "fonts/Sarabun-SemiBold.woff2", "fonts/Sarabun-Bold.woff2", "fonts/Sarabun-ExtraBold.woff2"];
+  "fonts/Sarabun-Regular.woff2", "fonts/Sarabun-Medium.woff2", "fonts/Sarabun-SemiBold.woff2", "fonts/Sarabun-Bold.woff2", "fonts/Sarabun-ExtraBold.woff2", "fonts/print-regular.woff2", "fonts/print-bold.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
